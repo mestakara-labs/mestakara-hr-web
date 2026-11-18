@@ -158,6 +158,7 @@ function ReguWizardContent({ data }: { data: ReguFormData }) {
             <StepDataRegu
               values={values}
               onChange={change}
+              onLocationsChange={(locationIds) => setValues((previous) => ({ ...previous, location_ids: locationIds }))}
               errors={shownErrors}
               disabled={saving}
               data={data}

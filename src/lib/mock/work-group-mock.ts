@@ -28,6 +28,7 @@ import type {
 } from "@/features/regu-kerja/domain/work-group";
 
 import { failure, success, type MockResult } from "./mock-response";
+import { setGroupLocations } from "./mobile/location-store";
 import { createId, getStore } from "./organization-store";
 import type { GroupMemberRecord, WorkGroupRecord } from "./schedule/work-groups";
 import { getScheduleStore, todayText, toWorkGroupResource } from "./schedule-store";
@@ -63,6 +64,7 @@ export function mockCreateWorkGroup(payload: WorkGroupPayload): MockResult<WorkG
   getScheduleStore().workGroups.push(group);
   addMembers(group.id, payload);
 
+  setGroupLocations(group.id, payload.location_ids ?? []);
   return success(`Regu kerja berhasil ditambahkan${memberCountText(payload)}.`, toWorkGroupResource(group), 201);
 }
 
@@ -77,6 +79,7 @@ export function mockUpdateWorkGroup(id: string, payload: WorkGroupPayload): Mock
   Object.assign(group, cleanGroup(payload));
   addMembers(group.id, payload);
 
+  if (payload.location_ids) setGroupLocations(group.id, payload.location_ids);
   return success(`Regu kerja berhasil diperbarui${memberCountText(payload)}.`, toWorkGroupResource(group));
 }
 

@@ -59,6 +59,12 @@ export const AUDIT_ENTITY_OPTIONS = [
   { value: "unggah-absensi", label: "Unggah Absensi" },
   { value: "lembur-dw", label: "Rekomendasi Lembur DW" },
   { value: "akun", label: "Akun" },
+  // Penunjang aplikasi mobile
+  { value: "lokasi-absen", label: "Lokasi Absen" },
+  { value: "akun-mobile", label: "Akun Mobile" },
+  { value: "jenis-izin-cuti", label: "Jenis Izin & Cuti" },
+  { value: "aturan-pengajuan", label: "Aturan Pengajuan" },
+  { value: "pengajuan", label: "Pengajuan Layanan Mandiri" },
 ];
 
 /** Label kejadian, mis. "diubah" -> "Diubah". Kode tak dikenal ditampilkan apa adanya. */

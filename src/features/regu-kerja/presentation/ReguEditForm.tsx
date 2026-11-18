@@ -88,6 +88,7 @@ function ReguEditFormContent({ group, data }: { group: WorkGroupResource; data: 
       <StepDataRegu
         values={values}
         onChange={change}
+        onLocationsChange={(locationIds) => setValues((previous) => ({ ...previous, location_ids: locationIds }))}
         errors={errors as Record<string, string>}
         disabled={saving}
         data={data}

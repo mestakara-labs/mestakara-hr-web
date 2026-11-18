@@ -45,6 +45,32 @@ export interface WorkGroupResource {
   active_member_count: number;
   /** Jumlah slot di pola */
   slot_count: number;
+  /**
+   * Lokasi absen mobile regu ini (PRD Absensi Mobile 8.4): anggota Casual boleh absen mandiri di salah satunya.
+   * Opsional selama backend lama belum mengirimnya (dianggap kosong).
+   */
+  locations?: WorkGroupLocation[];
+}
+
+/** Satu lokasi absen milik regu. */
+export interface WorkGroupLocation {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  radius_m: number;
+  is_active: boolean;
+}
+
+/** Statistik absen mobile satu regu per bulan: GET /api/work-groups/{id}/mobile-stats?month=YYYY-MM */
+export interface WorkGroupMobileStats {
+  events_count: number;
+  outside_area_count: number;
+  /** Persen, mis. 2.2 */
+  outside_area_rate: number;
+  casual_members: number;
+  members_total: number;
+  members_with_account: number;
 }
 
 /** Satu anggota BARU: karyawan + slot yang dipegangnya pada tanggal bergabung. */
@@ -71,6 +97,8 @@ export interface WorkGroupPayload {
   members: NewMemberPayload[];
   /** Tanggal bergabung anggota baru. Saat tambah regu = anchor_date. */
   members_start_date: string;
+  /** Lokasi absen mobile regu (boleh kosong) */
+  location_ids: string[];
 }
 
 /** Akhiri keanggotaan: PUT /api/work-groups/{id}/members/{memberId} */

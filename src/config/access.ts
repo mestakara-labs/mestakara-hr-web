@@ -22,16 +22,26 @@ const ROUTE_ACCESS: { pattern: RegExp; ability: Ability }[] = [
   { pattern: /^\/dashboard\/penambahan(\/|$)/, ability: ABILITY.activationManage },
   { pattern: /^\/dashboard\/penonaktifan(\/|$)/, ability: ABILITY.terminationManage },
   { pattern: /^\/dashboard\/mutasi(\/|$)/, ability: ABILITY.transferManage },
+  { pattern: /^\/dashboard\/akun-mobile(\/|$)/, ability: ABILITY.mobileAccountView },
 
-  // Shift & Jadwal. Pola, Shift, Hari Libur = master.
+  // Shift & Jadwal. Pola, Shift, Hari Libur = master. Lokasi Absen = master lokasi absen mobile.
+  { pattern: /^\/dashboard\/jadwal\/lokasi-absen(\/|$)/, ability: ABILITY.attendanceLocationManage },
   { pattern: /^\/dashboard\/jadwal\/regu(\/|$)/, ability: ABILITY.workGroupManage },
   { pattern: /^\/dashboard\/jadwal\/(pola|shift|hari-libur)(\/|$)/, ability: ABILITY.masterManage },
   { pattern: /^\/dashboard\/jadwal(\/|$)/, ability: ABILITY.scheduleManage },
 
   // Presensi & Upah. Pengaturan Lembur & Penanda Tangan = master; sisanya upah.
   { pattern: /^\/dashboard\/upah\/absensi(\/|$)/, ability: ABILITY.attendanceManage },
+  // Slip upah di aplikasi = pengaturan layanan mandiri (angka upah tetap disaring server).
+  { pattern: /^\/dashboard\/upah\/slip-mobile(\/|$)/, ability: ABILITY.selfServiceSettings },
   { pattern: /^\/dashboard\/upah\/(pengaturan-lembur|penanda-tangan)(\/|$)/, ability: ABILITY.masterManage },
   { pattern: /^\/dashboard\/upah(\/|$)/, ability: ABILITY.wageManage },
+
+  // Absensi Mobile & Layanan Mandiri
+  { pattern: /^\/dashboard\/absensi-mobile\/bertanda(\/|$)/, ability: ABILITY.flaggedAttendanceReview },
+  { pattern: /^\/dashboard\/absensi-mobile\/mood(\/|$)/, ability: ABILITY.wellbeingView },
+  { pattern: /^\/dashboard\/absensi-mobile\/pengajuan(\/|$)/, ability: ABILITY.requestVerify },
+  { pattern: /^\/dashboard\/layanan-mandiri(\/|$)/, ability: ABILITY.selfServiceSettings },
 
   // Organisasi & Jabatan: bagan cukup bisa dilihat; master hanya Admin SDM.
   { pattern: /^\/dashboard\/organisasi\/.+/, ability: ABILITY.masterManage },

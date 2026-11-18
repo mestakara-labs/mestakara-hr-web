@@ -49,6 +49,7 @@ export function initialValues(
     anchor_date: group?.anchor_date ?? "",
     description: group?.description ?? "",
     members: [],
+    location_ids: group?.locations?.map((location) => location.id) ?? [],
     // Regu baru: anggota bergabung pada Tanggal Mulai Berlaku (diisi saat dikirim).
     members_start_date: group ? (today < group.anchor_date ? group.anchor_date : today) : "",
   };

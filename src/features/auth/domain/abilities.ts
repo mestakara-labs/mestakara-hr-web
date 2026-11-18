@@ -52,6 +52,24 @@ export const ABILITY = {
 
   accountManage: "akun.kelola",
   auditView: "audit.lihat",
+
+  // --- Penunjang aplikasi mobile (kontrak: docs/prompt-backend-mobile.md) ---
+  /** Master Lokasi Absen (titik + radius absen mandiri) */
+  attendanceLocationManage: "lokasi-absen.kelola",
+  /** Melihat daftar & detail Akun & Perangkat (Admin Sub Unit: karyawan sub unitnya) */
+  mobileAccountView: "akun-mobile.lihat",
+  /** Reset kata sandi, lepas ikatan HP, cabut token */
+  mobileAccountAssist: "akun-mobile.bantu",
+  /** Buat akun mobile (satu / massal), ubah username, aktif / nonaktif */
+  mobileAccountManage: "akun-mobile.kelola",
+  /** Meninjau absen mobile bertanda (di luar area, offline, oleh atasan, dinas luar) */
+  flaggedAttendanceReview: "absen-bertanda.tinjau",
+  /** Dasbor mood & membaca curhat (khusus Admin SDM) */
+  wellbeingView: "mood.lihat",
+  /** Verifikasi pengajuan izin, cuti, lembur, dan dinas luar yang sudah disetujui atasan */
+  requestVerify: "pengajuan.verifikasi",
+  /** Jenis izin & cuti, aturan pengajuan, rekap izin & cuti, slip upah di aplikasi */
+  selfServiceSettings: "layanan-mandiri.atur",
 } as const;
 
 export type Ability = (typeof ABILITY)[keyof typeof ABILITY];

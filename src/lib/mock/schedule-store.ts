@@ -8,6 +8,7 @@
  *
  * Catatan: datanya kembali ke isi awal setiap kali server Next di-restart.
  */
+import { locationsOfGroup } from "./mobile/location-store";
 import { toDateText } from "@/lib/date";
 import { datesOfMonth, SCHEDULE_PERIOD_STATUS } from "@/features/jadwal/domain/schedule-period-rules";
 import { isMemberActiveOn, slotOnDate } from "@/features/regu-kerja/domain/schedule-rules";
@@ -209,5 +210,6 @@ export function toWorkGroupResource(group: WorkGroupRecord): WorkGroupResource {
     members,
     active_member_count: members.filter((item) => item.period !== "Selesai").length,
     slot_count: pattern?.slots.length ?? 0,
+    locations: locationsOfGroup(group.id),
   };
 }

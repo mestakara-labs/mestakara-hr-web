@@ -2,15 +2,20 @@ import {
   BriefcaseBusiness,
   CalendarCheck2,
   CalendarDays,
+  ClipboardCheck,
   ChartNoAxesCombined,
   ClipboardList,
   Database,
+  Flag,
   LayoutDashboard,
   Network,
   ReceiptText,
   ScrollText,
   Signature,
   SlidersHorizontal,
+  Smartphone,
+  Smile,
+  SquareStack,
   UserCog,
   Users,
   UsersRound,
@@ -84,6 +89,8 @@ export const navigationConfig: NavGroup[] = [
           { title: "Mutasi & Penempatan", url: "/dashboard/mutasi" },
         ],
       },
+      // Akun login aplikasi mobile karyawan + HP yang terikat (satu akun satu HP).
+      { title: "Akun & Perangkat", icon: Smartphone, url: "/dashboard/akun-mobile" },
     ],
   },
   {
@@ -99,6 +106,28 @@ export const navigationConfig: NavGroup[] = [
           { title: "Pola Kerja", url: "/dashboard/jadwal/pola" },
           { title: "Shift", url: "/dashboard/jadwal/shift" },
           { title: "Hari Libur", url: "/dashboard/jadwal/hari-libur" },
+          // Titik + radius absen mandiri aplikasi mobile; dipasangkan ke Regu Kerja.
+          { title: "Lokasi Absen", url: "/dashboard/jadwal/lokasi-absen" },
+        ],
+      },
+    ],
+  },
+  {
+    // Data dari aplikasi Mestakara HR mobile (PRD Absensi Mobile v0.3).
+    label: "Absensi Mobile",
+    items: [
+      { title: "Absen Bertanda", icon: Flag, url: "/dashboard/absensi-mobile/bertanda" },
+      { title: "Mood & Curhat", icon: Smile, url: "/dashboard/absensi-mobile/mood" },
+      { title: "Verifikasi Pengajuan", icon: ClipboardCheck, url: "/dashboard/absensi-mobile/pengajuan" },
+      {
+        // Pengaturan layanan mandiri tahap 2: jarang diubah.
+        title: "Layanan Mandiri",
+        icon: SquareStack,
+        items: [
+          { title: "Jenis Izin & Cuti", url: "/dashboard/layanan-mandiri/jenis-izin-cuti" },
+          { title: "Rekap Izin & Cuti", url: "/dashboard/layanan-mandiri/rekap-izin-cuti" },
+          { title: "Aturan Pengajuan", url: "/dashboard/layanan-mandiri/aturan-pengajuan" },
+          { title: "Slip Upah di Aplikasi", url: "/dashboard/upah/slip-mobile" },
         ],
       },
     ],

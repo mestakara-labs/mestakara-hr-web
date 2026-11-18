@@ -2,7 +2,14 @@
 
 import { FieldLegend, FieldSet } from "@mestakara/ui/field";
 
-import { DateField, SearchSelectField, SelectField, TextAreaField, TextField } from "@/components/shared/FormFields";
+import {
+  DateField,
+  SearchMultiSelectField,
+  SearchSelectField,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@/components/shared/FormFields";
 import { lockedSubUnitId } from "@/features/auth";
 import { useAuth } from "@/features/auth/ui";
 import { toObjectOptions, toSubUnitOptions } from "@/features/jabatan-karyawan/ui";
@@ -16,6 +23,8 @@ interface StepDataReguProps {
   values: ReguFormValues;
   /** Ubah satu isian langkah ini */
   onChange: (key: keyof ReguFormValues, value: string) => void;
+  /** Lokasi absen mobile dipilih ulang */
+  onLocationsChange: (locationIds: string[]) => void;
   errors: StepErrors;
   disabled: boolean;
   data: ReguFormData;
@@ -33,7 +42,15 @@ interface StepDataReguProps {
  *   Mode Rotasi [Tetap|Bergilir]    Rotasi tiap [7] hari (hanya Bergilir)
  *   Keterangan
  */
-export function StepDataRegu({ values, onChange, errors, disabled, data, hasActiveMembers }: StepDataReguProps) {
+export function StepDataRegu({
+  values,
+  onChange,
+  onLocationsChange,
+  errors,
+  disabled,
+  data,
+  hasActiveMembers,
+}: StepDataReguProps) {
   const isSubUnitLocked = lockedSubUnitId(useAuth().user) !== null;
   const employeeOptions = data.employees.map((employee) => ({
     value: employee.id,
@@ -156,6 +173,26 @@ export function StepDataRegu({ values, onChange, errors, disabled, data, hasActi
           )}
         </div>
       </FieldSet>
+
+      {/* Lokasi absen mobile (PRD 8.4). Lokasi nonaktif hanya tampil kalau sudah terpilih. */}
+      <SearchMultiSelectField
+        id="location_ids"
+        label="Lokasi Absen Mobile"
+        value={values.location_ids}
+        onChange={onLocationsChange}
+        error={errors.location_ids}
+        disabled={disabled}
+        options={data.locations
+          .filter((location) => location.is_active || values.location_ids.includes(location.id))
+          .map((location) => ({
+            value: location.id,
+            label: location.is_active ? location.name : `${location.name} (nonaktif)`,
+            hint: `${location.sub_unit?.name ?? "-"} · radius ${location.radius_m} m`,
+          }))}
+        placeholder="Pilih lokasi absen..."
+        emptyMessage="Lokasi tidak ditemukan. Tambahkan dulu di Pengaturan Jadwal → Lokasi Absen."
+        note="anggota Casual regu ini boleh absen mandiri dari aplikasi di salah satu lokasi ini. Boleh lebih dari satu."
+      />
 
       <TextAreaField
         id="description"

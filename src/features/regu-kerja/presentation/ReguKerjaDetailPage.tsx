@@ -19,6 +19,7 @@ import { reguKerjaModule } from "../regu-kerja.factory";
 
 import { EndMemberDialog } from "./EndMemberDialog";
 import { MembersTable } from "./MembersTable";
+import { ReguLokasiCard } from "./ReguLokasiCard";
 import { RotationPreview } from "./RotationPreview";
 
 const LIST_URL = "/dashboard/jadwal/regu";
@@ -28,6 +29,7 @@ const LIST_URL = "/dashboard/jadwal/regu";
  *
  *   [←] Nama Regu                                              [✎ Edit]
  *   Info regu: lokasi, pola, mode rotasi, Tanggal Mulai Berlaku Jadwal, ketua
+ *   Lokasi Absen Mobile: peta + statistik absen mobile bulan ini           [Atur Lokasi]
  *   Anggota (aktif & riwayat)                        [Kelola Anggota] -> /regu/{id}/anggota
  *   Pratinjau Rotasi 4 Minggu (proyeksi + shift kosong)
  */
@@ -105,6 +107,8 @@ export function ReguKerjaDetailPage({ id }: { id: string }) {
           {group.description && <p className="mt-4 typo-body-s text-fg-secondary">{group.description}</p>}
         </CardContent>
       </Card>
+
+      <ReguLokasiCard group={group} editHref={`${LIST_URL}/${group.id}/edit`} />
 
       <Card>
         <CardHeader>

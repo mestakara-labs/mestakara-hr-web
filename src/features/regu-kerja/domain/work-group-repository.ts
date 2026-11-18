@@ -17,6 +17,7 @@ import type {
   EndMemberPayload,
   GroupMemberResource,
   ProjectionResource,
+  WorkGroupMobileStats,
   WorkGroupPayload,
   WorkGroupResource,
 } from "./work-group";
@@ -46,4 +47,7 @@ export interface WorkGroupRepository {
 
   /** Proyeksi jadwal regu (dihitung dari rotasi, tidak disimpan) untuk rentang tanggal. */
   getProjection(groupId: string, params: ProjectionParams): Promise<ProjectionResource>;
+
+  /** Statistik absen mobile regu pada bulan `month` ("YYYY-MM"). */
+  getMobileStats(groupId: string, month: string): Promise<WorkGroupMobileStats>;
 }

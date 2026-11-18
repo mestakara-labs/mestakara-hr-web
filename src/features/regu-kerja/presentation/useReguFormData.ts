@@ -3,6 +3,7 @@
 import { useLoad } from "@/hooks/useLoad";
 import { jabatanKaryawanModule, type AssignmentResource } from "@/features/jabatan-karyawan";
 import { karyawanModule, type EmployeeProfileResource } from "@/features/karyawan";
+import { lokasiAbsenModule, type AttendanceLocationResource } from "@/features/lokasi-absen";
 import { objekPenempatanModule, type PlacementObjectResource } from "@/features/objek-penempatan";
 import { shiftModule, type ShiftResource } from "@/features/shift";
 import { subUnitModule, type SubUnitResource } from "@/features/sub-unit";
@@ -21,6 +22,8 @@ export interface ReguFormData {
   assignments: AssignmentResource[];
   /** Semua regu (untuk mengecek karyawan yang sudah aktif di regu lain) */
   groups: WorkGroupResource[];
+  /** Lokasi absen mobile (pilihan "Lokasi Absen Mobile"). Kosong kalau gagal dimuat — tidak menghalangi form. */
+  locations: AttendanceLocationResource[];
 }
 
 /**
@@ -35,6 +38,8 @@ export function useReguFormData(): { data: ReguFormData | null; loading: boolean
   const shifts = useLoad(() => shiftModule.repository.list(), []);
   const assignments = useLoad(() => jabatanKaryawanModule.repository.list(), []);
   const groups = useLoad(() => reguKerjaModule.repository.list(), []);
+  // Lokasi tidak ikut `requests`: gagal dimuat (mis. backend lama) tidak boleh menghalangi form regu.
+  const locations = useLoad(() => lokasiAbsenModule.repository.list(), []);
   const requests = [subUnits, placementObjects, patterns, employees, shifts, assignments, groups];
 
   const loading = requests.some((request) => request.loading);
@@ -55,6 +60,7 @@ export function useReguFormData(): { data: ReguFormData | null; loading: boolean
           shifts: shifts.data,
           assignments: assignments.data,
           groups: groups.data,
+          locations: locations.data ?? [],
         }
       : null;
 

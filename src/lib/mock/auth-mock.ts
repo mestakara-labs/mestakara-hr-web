@@ -41,6 +41,9 @@ const ROLE_ABILITIES: Record<string, Ability[]> = {
     ABILITY.scheduleManage,
     ABILITY.workGroupManage,
     ABILITY.masterView,
+    ABILITY.mobileAccountView,
+    ABILITY.mobileAccountAssist,
+    ABILITY.flaggedAttendanceReview,
   ],
 };
 

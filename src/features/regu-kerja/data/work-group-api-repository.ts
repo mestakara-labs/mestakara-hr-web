@@ -11,7 +11,12 @@
  */
 import { withQuery, type HttpClient } from "@/lib/http-client";
 
-import type { GroupMemberResource, ProjectionResource, WorkGroupResource } from "../domain/work-group";
+import type {
+  GroupMemberResource,
+  ProjectionResource,
+  WorkGroupMobileStats,
+  WorkGroupResource,
+} from "../domain/work-group";
 import type { WorkGroupRepository } from "../domain/work-group-repository";
 
 const BASE_PATH = "/api/work-groups";
@@ -49,6 +54,10 @@ export function createWorkGroupApiRepository(http: HttpClient): WorkGroupReposit
     async getProjection(groupId, params) {
       const path = withQuery(`${BASE_PATH}/${groupId}/projection`, { from: params.from, to: params.to });
       return (await http.get<ProjectionResource>(path)).data;
+    },
+
+    async getMobileStats(groupId, month) {
+      return (await http.get<WorkGroupMobileStats>(withQuery(`${BASE_PATH}/${groupId}/mobile-stats`, { month }))).data;
     },
   };
 }
