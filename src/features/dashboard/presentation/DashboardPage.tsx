@@ -13,6 +13,7 @@ import { defaultRange, rangeToParams } from "@/lib/period-range";
 import type { DashboardWidget } from "@/types/api/dashboard";
 
 import { dashboardModule } from "../dashboard.factory";
+import { MobileSection } from "./MobileSection";
 import { PayrollSection } from "./PayrollSection";
 import { SummarySection } from "./SummarySection";
 import { WorkforceSection } from "./WorkforceSection";
@@ -27,6 +28,7 @@ const DASHBOARD_QUERY = new URLSearchParams(rangeToParams(defaultRange()));
  *   Bagian 1  Ringkasan Eksekutif
  *   Bagian 2  Komposisi Tenaga Kerja
  *   Bagian 3  Biaya Upah & Lembur
+ *   Absensi Mobile & Kesejahteraan (akun dengan akses menu mobile; lihat MobileSection)
  *   (Bagian 4–7 — Kehadiran & Lembur, Pergerakan, Regenerasi & Pensiun, Organisasi — menyusul di Tahap B)
  *
  * Alurnya:
@@ -69,6 +71,7 @@ export function DashboardPage() {
           <SummarySection widgets={widgets} />
           <WorkforceSection widgets={widgets} />
           <PayrollSection widgets={widgets} />
+          <MobileSection />
         </div>
       )}
     </FilterOptionsProvider>

@@ -15,7 +15,7 @@
  * Isian alamat (from, to, filters[..][], group_by) disusun pemanggil sebagai URLSearchParams,
  * karena filter bisa berisi beberapa nilai untuk satu kunci (filters[sub_unit][]=a&filters[sub_unit][]=b).
  */
-import type { DashboardResource, DashboardWidget, FilterOptionsResource } from "@/types/api/dashboard";
+import type { DashboardResource, DashboardWidget, FilterOptionsResource, MobileDashboardSummary } from "@/types/api/dashboard";
 
 export interface DashboardRepository {
   /** Semua kartu dasbor dengan periode bawaan, tanpa filter. `query` berisi from & to. */
@@ -24,4 +24,6 @@ export interface DashboardRepository {
   getWidget(key: string, query: URLSearchParams): Promise<DashboardWidget>;
   /** Pilihan setiap dimensi filter (sub unit, bidang, segmen, ...). */
   getFilterOptions(): Promise<FilterOptionsResource>;
+  /** Ringkasan Absensi Mobile & Kesejahteraan bulan berjalan. */
+  getMobileSummary(): Promise<MobileDashboardSummary>;
 }

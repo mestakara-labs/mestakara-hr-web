@@ -92,6 +92,23 @@ export type DashboardWidget = WidgetBase &
   );
 
 /** Isi `data` GET /api/dashboard?from=&to= : semua widget dengan periode bawaan, tanpa filter. */
+/**
+ * Ringkasan ABSENSI MOBILE & KESEJAHTERAAN di dasbor: GET /api/dashboard/mobile-summary (bulan berjalan,
+ * ikut cakupan sub unit). Angka yang butuh ability khusus berisi null bila user tidak punya aksesnya.
+ */
+export interface MobileDashboardSummary {
+  events_this_month: number;
+  casual_employees: number;
+  /** Persen karyawan Casual yang absen mandiri bulan ini */
+  self_clock_rate: number;
+  flagged_unreviewed: number;
+  casual_without_account: number;
+  /** null = tanpa ability pengajuan.verifikasi */
+  pending_verifications: number | null;
+  /** null = tanpa ability mood.lihat */
+  mood_distribution: { senang: number; semangat: number; biasa: number; lelah: number; stres: number } | null;
+}
+
 export interface DashboardResource {
   from: string;
   to: string;

@@ -9,7 +9,7 @@
  *   const dashboard = await repository.get(new URLSearchParams({ from: "2026-01-01", to: "2026-09-30" }));
  */
 import type { HttpClient } from "@/lib/http-client";
-import type { DashboardResource, DashboardWidget, FilterOptionsResource } from "@/types/api/dashboard";
+import type { DashboardResource, DashboardWidget, FilterOptionsResource, MobileDashboardSummary } from "@/types/api/dashboard";
 
 import type { DashboardRepository } from "../domain/dashboard-repository";
 
@@ -27,6 +27,10 @@ export function createDashboardApiRepository(http: HttpClient): DashboardReposit
 
     async getFilterOptions() {
       return (await http.get<FilterOptionsResource>(`${BASE_PATH}/filter-options`)).data;
+    },
+
+    async getMobileSummary() {
+      return (await http.get<MobileDashboardSummary>(`${BASE_PATH}/mobile-summary`)).data;
     },
   };
 }
