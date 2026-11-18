@@ -172,6 +172,15 @@ export interface EmployeeProfileResource {
   bank_account?: CurrentBankAccount | null;
   /** Cost center yang berlaku. null = belum diisi. */
   cost_center?: CurrentCostCenter | null;
+
+  // --- Akun aplikasi mobile (menu Akun & Perangkat) ----------------------------
+  /** null = belum punya akun. Opsional selama backend lama belum mengirimnya. */
+  mobile_account?: {
+    id: string;
+    /** active | never_logged_in | awaiting_device | inactive */
+    status: "active" | "never_logged_in" | "awaiting_device" | "inactive";
+    device_name: string | null;
+  } | null;
 }
 
 /**

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { MobileAccountBadge, mobileAccountLabel } from "./MobileAccountBadge";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@mestakara/ui/avatar";
 import { Badge } from "@mestakara/ui/badge";
@@ -265,6 +266,17 @@ function createKaryawanTableConfig(onDelete: ((employee: EmployeeProfileResource
         header: "WhatsApp",
         enableSorting: false,
         meta: { search: { placeholder: "Cari WhatsApp..." }, nowrap: true, cellClassName: "text-fg-secondary" },
+      }),
+
+      // Akun aplikasi mobile; detailnya di menu Akun & Perangkat.
+      col.accessor(mobileAccountLabel, {
+        id: "mobileAccount",
+        header: "Akun Mobile",
+        meta: {
+          filter: { options: toFilterOptions(["Aktif", "Belum Login", "Menunggu HP Baru", "Nonaktif", "Belum Ada"]) },
+          nowrap: true,
+        },
+        cell: ({ row }) => <MobileAccountBadge employee={row.original} />,
       }),
 
       actionsColumn<EmployeeProfileResource>({

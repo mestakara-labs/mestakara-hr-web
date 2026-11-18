@@ -9,6 +9,7 @@
  *
  * Catatan: datanya kembali ke isi awal setiap kali server Next di-restart.
  */
+import { mobileAccountOf } from "./mobile/account-mock";
 import { DEFINITIVE_STATUS, getAssignmentPeriod, isAssignmentActive } from "@/features/jabatan-karyawan/domain/assignment-rules";
 import { ACTIVATION_STATUS, EMPLOYEE_ACTIVE_STATUS } from "@/features/penambahan/domain/activation-rules";
 import { monthsSince, parseDate, toDateText } from "@/lib/date";
@@ -243,6 +244,7 @@ export function toEmployeeProfileResource(
     major: highestEducation?.major ?? null,
     position: placements[0] ?? null,
     active_positions: placements,
+    mobile_account: mobileAccountOf(employee.id),
   };
 }
 

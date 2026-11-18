@@ -26,6 +26,7 @@ import { EmployeeActiveStatusBadge } from "./EmployeeActiveStatusBadge";
 import { BiodataTab } from "./detail/BiodataTab";
 import { EducationHistoryTab } from "./detail/EducationHistoryTab";
 import { FamilyHistoryTab } from "./detail/FamilyHistoryTab";
+import { MobileAccountTab } from "./detail/MobileAccountTab";
 import { PositionHistoryTab } from "./detail/PositionHistoryTab";
 import { getEmployeeRetirement } from "../domain/employee-retirement";
 import { RetirementStatusBadge } from "./RetirementStatusBadge";
@@ -76,6 +77,7 @@ export function KaryawanDetailPage({ id }: { id: string }) {
                 <TabLabel label="Histori Jabatan" count={assignments.length} />
               </TabsTrigger>
               <TabsTrigger value="rekening">Rekening & Cost Center</TabsTrigger>
+              <TabsTrigger value="akun-mobile">Akun Mobile</TabsTrigger>
             </TabsList>
 
             <TabsContent value="biodata" className="pt-5">
@@ -101,6 +103,9 @@ export function KaryawanDetailPage({ id }: { id: string }) {
             </TabsContent>
             <TabsContent value="rekening" className="pt-5">
               <BankCostCenterTab employee={employee} onChanged={employeeRequest.reload} />
+            </TabsContent>
+            <TabsContent value="akun-mobile" className="pt-5">
+              <MobileAccountTab employee={employee} />
             </TabsContent>
           </Tabs>
         </CardContent>
