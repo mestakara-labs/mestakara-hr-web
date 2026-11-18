@@ -2,16 +2,16 @@
  * USULAN PENAMBAHAN siap dikirim ke browser: id-id diganti nama karyawan, jabatan,
  * sub unit, objek, atasan, dan alamat file dokumennya.
  */
-import { DOCUMENT_SCOPE } from "@/lib/activation-rules";
-import { findMissingEmployeeFields } from "@/lib/employee-rules";
+import { DOCUMENT_SCOPE } from "@/features/penambahan/domain/activation-rules";
+import { findMissingEmployeeFields } from "@/features/karyawan/domain/employee-rules";
 import type {
   ActivationItemResource,
   ActivationResource,
   PlacementPlanResource,
-} from "@/types/api/employee-activation";
+} from "@/features/penambahan/domain/employee-activation";
 
 import type { ActivationItemRecord, ActivationRecord } from "./organization/activations";
-import { getEmployeeActiveStatus, getStore, toObjectNames, toSupervisorList } from "./organization-store";
+import { getEmployeeActiveStatus, getStore, toObjectName, toSupervisorList } from "./organization-store";
 import { hasStoredDocument, toDocumentResource } from "./status-document-mock";
 
 /** Alamat file dokumen usulan: kolektif (tanpa item) atau per orang. */
@@ -85,8 +85,8 @@ function toPlacementPlan(item: ActivationItemRecord): PlacementPlanResource | nu
     assignment_status: item.assignment_status ?? "",
     sub_unit_id: item.sub_unit_id ?? "",
     sub_unit_name: subUnits.find((entry) => entry.id === item.sub_unit_id)?.name ?? "-",
-    placement_object_ids: item.placement_object_ids,
-    placement_object_names: toObjectNames(item.placement_object_ids),
+    placement_object_id: item.placement_object_id,
+    placement_object_name: toObjectName(item.placement_object_id),
     supervisors: toSupervisorList(item.supervisor_assignment_ids),
     end_date: item.assignment_end_date,
   };

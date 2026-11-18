@@ -2,19 +2,20 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 
-import { useApiGet } from "@/hooks/useApiGet";
+import { dashboardModule } from "@/features/dashboard";
+import { useLoad } from "@/hooks/useLoad";
 import type { FilterOptionsResource } from "@/types/api/dashboard";
 
 const FilterOptionsContext = createContext<FilterOptionsResource | null>(null);
 
 /**
  * Pilihan filter grafik (sub unit, bidang, segmen, ...) diambil SEKALI untuk satu halaman
- * (GET /api/dashboard/filter-options), lalu dipakai semua dialog filter di dalamnya.
+ * (dashboardModule.repository.getFilterOptions), lalu dipakai semua dialog filter di dalamnya.
  *
  *   <FilterOptionsProvider> ...halaman dashboard / analitik... </FilterOptionsProvider>
  */
 export function FilterOptionsProvider({ children }: { children: ReactNode }) {
-  const { data } = useApiGet<FilterOptionsResource>("/api/dashboard/filter-options");
+  const { data } = useLoad(() => dashboardModule.repository.getFilterOptions(), []);
   return <FilterOptionsContext.Provider value={data}>{children}</FilterOptionsContext.Provider>;
 }
 

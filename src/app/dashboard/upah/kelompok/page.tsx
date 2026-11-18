@@ -1,4 +1,4 @@
-import { KelompokUpahListPage } from "@/features/kelompok-upah/KelompokUpahListPage";
+import { KelompokUpahListPage } from "@/features/kelompok-upah/presentation/KelompokUpahListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

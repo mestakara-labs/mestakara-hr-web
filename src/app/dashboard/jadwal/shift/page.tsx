@@ -1,4 +1,4 @@
-import { ShiftListPage } from "@/features/shift/ShiftListPage";
+import { ShiftListPage } from "@/features/shift/presentation/ShiftListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

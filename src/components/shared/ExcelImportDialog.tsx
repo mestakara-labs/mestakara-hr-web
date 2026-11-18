@@ -15,7 +15,8 @@ import { toast } from "@mestakara/ui/sonner";
 import { Spinner } from "@mestakara/ui/spinner";
 
 import { EXCEL_RULE } from "@/lib/file-rules";
-import { ApiError, apiPostForm } from "@/lib/http-client";
+import { ApiError } from "@/lib/http-client";
+import type { ApiResponse } from "@/types/api/response";
 
 import { FileUploadField } from "./FileUploadField";
 
@@ -23,10 +24,10 @@ interface ExcelImportDialogProps<TPreview> {
   open: boolean;
   title: string;
   description: string;
-  /** Alamat PERIKSA file (tidak menyimpan), mis. "/api/wage-schemes/import/preview" */
-  previewUrl: string;
-  /** Alamat SIMPAN file, mis. "/api/wage-schemes/import" */
-  saveUrl: string;
+  /** Fungsi PERIKSA file (tidak menyimpan), mis. skemaUpahModule.repository.previewImport -> hasilnya pratinjau */
+  preview: (form: FormData) => Promise<TPreview>;
+  /** Fungsi SIMPAN file, mis. skemaUpahModule.repository.importExcel */
+  save: (form: FormData) => Promise<ApiResponse<unknown>>;
   /** Isian lain yang ikut dikirim bersama file, mis. { period: "2026-10", type: "daftar_hadir" } */
   extraFields?: Record<string, string>;
   /** Apakah hasil pemeriksaan boleh disimpan? (mis. tidak ada baris salah) */
@@ -43,8 +44,8 @@ interface ExcelImportDialogProps<TPreview> {
 /**
  * Dialog UNGGAH FILE EXCEL dua langkah, dipakai semua fitur unggah (Data Upah, Daftar Hadir, Lembur):
  *
- *   1. Pilih file .xlsx                      -> [Periksa File]   (dikirim ke `previewUrl`, tidak disimpan)
- *   2. Pratinjau (`renderPreview`)           -> [Simpan ...]     (dikirim ke `saveUrl`; hanya kalau `canSave`)
+ *   1. Pilih file .xlsx                      -> [Periksa File]   (dikirim lewat `preview`, tidak disimpan)
+ *   2. Pratinjau (`renderPreview`)           -> [Simpan ...]     (dikirim lewat `save`; hanya kalau `canSave`)
  *
  * Mengganti file membatalkan pratinjau lama. Selama mengirim, dialog tidak bisa ditutup.
  */
@@ -57,8 +58,8 @@ export function ExcelImportDialog<TPreview>(props: ExcelImportDialogProps<TPrevi
 function ExcelImportDialogContent<TPreview>({
   title,
   description,
-  previewUrl,
-  saveUrl,
+  preview: previewFile,
+  save: saveFile,
   extraFields = {},
   canSave,
   saveLabel,
@@ -71,20 +72,19 @@ function ExcelImportDialogContent<TPreview>({
   const [busy, setBusy] = useState<"none" | "checking" | "saving">("none");
   const [error, setError] = useState<string | null>(null);
 
-  /** Kirim file + isian lain ke `path` sebagai multipart (isian file bernama "file"). */
-  function postFile<T>(path: string) {
+  /** Susun file + isian lain sebagai multipart (isian file bernama "file"). */
+  function buildForm() {
     const form = new FormData();
     if (file) form.append("file", file);
     for (const [key, value] of Object.entries(extraFields)) form.append(key, value);
-    return apiPostForm<T>(path, form);
+    return form;
   }
 
   async function checkFile() {
     setBusy("checking");
     setError(null);
     try {
-      const response = await postFile<TPreview>(previewUrl);
-      setPreview(response.data);
+      setPreview(await previewFile(buildForm()));
     } catch (checkError) {
       setError(checkError instanceof ApiError ? checkError.message : "File gagal diperiksa. Silakan coba lagi.");
     } finally {
@@ -96,7 +96,7 @@ function ExcelImportDialogContent<TPreview>({
     setBusy("saving");
     setError(null);
     try {
-      const response = await postFile(saveUrl);
+      const response = await saveFile(buildForm());
       toast.success(response.message);
       onSaved();
       onClose();

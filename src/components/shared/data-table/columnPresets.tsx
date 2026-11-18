@@ -3,7 +3,7 @@
 import type { RowData } from "@tanstack/react-table";
 
 import { RowActions } from "@/components/shared/RowActions";
-import { formatJobGrade } from "@/lib/position-rules";
+import { formatJobGrade } from "@/features/jabatan";
 
 import { createDataTableColumnHelper, type DataTableColumnDef, type FilterOption } from "./dataTableFeatures";
 import { RowCheckbox } from "./RowSelectionCheckbox";
@@ -67,7 +67,8 @@ interface ActionsColumnOptions<TRow> {
   viewHref?: (row: TRow) => string;
   /** Alamat halaman edit, mis. (bidang) => `/dashboard/organisasi/bidang/${bidang.id}/edit` */
   editHref: (row: TRow) => string;
-  onDelete: (row: TRow) => void;
+  /** Kosong = menu Hapus tidak tampil (mis. user tidak berhak menghapus). */
+  onDelete?: (row: TRow) => void;
 }
 
 /** Kolom paling kanan berisi tombol titik tiga ((Lihat Detail) / Edit / Hapus). */
@@ -89,7 +90,7 @@ export function actionsColumn<TRow extends RowData>({
         label={label(row.original)}
         viewHref={viewHref?.(row.original)}
         editHref={editHref(row.original)}
-        onDelete={() => onDelete(row.original)}
+        onDelete={onDelete ? () => onDelete(row.original) : undefined}
       />
     ),
   });

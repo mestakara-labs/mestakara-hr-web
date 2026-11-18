@@ -11,7 +11,7 @@
  *              Backend nanti menghasilkan .docx sungguhan.
  */
 import { formatDate } from "@/lib/date";
-import type { TransferItemResource, TransferResource } from "@/types/api/transfer";
+import type { TransferItemResource, TransferResource } from "@/features/mutasi/domain/transfer";
 
 import { createSamplePdf } from "./sample-pdf";
 
@@ -31,9 +31,9 @@ function employeeLine(item: TransferItemResource): string {
   return `${item.employee.name} (NIK ${item.employee.nik ?? "-"})`;
 }
 
-/** Tempat tugas baru: "Agrowisata Rancabali - Bungalow, Pondokan", atau sub unit saja kalau tanpa objek. */
+/** Tempat tugas baru: "Agrowisata Rancabali - Bungalow", atau sub unit saja kalau tanpa objek. */
 function placeText(item: TransferItemResource): string {
-  return [item.to.sub_unit_name, item.to.placement_object_names.join(", ")].filter(Boolean).join(" - ");
+  return [item.to.sub_unit_name, item.to.placement_object_name].filter(Boolean).join(" - ");
 }
 
 /** "Admin Gudang -> Admin Pengadaan (Definitif), Kantor Induk" */

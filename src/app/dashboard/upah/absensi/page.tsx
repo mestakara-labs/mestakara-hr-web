@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { PageLoading } from "@/components/shared/PageState";
-import { UnggahAbsensiPage } from "@/features/unggah-absensi/UnggahAbsensiPage";
+import { UnggahAbsensiPage } from "@/features/unggah-absensi/presentation/UnggahAbsensiPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

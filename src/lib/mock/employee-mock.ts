@@ -16,7 +16,7 @@
  * Dasar penambahan (dokumen) TIDAK lagi di sini, tetapi di usulan Penambahan (activation-mock.ts).
  * Isi file ijazah disimpan di `file_data` supaya bisa dibuka lagi lewat GET /employees/{id}/files.
  */
-import { ACTIVATION_STATUS, ACTIVATION_TYPE, EMPLOYEE_ACTIVE_STATUS, isActivationEditable } from "@/lib/activation-rules";
+import { ACTIVATION_STATUS, ACTIVATION_TYPE, EMPLOYEE_ACTIVE_STATUS, isActivationEditable } from "@/features/penambahan/domain/activation-rules";
 import { checkFile, PHOTO_RULE } from "@/lib/file-rules";
 import { parseDate, toDateText } from "@/lib/date";
 import { isFuturePeriod, parsePeriodParam, periodReferenceDate } from "@/lib/period-rules";
@@ -26,8 +26,8 @@ import {
   GENDER_OPTIONS,
   isNikRequired,
   REQUIRED_EMPLOYEE_FIELDS,
-} from "@/lib/employee-rules";
-import type { EmployeeProfilePayload, EmployeeProfileResource } from "@/types/api/employee";
+} from "@/features/karyawan/domain/employee-rules";
+import type { EmployeeProfilePayload, EmployeeProfileResource } from "@/features/karyawan/domain/employee";
 
 import { readEducations, readFamilyMembers } from "./employee-lists-mock";
 import { failure, success, type MockResult } from "./mock-response";
@@ -122,7 +122,7 @@ export async function mockCreateEmployee(form: FormData): Promise<MockResult<Emp
     position_id: null,
     assignment_status: null,
     sub_unit_id: null,
-    placement_object_ids: [],
+    placement_object_id: null,
     supervisor_assignment_ids: [],
     assignment_end_date: null,
     new_assignment_id: null,

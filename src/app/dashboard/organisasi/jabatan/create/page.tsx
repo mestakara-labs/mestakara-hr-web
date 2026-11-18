@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { JabatanFormPage } from "@/features/jabatan/JabatanFormPage";
+import { JabatanFormPage } from "@/features/jabatan/presentation/JabatanFormPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

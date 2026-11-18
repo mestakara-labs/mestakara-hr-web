@@ -6,7 +6,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/fraunces";
 import "./globals.css";
 
-import { AuthProvider } from "@/features/auth/AuthProvider";
+import { AuthProvider } from "@/features/auth/presentation/AuthProvider";
 
 export const metadata: Metadata = {
   title: "HR Monitoring | PTPN I Regional 2 - Unit Agrowisata",

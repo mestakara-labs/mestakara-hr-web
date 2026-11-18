@@ -17,7 +17,7 @@ import {
   monthPosition,
   SCHEDULE_PERIOD_STATUS,
   SCHEDULE_SOURCE,
-} from "@/lib/schedule-period-rules";
+} from "@/features/jadwal/domain/schedule-period-rules";
 import type {
   CreateSchedulePeriodPayload,
   ScheduleChangeResource,
@@ -25,7 +25,7 @@ import type {
   SchedulePeriodDetailResource,
   SchedulePeriodResource,
   UpdateSchedulePayload,
-} from "@/types/api/schedule";
+} from "@/features/jadwal/domain/schedule";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { createId, getStore } from "./organization-store";

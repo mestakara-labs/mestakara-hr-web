@@ -3,8 +3,8 @@
  * yaitu setiap kali diaktifkan (usulan Penambahan) atau dinonaktifkan (usulan Penonaktifan).
  * Usulan Draf tidak ikut; usulan Dibatalkan ikut (dengan statusnya). Terbaru di atas.
  */
-import { ACTIVATION_STATUS, DOCUMENT_SCOPE } from "@/lib/activation-rules";
-import type { EmployeeStatusEvent } from "@/types/api/employee-activation";
+import { ACTIVATION_STATUS, DOCUMENT_SCOPE } from "@/features/penambahan/domain/activation-rules";
+import type { EmployeeStatusEvent } from "@/features/penambahan/domain/employee-activation";
 
 import { activationFileUrl } from "./activation-resource";
 import { failure, success, type MockResult } from "./mock-response";

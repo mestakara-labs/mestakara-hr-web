@@ -5,7 +5,7 @@ import { backendUnavailable, callBackend } from "@/lib/api-client";
 import { isMockMode, mockLogin } from "@/lib/mock/auth-mock";
 import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/session-cookie";
 import type { ApiResponse } from "@/types/api/response";
-import type { LoginResponse } from "@/types/api/user";
+import type { LoginResponse } from "@/features/auth/domain/user";
 
 /** Hasil pemeriksaan login, dari backend maupun dari data contoh (mock). */
 type LoginResult = { status: number; body: ApiResponse<LoginResponse | null> };

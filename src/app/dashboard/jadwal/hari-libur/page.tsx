@@ -1,4 +1,4 @@
-import { HariLiburListPage } from "@/features/hari-libur/HariLiburListPage";
+import { HariLiburListPage } from "@/features/hari-libur/presentation/HariLiburListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

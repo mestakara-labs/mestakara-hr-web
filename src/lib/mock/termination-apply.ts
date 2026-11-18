@@ -15,10 +15,10 @@
  * di backend nanti, job harian menerapkannya pada TMT. Akun login (dinonaktifkan /
  * diaktifkan kembali) belum ada di data mock.
  */
-import { getAssignmentPeriod } from "@/lib/assignment-rules";
-import { ACTIVATION_STATUS } from "@/lib/activation-rules";
-import { dayBefore } from "@/lib/transfer-rules";
-import type { TerminationImpact } from "@/types/api/employee-termination";
+import { getAssignmentPeriod } from "@/features/jabatan-karyawan/domain/assignment-rules";
+import { ACTIVATION_STATUS } from "@/features/penambahan/domain/activation-rules";
+import { dayBefore } from "@/features/mutasi/domain/transfer-rules";
+import type { TerminationImpact } from "@/features/penonaktifan/domain/employee-termination";
 
 import type { TerminationItemRecord, TerminationRecord } from "./organization/terminations";
 import { getStore, toSupervisorList } from "./organization-store";

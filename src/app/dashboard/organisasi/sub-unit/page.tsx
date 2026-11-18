@@ -1,4 +1,4 @@
-import { SubUnitListPage } from "@/features/sub-unit/SubUnitListPage";
+import { SubUnitListPage } from "@/features/sub-unit/presentation/SubUnitListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

@@ -4,7 +4,7 @@
  * Nama-nama (karyawan, jabatan, dst.) tidak disimpan di sini, hanya id-nya; namanya
  * ditempelkan saat dibaca (lihat activation-resource.ts).
  */
-import type { UploadedFileInfo } from "@/types/api/employee";
+import type { UploadedFileInfo } from "@/types/api/uploaded-file";
 
 import type { EmployeeRecord } from "./employees";
 
@@ -47,7 +47,7 @@ export interface ActivationItemRecord extends StoredDocument {
   position_id: string | null;
   assignment_status: string | null;
   sub_unit_id: string | null;
-  placement_object_ids: string[];
+  placement_object_id: string | null;
   supervisor_assignment_ids: string[];
   assignment_end_date: string | null;
   /** Penugasan yang dibuat saat usulan Berlaku. null = belum berlaku / tanpa penempatan. */
@@ -101,7 +101,7 @@ export function createSeedActivations(employees: EmployeeRecord[]): ActivationRe
         position_id: null,
         assignment_status: null,
         sub_unit_id: null,
-        placement_object_ids: [],
+        placement_object_id: null,
         supervisor_assignment_ids: [],
         assignment_end_date: null,
         new_assignment_id: null,

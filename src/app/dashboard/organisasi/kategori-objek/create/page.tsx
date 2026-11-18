@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { KategoriObjekForm } from "@/features/kategori-objek/KategoriObjekForm";
+import { KategoriObjekForm } from "@/features/kategori-objek/presentation/KategoriObjekForm";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

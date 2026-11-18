@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { KelompokUpahForm } from "@/features/kelompok-upah/KelompokUpahForm";
+import { KelompokUpahForm } from "@/features/kelompok-upah/presentation/KelompokUpahForm";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

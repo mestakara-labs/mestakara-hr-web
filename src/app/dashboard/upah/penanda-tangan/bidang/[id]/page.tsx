@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
 import { PageLoading } from "@/components/shared/PageState";
-import { PenandaTanganOwnerPage } from "@/features/penanda-tangan/PenandaTanganOwnerPage";
+import { PenandaTanganOwnerPage } from "@/features/penanda-tangan/presentation/PenandaTanganOwnerPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

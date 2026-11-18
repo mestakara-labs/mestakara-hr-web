@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { LoginPage } from "@/features/auth/LoginPage";
+import { LoginPage } from "@/features/auth/presentation/LoginPage";
 
 export default function Login() {
   // LoginForm (di dalam LoginPage) memakai useSearchParams untuk membaca callbackUrl,

@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { PenonaktifanListPage } from "@/features/penonaktifan/PenonaktifanListPage";
+import { PenonaktifanListPage } from "@/features/penonaktifan/presentation/PenonaktifanListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

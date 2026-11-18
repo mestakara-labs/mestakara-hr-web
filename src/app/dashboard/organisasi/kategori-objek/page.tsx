@@ -1,4 +1,4 @@
-import { KategoriObjekListPage } from "@/features/kategori-objek/KategoriObjekListPage";
+import { KategoriObjekListPage } from "@/features/kategori-objek/presentation/KategoriObjekListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

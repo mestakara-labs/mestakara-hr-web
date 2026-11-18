@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { ShiftForm } from "@/features/shift/ShiftForm";
+import { ShiftForm } from "@/features/shift/presentation/ShiftForm";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

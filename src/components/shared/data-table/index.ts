@@ -6,7 +6,7 @@
  *   1. Tulis kolom-kolomnya dengan `createDataTableColumnHelper` + `defineTableConfig`
  *   2. Tampilkan dengan <DataTable config={...} data={...} />
  *
- * Contoh lengkap: src/features/bidang/BidangTable.tsx
+ * Contoh lengkap: src/features/bidang/presentation/BidangTable.tsx
  */
 export { DataTable } from "./DataTable";
 export { actionsColumn, jobGradeColumn, rowNumberColumn, selectColumn, toFilterOptions } from "./columnPresets";

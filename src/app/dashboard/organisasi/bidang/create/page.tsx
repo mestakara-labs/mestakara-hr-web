@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { BidangForm } from "@/features/bidang/BidangForm";
+import { BidangForm } from "@/features/bidang/presentation/BidangForm";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

@@ -1,4 +1,4 @@
-import { MutasiListPage } from "@/features/mutasi/MutasiListPage";
+import { MutasiListPage } from "@/features/mutasi/presentation/MutasiListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

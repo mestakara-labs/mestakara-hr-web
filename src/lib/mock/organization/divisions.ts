@@ -7,7 +7,7 @@
  *
  * `id` di bawah ini dipakai oleh file lampiran (02 … 09) untuk menandai bidang jabatannya.
  */
-import type { DivisionResource } from "@/types/api/division";
+import type { DivisionResource } from "@/features/bidang";
 
 /** Bidang tanpa `position_count` — jumlah jabatan dihitung saat data dibaca. */
 export type DivisionRecord = Omit<DivisionResource, "position_count">;

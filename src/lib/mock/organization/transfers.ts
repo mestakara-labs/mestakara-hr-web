@@ -4,7 +4,7 @@
  * Nama-nama (karyawan, jabatan, dst.) tidak disimpan di sini; yang disimpan hanya
  * id-nya. Namanya ditempelkan saat dibaca (lihat toTransferResource() di organization-store.ts).
  */
-import type { UploadedFileInfo } from "@/types/api/employee";
+import type { UploadedFileInfo } from "@/types/api/uploaded-file";
 
 import type { AssignmentRecord } from "./assignments";
 
@@ -17,8 +17,8 @@ export interface TransferItemRecord {
   position_id: string;
   assignment_status: string;
   sub_unit_id: string;
-  /** Objek penempatan, bisa lebih dari satu. [] = tanpa objek. */
-  placement_object_ids: string[];
+  /** Objek penempatan (hanya jabatan utama). null = tanpa objek. */
+  placement_object_id: string | null;
   /** Id PENUGASAN atasan untuk penugasan baru */
   supervisor_assignment_ids: string[];
   /** TMT Selesai penugasan baru (mis. Plh). null = tanpa batas waktu. */
@@ -121,7 +121,7 @@ export function createSeedTransfers(assignments: AssignmentRecord[]): TransferRe
       position_id: toPositionId,
       assignment_status: "Definitif",
       sub_unit_id: target.sub_unit_id,
-      placement_object_ids: [...target.placement_object_ids],
+      placement_object_id: target.placement_object_id,
       supervisor_assignment_ids: [...target.supervisor_assignment_ids],
       end_date: null,
       notes: null,

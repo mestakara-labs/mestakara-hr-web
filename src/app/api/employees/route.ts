@@ -4,6 +4,7 @@ import { forward } from "@/lib/api-client";
 import { isMockMode } from "@/lib/mock/auth-mock";
 import { mockCreateEmployee, mockListEmployees } from "@/lib/mock/employee-mock";
 import { toNextResponse } from "@/lib/mock/mock-response";
+import { scopeToSubUnit } from "@/lib/mock/mock-scope";
 
 /**
  * GET /api/employees?period=YYYY-MM -> GET /employees — daftar semua karyawan.
@@ -13,7 +14,11 @@ export async function GET(request: NextRequest) {
   if (isMockMode()) {
     // Data mock bisa berubah (tambah / ubah / hapus), jadi jangan dibuat statis saat build.
     await connection();
-    return toNextResponse(mockListEmployees(request.nextUrl.searchParams.get("period")));
+    // Admin Sub Unit: hanya karyawan yang punya jabatan aktif di sub unitnya.
+    const result = mockListEmployees(request.nextUrl.searchParams.get("period"));
+    return toNextResponse(
+      await scopeToSubUnit(result, (employee) => employee.active_positions.map((position) => position.sub_unit.id)),
+    );
   }
 
   return forward(request, "/employees");

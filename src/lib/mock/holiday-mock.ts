@@ -4,8 +4,8 @@
  * Dipanggil oleh route handler src/app/api/holidays/**. Setiap fungsi
  * mengembalikan `{ status, body }` (lihat mock-response.ts).
  */
-import { HOLIDAY_TYPE_OPTIONS } from "@/lib/holiday-rules";
-import type { HolidayPayload, HolidayResource } from "@/types/api/holiday";
+import { HOLIDAY_TYPE_OPTIONS } from "@/features/hari-libur/domain/holiday-rules";
+import type { HolidayPayload, HolidayResource } from "@/features/hari-libur/domain/holiday";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { createId } from "./organization-store";

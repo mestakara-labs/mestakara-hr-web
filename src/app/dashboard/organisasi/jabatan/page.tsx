@@ -1,4 +1,4 @@
-import { JabatanListPage } from "@/features/jabatan/JabatanListPage";
+import { JabatanListPage } from "@/features/jabatan/presentation/JabatanListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

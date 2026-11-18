@@ -23,7 +23,8 @@ interface RowActionsProps {
    */
   editHref?: string;
   onEdit?: () => void;
-  onDelete: () => void;
+  /** Kosong = menu Hapus tidak tampil (mis. user tidak berhak menghapus). */
+  onDelete?: () => void;
 }
 
 /** Tombol titik tiga di ujung baris tabel, berisi menu (Lihat Detail), Edit, dan Hapus. */
@@ -57,11 +58,15 @@ export function RowActions({ label, viewHref, editHref, onEdit, onDelete }: RowA
             Edit
           </DropdownMenuItem>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-          <Trash2 />
-          Hapus
-        </DropdownMenuItem>
+        {onDelete && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+              <Trash2 />
+              Hapus
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

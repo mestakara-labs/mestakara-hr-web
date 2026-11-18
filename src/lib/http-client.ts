@@ -90,6 +90,53 @@ export function apiDelete<T>(path: string) {
 }
 
 /**
+ * Bentuk klien HTTP yang disuntikkan ke repository fitur
+ * (lihat mis. src/features/bidang/data/division-api-repository.ts).
+ *
+ * Repository bergantung pada BENTUK ini, bukan pada fungsi api* langsung,
+ * supaya saat dites bisa diganti dengan klien palsu.
+ */
+export interface HttpClient {
+  get<T>(path: string): Promise<ApiResponse<T>>;
+  post<T>(path: string, body?: unknown): Promise<ApiResponse<T>>;
+  put<T>(path: string, body?: unknown): Promise<ApiResponse<T>>;
+  postForm<T>(path: string, form: FormData): Promise<ApiResponse<T>>;
+  putForm<T>(path: string, form: FormData): Promise<ApiResponse<T>>;
+  delete<T>(path: string): Promise<ApiResponse<T>>;
+  /** Unduh file lalu simpan di komputer user. Hasilnya nama file yang disimpan. */
+  download(path: string, fallbackFileName: string): Promise<string>;
+}
+
+/** Klien HTTP sungguhan untuk browser: kumpulan fungsi api* di atas. */
+export const httpClient: HttpClient = {
+  get: apiGet,
+  post: apiPost,
+  put: apiPut,
+  postForm: apiPostForm,
+  putForm: apiPutForm,
+  delete: apiDelete,
+  download: apiDownload,
+};
+
+/** Nilai yang boleh dikirim lewat query string. Kosong (undefined / null / "") tidak ikut dikirim. */
+export type QueryParams = Record<string, string | number | boolean | null | undefined>;
+
+/**
+ * Tempelkan query string ke alamat. Nilai kosong dibuang.
+ *
+ *   withQuery("/api/employees", { period: "2026-09", active_status: undefined })
+ *   -> "/api/employees?period=2026-09"
+ */
+export function withQuery(path: string, params: QueryParams = {}): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+  }
+  const text = query.toString();
+  return text ? `${path}?${text}` : path;
+}
+
+/**
  * UNDUH FILE dari server (mis. Excel), lalu simpan ke komputer user.
  *
  *   1. Ambil file dari `path`

@@ -1,4 +1,4 @@
-import { CostCenterListPage } from "@/features/cost-center/CostCenterListPage";
+import { CostCenterListPage } from "@/features/cost-center/presentation/CostCenterListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { SubUnitForm } from "@/features/sub-unit/SubUnitForm";
+import { SubUnitForm } from "@/features/sub-unit/presentation/SubUnitForm";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

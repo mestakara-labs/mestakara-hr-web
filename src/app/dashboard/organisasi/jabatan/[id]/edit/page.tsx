@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
 import { PageLoading } from "@/components/shared/PageState";
-import { JabatanFormPage } from "@/features/jabatan/JabatanFormPage";
+import { JabatanFormPage } from "@/features/jabatan/presentation/JabatanFormPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

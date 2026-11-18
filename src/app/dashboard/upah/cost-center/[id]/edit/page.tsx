@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
 import { PageLoading } from "@/components/shared/PageState";
-import { CostCenterEditPage } from "@/features/cost-center/CostCenterEditPage";
+import { CostCenterEditPage } from "@/features/cost-center/presentation/CostCenterEditPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

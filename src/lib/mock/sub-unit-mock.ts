@@ -4,8 +4,8 @@
  * Dipanggil oleh route handler src/app/api/sub-units/**. Setiap fungsi
  * mengembalikan `{ status, body }` (lihat mock-response.ts).
  */
-import { checkAfdelingCode, normalizeAfdelingCode } from "@/lib/sub-unit-rules";
-import type { SubUnitPayload, SubUnitResource } from "@/types/api/sub-unit";
+import { checkAfdelingCode, normalizeAfdelingCode } from "@/features/sub-unit/domain/sub-unit-rules";
+import type { SubUnitPayload, SubUnitResource } from "@/features/sub-unit/domain/sub-unit";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { countAssignments, createId, getStore, toSubUnitResource } from "./organization-store";

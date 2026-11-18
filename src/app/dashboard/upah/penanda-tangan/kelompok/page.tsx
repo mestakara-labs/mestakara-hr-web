@@ -1,4 +1,4 @@
-import { PenandaTanganListPage } from "@/features/penanda-tangan/PenandaTanganListPage";
+import { PenandaTanganListPage } from "@/features/penanda-tangan/presentation/PenandaTanganListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

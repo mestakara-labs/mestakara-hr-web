@@ -1,4 +1,4 @@
-import { AnalitikPage } from "@/features/analitik/AnalitikPage";
+import { AnalitikPage } from "@/features/analitik/presentation/AnalitikPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

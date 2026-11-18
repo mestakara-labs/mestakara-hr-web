@@ -11,7 +11,7 @@
  * Isinya dibuat dengan POLA TETAP (bukan acak), jadi datanya selalu sama
  * setiap kali server dijalankan.
  */
-import type { UploadedFileInfo } from "@/types/api/employee";
+import type { UploadedFileInfo } from "@/types/api/uploaded-file";
 
 import type { SeedHolders } from "./helpers";
 import { mockPlacementObjects, PLACEMENT_OBJECT_IDS, SUB_UNIT_IDS } from "./placements";
@@ -26,7 +26,8 @@ export interface AssignmentRecord {
   position_id: string;
   sub_unit_id: string;
   /** Objek penempatan, bisa lebih dari satu. [] = tanpa objek. */
-  placement_object_ids: string[];
+  /** Objek penempatan (hanya di jabatan utama). null = tanpa objek. */
+  placement_object_id: string | null;
   assignment_status: string;
   /** Id PENUGASAN atasan langsung */
   supervisor_assignment_ids: string[];
@@ -82,7 +83,7 @@ export function createSeedAssignments(holders: SeedHolders[]): AssignmentRecord[
         employee_id: employeeId,
         position_id: holder.positionId,
         sub_unit_id: subUnitId,
-        placement_object_ids: dummyPlacementObjects(holder.positionId, subUnitId, holderIndex),
+        placement_object_id: dummyPlacementObject(holder.positionId, subUnitId, holderIndex),
         assignment_status: status,
         supervisor_assignment_ids: [],
         start_date: status === "Definitif" ? "2023-11-09" : "2025-07-01",
@@ -194,24 +195,19 @@ const OBJECTS_BY_KEYWORD: Record<string, string[]> = {
   panen: [PLACEMENT_OBJECT_IDS.kebunTeh],
 };
 
-/** Jabatan yang memegang SEMUA calon objeknya sekaligus, mis. House Keeping -> Bungalow + Pondokan. */
-const MULTI_OBJECT_KEYWORDS = ["house-keeping"];
-
 /**
- * Objek penempatan contoh: dipilih dari calon objek jabatannya, tapi HANYA yang
- * tersedia di sub unit penugasannya. [] = tanpa objek.
- *   - House Keeping -> semua objek penginapan di sub unitnya (contoh objek lebih dari satu)
- *   - lainnya       -> satu objek, bergiliran antarpemegang jabatan
+ * Objek penempatan contoh: SATU objek dari calon objek jabatannya, tapi HANYA yang
+ * tersedia di sub unit penugasannya, bergiliran antarpemegang jabatan. null = tanpa objek.
+ * Jabatan rangkap juga boleh punya objek, tetapi yang dihitung hanya objek jabatan utama.
  */
-function dummyPlacementObjects(positionId: string, subUnitId: string, holderIndex: number): string[] {
+function dummyPlacementObject(positionId: string, subUnitId: string, holderIndex: number): string | null {
   const keyword = Object.keys(OBJECTS_BY_KEYWORD).find((word) => positionId.includes(word));
-  if (!keyword) return [];
+  if (!keyword) return null;
 
   const available = OBJECTS_BY_KEYWORD[keyword].filter((objectId) =>
     mockPlacementObjects.find((item) => item.id === objectId)?.sub_unit_ids.includes(subUnitId),
   );
-  if (available.length === 0) return [];
-  if (MULTI_OBJECT_KEYWORDS.includes(keyword)) return available;
+  if (available.length === 0) return null;
 
-  return [available[holderIndex % available.length]];
+  return available[holderIndex % available.length];
 }

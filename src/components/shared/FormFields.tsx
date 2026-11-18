@@ -62,7 +62,9 @@ function FieldFrame({
  * Isian teks satu baris. `inputMode="numeric"` memunculkan papan angka di HP.
  * `type="time"` = pilihan jam "HH:MM" (24 jam), mis. jam mulai shift.
  */
-export function TextField(props: BaseFieldProps & { type?: "text" | "email" | "tel" | "time"; inputMode?: "numeric" }) {
+export function TextField(
+  props: BaseFieldProps & { type?: "text" | "email" | "tel" | "time" | "password"; inputMode?: "numeric" },
+) {
   const { id, value, onChange, error, disabled, placeholder, type = "text", inputMode } = props;
 
   return (

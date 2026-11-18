@@ -1,0 +1,40 @@
+/**
+ * ISI KONTRAK UserAccountRepository lewat route handler /api/users (diteruskan ke mock atau Laravel).
+ *
+ *   const repository = createUserAccountApiRepository(httpClient);
+ *   const accounts = await repository.list();
+ */
+import type { HttpClient } from "@/lib/http-client";
+
+import type { UserAccountResource } from "../domain/user-account";
+import type { UserAccountRepository } from "../domain/user-account-repository";
+
+const BASE_PATH = "/api/users";
+
+export function createUserAccountApiRepository(http: HttpClient): UserAccountRepository {
+  return {
+    async list() {
+      return (await http.get<UserAccountResource[]>(BASE_PATH)).data;
+    },
+
+    async get(id) {
+      return (await http.get<UserAccountResource>(`${BASE_PATH}/${id}`)).data;
+    },
+
+    create(payload) {
+      return http.post<UserAccountResource>(BASE_PATH, payload);
+    },
+
+    update(id, payload) {
+      return http.put<UserAccountResource>(`${BASE_PATH}/${id}`, payload);
+    },
+
+    setActive(id, active) {
+      return http.post<UserAccountResource>(`${BASE_PATH}/${id}/${active ? "activate" : "deactivate"}`);
+    },
+
+    remove(id) {
+      return http.delete<null>(`${BASE_PATH}/${id}`);
+    },
+  };
+}

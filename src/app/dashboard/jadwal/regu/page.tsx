@@ -1,4 +1,4 @@
-import { ReguKerjaListPage } from "@/features/regu-kerja/ReguKerjaListPage";
+import { ReguKerjaListPage } from "@/features/regu-kerja/presentation/ReguKerjaListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

@@ -9,13 +9,13 @@
  * Catatan: datanya kembali ke isi awal setiap kali server Next di-restart.
  */
 import { toDateText } from "@/lib/date";
-import { datesOfMonth, SCHEDULE_PERIOD_STATUS } from "@/lib/schedule-period-rules";
-import { isMemberActiveOn, slotOnDate } from "@/lib/schedule-rules";
-import { crossesMidnight, shiftDurationMinutes } from "@/lib/shift-rules";
-import type { HolidayResource } from "@/types/api/holiday";
-import type { ShiftResource } from "@/types/api/shift";
-import type { GroupMemberResource, WorkGroupResource } from "@/types/api/work-group";
-import type { WorkPatternResource } from "@/types/api/work-pattern";
+import { datesOfMonth, SCHEDULE_PERIOD_STATUS } from "@/features/jadwal/domain/schedule-period-rules";
+import { isMemberActiveOn, slotOnDate } from "@/features/regu-kerja/domain/schedule-rules";
+import { crossesMidnight, shiftDurationMinutes } from "@/features/shift/domain/shift-rules";
+import type { HolidayResource } from "@/features/hari-libur/domain/holiday";
+import type { ShiftResource } from "@/features/shift/domain/shift";
+import type { GroupMemberResource, WorkGroupResource } from "@/features/regu-kerja/domain/work-group";
+import type { WorkPatternResource } from "@/features/pola-kerja/domain/work-pattern";
 
 import { mockHolidays, type HolidayRecord } from "./schedule/holidays";
 import { mockShifts, type ShiftRecord } from "./schedule/shifts";

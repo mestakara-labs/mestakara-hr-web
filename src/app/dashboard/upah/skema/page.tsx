@@ -1,4 +1,4 @@
-import { SkemaUpahListPage } from "@/features/skema-upah/SkemaUpahListPage";
+import { SkemaUpahListPage } from "@/features/skema-upah/presentation/SkemaUpahListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

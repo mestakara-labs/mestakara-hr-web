@@ -9,18 +9,18 @@
  *
  * Catatan: datanya kembali ke isi awal setiap kali server Next di-restart.
  */
-import { DEFINITIVE_STATUS, getAssignmentPeriod, isAssignmentActive } from "@/lib/assignment-rules";
-import { ACTIVATION_STATUS, EMPLOYEE_ACTIVE_STATUS } from "@/lib/activation-rules";
+import { DEFINITIVE_STATUS, getAssignmentPeriod, isAssignmentActive } from "@/features/jabatan-karyawan/domain/assignment-rules";
+import { ACTIVATION_STATUS, EMPLOYEE_ACTIVE_STATUS } from "@/features/penambahan/domain/activation-rules";
 import { monthsSince, parseDate, toDateText } from "@/lib/date";
-import { findHighestEducation, findMissingEmployeeFields, sortByHighestEducation } from "@/lib/employee-rules";
-import type { AssignmentResource, AssignmentSupervisor } from "@/types/api/assignment";
-import type { DivisionResource } from "@/types/api/division";
-import type { EmployeePlacement, EmployeeProfileResource } from "@/types/api/employee";
-import type { EmployeeResource, PositionResource } from "@/types/api/organization";
-import type { PlacementCategoryResource } from "@/types/api/placement-category";
-import type { PlacementObjectResource } from "@/types/api/placement-object";
-import type { SubUnitResource } from "@/types/api/sub-unit";
-import type { SupervisorChangeResource } from "@/types/api/supervisor-change";
+import { findHighestEducation, findMissingEmployeeFields, sortByHighestEducation } from "@/features/karyawan/domain/employee-rules";
+import type { AssignmentResource, AssignmentSupervisor } from "@/features/jabatan-karyawan/domain/assignment";
+import type { DivisionResource } from "@/features/bidang";
+import type { EmployeePlacement, EmployeeProfileResource } from "@/features/karyawan/domain/employee";
+import type { EmployeeResource, PositionResource } from "@/features/jabatan/domain/position";
+import type { PlacementCategoryResource } from "@/features/kategori-objek/domain/placement-category";
+import type { PlacementObjectResource } from "@/features/objek-penempatan/domain/placement-object";
+import type { SubUnitResource } from "@/features/sub-unit/domain/sub-unit";
+import type { SupervisorChangeResource } from "@/features/jabatan-karyawan/domain/supervisor-change";
 
 import {
   mockActivations,
@@ -48,7 +48,7 @@ import type { TransferRecord } from "./organization/transfers";
  * diubah (mis. ada isian baru), supaya data lama di memori server dibuang dan
  * diisi ulang otomatis — tanpa perlu me-restart `npm run dev`.
  */
-const STORE_VERSION = 41;
+const STORE_VERSION = 42;
 
 interface OrganizationStore {
   version: number;
@@ -133,7 +133,7 @@ export function toPositionResource(position: PositionRecord): PositionResource {
           phone: employee.phone ?? "",
           whatsapp: employee.whatsapp ?? "",
           sub_unit_name: subUnits.find((item) => item.id === assignment.sub_unit_id)?.name ?? "-",
-          placement_object_names: toObjectNames(assignment.placement_object_ids),
+          placement_object_name: toObjectName(assignment.placement_object_id),
           // Atasan yang penugasannya sudah selesai tidak digambar lagi di bagan.
           supervisor_assignment_ids: assignment.supervisor_assignment_ids.filter((id) => activeIds.has(id)),
         },
@@ -173,18 +173,14 @@ function findActivePlacements(employeeId: string, today: string): EmployeePlacem
     .map(({ assignment, position }) => toEmployeePlacement(assignment, position));
 }
 
-/**
- * Satu penugasan -> jabatan + bidang + sub unit + objek penempatan (siap dikirim ke browser).
- * Objek penempatan hanya diambil yang PERTAMA, karena ke depan karyawan hanya ditempatkan di satu objek.
- */
+/** Satu penugasan -> jabatan + bidang + sub unit + objek penempatan (siap dikirim ke browser). */
 function toEmployeePlacement(assignment: AssignmentRecord, position: PositionRecord): EmployeePlacement {
   const { divisions, placementCategories, placementObjects, subUnits } = getStore();
 
   const division = divisions.find((item) => item.id === position.division_id);
   const subUnit = subUnits.find((item) => item.id === assignment.sub_unit_id);
-  // "Pertama" = urutan master Objek Penempatan (sama dengan toObjectNames).
-  const firstObject = placementObjects.find((item) => assignment.placement_object_ids.includes(item.id));
-  const category = placementCategories.find((item) => item.id === firstObject?.category_id);
+  const placementObject = placementObjects.find((item) => item.id === assignment.placement_object_id);
+  const category = placementCategories.find((item) => item.id === placementObject?.category_id);
 
   return {
     assignment_id: assignment.id,
@@ -199,8 +195,8 @@ function toEmployeePlacement(assignment: AssignmentRecord, position: PositionRec
       name: subUnit?.name ?? "-",
       afdeling_code: subUnit?.afdeling_code ?? null,
     },
-    placement_object: firstObject
-      ? { id: firstObject.id, name: firstObject.name, category_name: category?.name ?? null }
+    placement_object: placementObject
+      ? { id: placementObject.id, name: placementObject.name, category_name: category?.name ?? null }
       : null,
   };
 }
@@ -280,13 +276,8 @@ export function toAssignmentResource(assignment: AssignmentRecord): AssignmentRe
       division_name: division?.name ?? null,
     },
     sub_unit: { id: assignment.sub_unit_id, name: subUnit?.name ?? "-" },
-    placement_objects: placementObjects
-      .filter((item) => assignment.placement_object_ids.includes(item.id))
-      .map((item) => ({
-        id: item.id,
-        name: item.name,
-        category_name: placementCategories.find((category) => category.id === item.category_id)?.name ?? "-",
-      })),
+    placement_object: toAssignmentObject(assignment.placement_object_id, placementObjects, placementCategories),
+    is_primary: isPrimaryToday(assignment),
     assignment_status: assignment.assignment_status,
     supervisors: toSupervisorList(assignment.supervisor_assignment_ids),
     start_date: assignment.start_date,
@@ -325,14 +316,33 @@ export function toSupervisorList(supervisorAssignmentIds: string[]): AssignmentS
   });
 }
 
+/** Objek penugasan + nama kategorinya, siap dikirim ke browser. null = tanpa objek / objek sudah tidak ada. */
+function toAssignmentObject(
+  placementObjectId: string | null,
+  placementObjects: PlacementObjectRecord[],
+  placementCategories: PlacementCategoryRecord[],
+): AssignmentResource["placement_object"] {
+  const placementObject = placementObjects.find((item) => item.id === placementObjectId);
+  if (!placementObject) return null;
+
+  return {
+    id: placementObject.id,
+    name: placementObject.name,
+    category_name: placementCategories.find((category) => category.id === placementObject.category_id)?.name ?? "-",
+  };
+}
+
+/** Id objek penempatan -> namanya. null = tanpa objek / objek sudah tidak ada. Cth. "obj-bungalow" -> "Bungalow" */
+export function toObjectName(placementObjectId: string | null): string | null {
+  return getStore().placementObjects.find((item) => item.id === placementObjectId)?.name ?? null;
+}
+
 /**
- * Daftar id objek penempatan -> namanya, urut sesuai master Objek Penempatan.
- * Id yang sudah tidak ada dilewati. Cth. ["obj-bungalow", "obj-pondokan"] -> ["Bungalow", "Pondokan"]
+ * Apakah penugasan ini JABATAN UTAMA karyawannya hari ini (urutan findActivePlacements, indeks 0)?
+ * Hanya objek penempatan jabatan utama yang dihitung; objek jabatan rangkap tetap tersimpan.
  */
-export function toObjectNames(placementObjectIds: string[]): string[] {
-  return getStore()
-    .placementObjects.filter((item) => placementObjectIds.includes(item.id))
-    .map((item) => item.name);
+function isPrimaryToday(assignment: AssignmentRecord): boolean {
+  return findActivePlacements(assignment.employee_id, toDateText(new Date()))[0]?.assignment_id === assignment.id;
 }
 
 /** Satu catatan riwayat atasan, siap dikirim ke browser. */
@@ -376,7 +386,7 @@ export function toPlacementObjectResource(placementObject: PlacementObjectRecord
   const { placementCategories, subUnits } = getStore();
   const { sub_unit_ids, ...rest } = placementObject;
   const assignmentCount = getActiveAssignments().filter(
-    (assignment) => assignment.placement_object_ids.includes(placementObject.id),
+    (assignment) => assignment.placement_object_id === placementObject.id,
   ).length;
 
   return {

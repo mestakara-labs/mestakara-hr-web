@@ -29,8 +29,8 @@ import {
   getAssignmentPeriod,
   isAssignmentActive,
   needsSupervisor,
-} from "@/lib/assignment-rules";
-import { ACTIVATION_STATUS, EMPLOYEE_ACTIVE_STATUS } from "@/lib/activation-rules";
+} from "@/features/jabatan-karyawan/domain/assignment-rules";
+import { ACTIVATION_STATUS, EMPLOYEE_ACTIVE_STATUS } from "@/features/penambahan/domain/activation-rules";
 import { checkFile, DOCUMENT_RULE } from "@/lib/file-rules";
 import { checkSigner, cleanSigner } from "@/lib/signer-rules";
 import {
@@ -43,15 +43,15 @@ import {
   requiresFromAssignment,
   TRANSFER_STATUS,
   TRANSFER_TYPES,
-} from "@/lib/transfer-rules";
-import type { UploadedFileInfo } from "@/types/api/employee";
+} from "@/features/mutasi/domain/transfer-rules";
+import type { UploadedFileInfo } from "@/types/api/uploaded-file";
 import type {
   BasisDocumentText,
   TransferItemPayload,
   TransferPayload,
   TransferPreviewResource,
   TransferResource,
-} from "@/types/api/transfer";
+} from "@/features/mutasi/domain/transfer";
 
 import { failure, success, type MockResult } from "./mock-response";
 import type { TransferItemRecord, TransferRecord } from "./organization/transfers";
@@ -419,7 +419,7 @@ function readForm(form: FormData): { payload: TransferPayload; action: SaveActio
         position_id: String(item.position_id ?? ""),
         assignment_status: String(item.assignment_status ?? ""),
         sub_unit_id: String(item.sub_unit_id ?? ""),
-        placement_object_ids: Array.isArray(item.placement_object_ids) ? item.placement_object_ids.map(String) : [],
+        placement_object_id: String(item.placement_object_id ?? ""),
         supervisor_assignment_ids: Array.isArray(item.supervisor_assignment_ids)
           ? item.supervisor_assignment_ids.map(String)
           : [],
@@ -487,7 +487,7 @@ function toItemRecords(items: TransferItemPayload[], previous: TransferItemRecor
       position_id: item.position_id,
       assignment_status: item.assignment_status,
       sub_unit_id: item.sub_unit_id,
-      placement_object_ids: item.placement_object_ids,
+      placement_object_id: item.placement_object_id || null,
       supervisor_assignment_ids: item.supervisor_assignment_ids,
       end_date: item.end_date || null,
       notes: item.notes || null,
@@ -527,7 +527,7 @@ function toPayload(transfer: TransferRecord): TransferPayload {
       position_id: item.position_id,
       assignment_status: item.assignment_status,
       sub_unit_id: item.sub_unit_id,
-      placement_object_ids: item.placement_object_ids,
+      placement_object_id: item.placement_object_id ?? "",
       supervisor_assignment_ids: item.supervisor_assignment_ids,
       end_date: item.end_date ?? "",
       notes: item.notes ?? "",
@@ -796,13 +796,14 @@ function validateItem(item: TransferItemPayload, payload: TransferPayload, key: 
   if (!item.sub_unit_id) errors[key("sub_unit_id")] = ["Pilih Sub Unit"];
   else if (!subUnits.some((entry) => entry.id === item.sub_unit_id)) errors[key("sub_unit_id")] = ["Sub unit tidak ditemukan"];
 
-  // Objek penempatan (opsional, bisa lebih dari satu): semuanya harus ada dan tersedia di sub unit yang dipilih.
-  for (const objectId of item.placement_object_ids) {
-    const placementObject = placementObjects.find((entry) => entry.id === objectId);
+  // Objek penempatan (opsional, SATU objek): harus ada dan tersedia di sub unit yang dipilih.
+  // Jabatan rangkap boleh punya objek; yang dihitung hanya objek jabatan utama.
+  if (item.placement_object_id) {
+    const placementObject = placementObjects.find((entry) => entry.id === item.placement_object_id);
     if (!placementObject) {
-      errors[key("placement_object_ids")] = ["Objek penempatan tidak ditemukan"];
+      errors[key("placement_object_id")] = ["Objek penempatan tidak ditemukan"];
     } else if (!placementObject.sub_unit_ids.includes(item.sub_unit_id)) {
-      errors[key("placement_object_ids")] = [`Objek "${placementObject.name}" tidak tersedia di sub unit yang dipilih`];
+      errors[key("placement_object_id")] = [`Objek "${placementObject.name}" tidak tersedia di sub unit yang dipilih`];
     }
   }
 

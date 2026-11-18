@@ -1,4 +1,4 @@
-import { KaryawanListPage } from "@/features/karyawan/KaryawanListPage";
+import { KaryawanListPage } from "@/features/karyawan/presentation/KaryawanListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

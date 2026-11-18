@@ -9,7 +9,7 @@
  *
  * File dokumen bisa dibuka lagi lewat mockGetDecreeFile (link "Lihat dokumen" di tabel).
  */
-import type { AssignmentResource } from "@/types/api/assignment";
+import type { AssignmentResource } from "@/features/jabatan-karyawan/domain/assignment";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { getStore, toAssignmentResource } from "./organization-store";

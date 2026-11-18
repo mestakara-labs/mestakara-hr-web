@@ -1,4 +1,4 @@
-import { BidangListPage } from "@/features/bidang/BidangListPage";
+import { BidangListPage } from "@/features/bidang/presentation/BidangListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

@@ -4,7 +4,7 @@
  * Dipanggil oleh route handler src/app/api/divisions/**. Setiap fungsi
  * mengembalikan `{ status, body }` (lihat mock-response.ts).
  */
-import type { DivisionPayload, DivisionResource } from "@/types/api/division";
+import type { DivisionPayload, DivisionResource } from "@/features/bidang";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { createId, getStore, toDivisionResource } from "./organization-store";

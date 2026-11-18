@@ -9,8 +9,11 @@ import {
   SidebarRail,
 } from "@mestakara/ui/sidebar";
 
-import { navigationConfig } from "@/config/navigation";
-import { usePendingTransferCount } from "@/features/mutasi/usePendingTransferCount";
+import { canOpen } from "@/config/access";
+import { navigationConfig, visibleNavigation } from "@/config/navigation";
+import { ABILITY } from "@/features/auth";
+import { useAuth } from "@/features/auth/ui";
+import { usePendingTransferCount } from "@/features/mutasi/ui";
 import { findActiveMenu } from "@/lib/active-menu";
 
 import { NavGroupMenu } from "./NavGroupMenu";
@@ -30,14 +33,18 @@ import { SidebarBrand } from "./SidebarBrand";
  *   └───────────────┘
  *
  * collapsible="icon": di layar lebar sidebar bisa dilipat jadi deretan ikon saja.
+ * Menu yang tidak boleh dibuka user ini (lihat src/config/access.ts) tidak ditampilkan.
  */
 export function AppSidebar() {
   const pathname = usePathname();
+  const { can } = useAuth();
+  const groups = visibleNavigation(navigationConfig, (url) => canOpen(url, can));
   // Url menu yang sedang dibuka, untuk menandai menu aktif (null kalau tidak ada).
   const activeUrl = findActiveMenu(pathname)?.url ?? null;
 
   // Badge angka di menu: { url menu: angka }. Diambil ulang setiap pindah halaman.
-  const pendingTransfers = usePendingTransferCount(pathname);
+  // Hanya untuk yang boleh membuka Mutasi (yang lain akan ditolak server).
+  const pendingTransfers = usePendingTransferCount(pathname, can(ABILITY.transferManage));
   const badges: Record<string, number> = { "/dashboard/mutasi": pendingTransfers };
 
   return (
@@ -46,7 +53,7 @@ export function AppSidebar() {
         <SidebarBrand />
       </SidebarHeader>
       <SidebarContent>
-        {navigationConfig.map((group) => (
+        {groups.map((group) => (
           <NavGroupMenu key={group.label} group={group} activeUrl={activeUrl} badges={badges} />
         ))}
       </SidebarContent>

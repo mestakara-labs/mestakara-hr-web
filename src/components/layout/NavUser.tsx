@@ -17,7 +17,7 @@ import {
   useSidebar,
 } from "@mestakara/ui/sidebar";
 
-import { useAuth } from "@/features/auth/AuthProvider";
+import { useAuth } from "@/features/auth/ui";
 import { getInitials } from "@/lib/initials";
 
 /**

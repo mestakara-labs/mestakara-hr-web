@@ -1,4 +1,4 @@
-import { DaftarUpahPage } from "@/features/daftar-upah/DaftarUpahPage";
+import { DaftarUpahPage } from "@/features/daftar-upah/presentation/DaftarUpahPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

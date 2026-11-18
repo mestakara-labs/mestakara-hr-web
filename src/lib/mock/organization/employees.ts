@@ -9,8 +9,8 @@
  * Isinya dibuat dengan POLA TETAP (bukan acak), jadi datanya selalu sama
  * setiap kali server dijalankan.
  */
-import { isNikRequired } from "@/lib/employee-rules";
-import type { EducationItem, EmployeeProfileResource, FamilyMemberItem } from "@/types/api/employee";
+import { isNikRequired } from "@/features/karyawan/domain/employee-rules";
+import type { EducationItem, EmployeeProfileResource, FamilyMemberItem } from "@/features/karyawan/domain/employee";
 
 /**
  * Karyawan seperti yang DISIMPAN. Tanpa isian yang dihitung saat data dibaca:

@@ -11,7 +11,7 @@
  * PENUGASAN contoh beserta atasannya (lihat assignments.ts); jabatan sendiri
  * tidak menyimpan atasan.
  */
-import type { PositionResource } from "@/types/api/organization";
+import type { PositionResource } from "@/features/jabatan/domain/position";
 
 import { createDummyEmployees, type EmployeeRecord } from "./employees";
 

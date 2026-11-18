@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
 import { PageLoading } from "@/components/shared/PageState";
-import { PenonaktifanDetailPage } from "@/features/penonaktifan/PenonaktifanDetailPage";
+import { PenonaktifanDetailPage } from "@/features/penonaktifan/presentation/PenonaktifanDetailPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

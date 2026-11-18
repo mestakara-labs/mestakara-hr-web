@@ -2,8 +2,8 @@
  * USULAN PENONAKTIFAN siap dikirim ke browser: id-id diganti nama karyawan, alamat file
  * dokumennya, dan DAMPAK per karyawan (perkiraan untuk Draf, yang diterapkan untuk Berlaku).
  */
-import { ACTIVATION_STATUS, DOCUMENT_SCOPE } from "@/lib/activation-rules";
-import type { TerminationImpact, TerminationResource } from "@/types/api/employee-termination";
+import { ACTIVATION_STATUS, DOCUMENT_SCOPE } from "@/features/penambahan/domain/activation-rules";
+import type { TerminationImpact, TerminationResource } from "@/features/penonaktifan/domain/employee-termination";
 
 import type { TerminationRecord } from "./organization/terminations";
 import { getEmployeeActiveStatus, getStore } from "./organization-store";

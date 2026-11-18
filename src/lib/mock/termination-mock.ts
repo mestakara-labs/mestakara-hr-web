@@ -24,22 +24,22 @@ import {
   DOCUMENT_SCOPE,
   DOCUMENT_SCOPES,
   EMPLOYEE_ACTIVE_STATUS,
-} from "@/lib/activation-rules";
+} from "@/features/penambahan/domain/activation-rules";
 import { formatDate } from "@/lib/date";
 import {
   isTerminationEditable,
   requiresDestinationUnit,
   requiresTerminationReason,
   TERMINATION_TYPES,
-} from "@/lib/termination-rules";
-import { isTransferEditable } from "@/lib/transfer-rules";
+} from "@/features/penonaktifan/domain/termination-rules";
+import { isTransferEditable } from "@/features/mutasi/domain/transfer-rules";
 import type {
   TerminationItemPayload,
   TerminationPayload,
   TerminationPreviewPayload,
   TerminationPreviewResource,
   TerminationResource,
-} from "@/types/api/employee-termination";
+} from "@/features/penonaktifan/domain/employee-termination";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { EMPTY_DOCUMENT } from "./organization/activations";

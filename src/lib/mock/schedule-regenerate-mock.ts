@@ -17,13 +17,13 @@ import {
   isPeriodEditable,
   SCHEDULE_PERIOD_STATUS,
   SCHEDULE_SOURCE,
-} from "@/lib/schedule-period-rules";
-import { shiftOnDate } from "@/lib/schedule-rules";
+} from "@/features/jadwal/domain/schedule-period-rules";
+import { shiftOnDate } from "@/features/regu-kerja/domain/schedule-rules";
 import type {
   RegenerateChange,
   RegeneratePayload,
   RegeneratePreviewResource,
-} from "@/types/api/schedule";
+} from "@/features/jadwal/domain/schedule";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { createId, getStore } from "./organization-store";

@@ -1,4 +1,4 @@
-import { ObjekPenempatanListPage } from "@/features/objek-penempatan/ObjekPenempatanListPage";
+import { ObjekPenempatanListPage } from "@/features/objek-penempatan/presentation/ObjekPenempatanListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

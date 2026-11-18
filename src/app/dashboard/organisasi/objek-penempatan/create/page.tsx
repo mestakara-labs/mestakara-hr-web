@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { ObjekPenempatanFormPage } from "@/features/objek-penempatan/ObjekPenempatanFormPage";
+import { ObjekPenempatanFormPage } from "@/features/objek-penempatan/presentation/ObjekPenempatanFormPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

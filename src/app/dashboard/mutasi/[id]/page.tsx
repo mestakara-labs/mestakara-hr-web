@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
 import { PageLoading } from "@/components/shared/PageState";
-import { MutasiDetailPage } from "@/features/mutasi/MutasiDetailPage";
+import { MutasiDetailPage } from "@/features/mutasi/presentation/MutasiDetailPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

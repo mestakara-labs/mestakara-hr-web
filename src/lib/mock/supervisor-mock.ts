@@ -8,9 +8,9 @@
  * Mengubah atasan TIDAK butuh SK, tapi setiap perubahan dicatat di riwayat atasan.
  * Aturan calon atasan sama dengan di browser (lihat canBeSupervisor di assignment-rules.ts).
  */
-import { canBeSupervisor, isAssignmentActive, needsSupervisor } from "@/lib/assignment-rules";
-import type { AssignmentResource } from "@/types/api/assignment";
-import type { SupervisorChangePayload, SupervisorChangeResource } from "@/types/api/supervisor-change";
+import { canBeSupervisor, isAssignmentActive, needsSupervisor } from "@/features/jabatan-karyawan/domain/assignment-rules";
+import type { AssignmentResource } from "@/features/jabatan-karyawan/domain/assignment";
+import type { SupervisorChangePayload, SupervisorChangeResource } from "@/features/jabatan-karyawan/domain/supervisor-change";
 
 import { failure, success, type MockResult } from "./mock-response";
 import type { AssignmentRecord } from "./organization/assignments";

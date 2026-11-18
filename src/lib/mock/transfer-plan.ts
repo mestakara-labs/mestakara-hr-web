@@ -12,8 +12,8 @@
  *   Pengalihan (b) dicatat dengan "jabatan yang kosong", supaya nanti saat jabatan X terisi lagi,
  *   bawahannya bisa DIKEMBALIKAN ke pemegang baru (pilihan "Kembalikan bawahan").
  */
-import { getAssignmentPeriod } from "@/lib/assignment-rules";
-import { dayBefore, TRANSFER_STATUS } from "@/lib/transfer-rules";
+import { getAssignmentPeriod } from "@/features/jabatan-karyawan/domain/assignment-rules";
+import { dayBefore, TRANSFER_STATUS } from "@/features/mutasi/domain/transfer-rules";
 
 import type { AssignmentRecord } from "./organization/assignments";
 import type { TransferItemRecord, TransferRecord } from "./organization/transfers";
@@ -206,7 +206,7 @@ export function applyTransfer(transfer: TransferRecord, changedBy: string): void
       employee_id: item.employee_id,
       position_id: item.position_id,
       sub_unit_id: item.sub_unit_id,
-      placement_object_ids: [...item.placement_object_ids],
+      placement_object_id: item.placement_object_id,
       assignment_status: item.assignment_status,
       supervisor_assignment_ids: plan.resolve(item.supervisor_assignment_ids).map(toRealId),
       start_date: effectiveDate,

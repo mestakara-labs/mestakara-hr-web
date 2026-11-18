@@ -10,8 +10,8 @@
  *   - Sub unit tidak bisa DILEPAS dari objek kalau masih ada penugasan aktif
  *     di pasangan sub unit + objek itu.
  */
-import { isAssignmentActive } from "@/lib/assignment-rules";
-import type { PlacementObjectPayload, PlacementObjectResource } from "@/types/api/placement-object";
+import { isAssignmentActive } from "@/features/jabatan-karyawan/domain/assignment-rules";
+import type { PlacementObjectPayload, PlacementObjectResource } from "@/features/objek-penempatan/domain/placement-object";
 
 import { failure, success, type MockResult } from "./mock-response";
 import type { PlacementObjectRecord } from "./organization/placements";
@@ -65,7 +65,7 @@ export function mockDeletePlacementObject(id: string): MockResult<null> {
   const placementObject = store.placementObjects.find((item) => item.id === id);
   if (!placementObject) return failure(404, "Objek penempatan tidak ditemukan.");
 
-  const assignmentCount = countAssignments((assignment) => assignment.placement_object_ids.includes(id));
+  const assignmentCount = countAssignments((assignment) => assignment.placement_object_id === id);
   if (assignmentCount > 0) {
     return failure(
       409,
@@ -130,7 +130,7 @@ function validatePlacementObject(
         !payload.sub_unit_ids.includes(subUnit.id) &&
         assignments.some(
           (assignment) =>
-            assignment.placement_object_ids.includes(currentId) &&
+            assignment.placement_object_id === currentId &&
             assignment.sub_unit_id === subUnit.id &&
             isAssignmentActive(assignment),
         ),

@@ -6,8 +6,8 @@
  * `id` di bawah ini dipakai assignments.ts untuk menandai tempat tugas
  * setiap penugasan contoh.
  */
-import type { PlacementCategoryResource } from "@/types/api/placement-category";
-import type { SubUnitResource } from "@/types/api/sub-unit";
+import type { PlacementCategoryResource } from "@/features/kategori-objek/domain/placement-category";
+import type { SubUnitResource } from "@/features/sub-unit/domain/sub-unit";
 
 /** Sub unit tanpa jumlah-jumlahnya — jumlah penugasan & objek dihitung saat data dibaca. */
 export type SubUnitRecord = Omit<SubUnitResource, "assignment_count" | "object_count">;

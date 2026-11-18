@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { HariLiburForm } from "@/features/hari-libur/HariLiburForm";
+import { HariLiburForm } from "@/features/hari-libur/presentation/HariLiburForm";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

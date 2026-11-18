@@ -8,8 +8,10 @@ import {
   LayoutDashboard,
   Network,
   ReceiptText,
+  ScrollText,
   Signature,
   SlidersHorizontal,
+  UserCog,
   Users,
   UsersRound,
   Wallet,
@@ -149,4 +151,30 @@ export const navigationConfig: NavGroup[] = [
       },
     ],
   },
+  {
+    // Khusus Admin SDM: siapa boleh masuk aplikasi, dan jejak perubahan datanya.
+    label: "Pengaturan Sistem",
+    items: [
+      { title: "Manajemen Akun", icon: UserCog, url: "/dashboard/akun" },
+      { title: "Log Audit", icon: ScrollText, url: "/dashboard/log-audit" },
+    ],
+  },
 ];
+
+/**
+ * Menu yang BOLEH dibuka user ini saja (lihat canOpen di access.ts): sub-menu yang tidak boleh dibuang,
+ * menu dropdown yang kosong dibuang, kelompok yang kosong dibuang.
+ */
+export function visibleNavigation(groups: NavGroup[], isAllowed: (url: string) => boolean): NavGroup[] {
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.flatMap((item): NavItem[] => {
+        if (!item.items) return item.url && isAllowed(item.url) ? [item] : [];
+
+        const subItems = item.items.filter((subItem) => isAllowed(subItem.url));
+        return subItems.length > 0 ? [{ ...item, items: subItems }] : [];
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
+}

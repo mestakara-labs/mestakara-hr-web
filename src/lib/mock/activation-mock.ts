@@ -28,21 +28,21 @@ import {
   DOCUMENT_SCOPES,
   EMPLOYEE_ACTIVE_STATUS,
   isActivationEditable,
-} from "@/lib/activation-rules";
+} from "@/features/penambahan/domain/activation-rules";
 import {
   ASSIGNMENT_STATUSES,
   canBeSupervisor,
   isAssignmentActive,
   needsSupervisor,
-} from "@/lib/assignment-rules";
+} from "@/features/jabatan-karyawan/domain/assignment-rules";
 import { formatDate, toDateText } from "@/lib/date";
-import { findMissingEmployeeFields } from "@/lib/employee-rules";
-import { isTransferEditable } from "@/lib/transfer-rules";
+import { findMissingEmployeeFields } from "@/features/karyawan/domain/employee-rules";
+import { isTransferEditable } from "@/features/mutasi/domain/transfer-rules";
 import type {
   ActivationItemPayload,
   ActivationPayload,
   ActivationResource,
-} from "@/types/api/employee-activation";
+} from "@/features/penambahan/domain/employee-activation";
 
 import { applyActivation, revertActivation } from "./activation-apply";
 import { toActivationResource } from "./activation-resource";
@@ -282,7 +282,7 @@ function readForm(form: FormData): { payload: ActivationPayload; action: SaveAct
       position_id: itemText("position_id"),
       assignment_status: itemText("assignment_status"),
       sub_unit_id: itemText("sub_unit_id"),
-      placement_object_ids: list("placement_object_ids"),
+      placement_object_id: itemText("placement_object_id"),
       supervisor_assignment_ids: list("supervisor_assignment_ids"),
       end_date: itemText("end_date"),
     };
@@ -323,7 +323,7 @@ async function saveContent(activation: ActivationRecord, payload: ActivationPayl
       position_id: item.has_placement ? item.position_id || null : null,
       assignment_status: item.has_placement ? item.assignment_status || null : null,
       sub_unit_id: item.has_placement ? item.sub_unit_id || null : null,
-      placement_object_ids: item.has_placement ? item.placement_object_ids : [],
+      placement_object_id: item.has_placement ? item.placement_object_id || null : null,
       supervisor_assignment_ids: item.has_placement ? item.supervisor_assignment_ids : [],
       assignment_end_date: item.has_placement ? item.end_date || null : null,
       new_assignment_id: null,
@@ -493,11 +493,12 @@ function validatePlacement(item: ActivationItemPayload, key: (field: string) => 
   if (!item.sub_unit_id) errors[key("sub_unit_id")] = ["Pilih Sub Unit"];
   else if (!subUnits.some((entry) => entry.id === item.sub_unit_id)) errors[key("sub_unit_id")] = ["Sub unit tidak ditemukan"];
 
-  for (const objectId of item.placement_object_ids) {
-    const placementObject = placementObjects.find((entry) => entry.id === objectId);
-    if (!placementObject) errors[key("placement_object_ids")] = ["Objek penempatan tidak ditemukan"];
+  // Objek penempatan (opsional, satu objek): harus ada dan tersedia di sub unit yang dipilih.
+  if (item.placement_object_id) {
+    const placementObject = placementObjects.find((entry) => entry.id === item.placement_object_id);
+    if (!placementObject) errors[key("placement_object_id")] = ["Objek penempatan tidak ditemukan"];
     else if (!placementObject.sub_unit_ids.includes(item.sub_unit_id)) {
-      errors[key("placement_object_ids")] = [`Objek "${placementObject.name}" tidak tersedia di sub unit yang dipilih`];
+      errors[key("placement_object_id")] = [`Objek "${placementObject.name}" tidak tersedia di sub unit yang dipilih`];
     }
   }
 

@@ -44,7 +44,7 @@ Aturan berikut diminta pemilik proyek dan berlaku untuk SEMUA pekerjaan berikutn
    - satu file satu tanggung jawab;
    - logika dipisah dari tampilan (mis. `*-form-values.ts`, `*-rules.ts`, `*-stats.ts`).
 2. **Action plan dulu.** Untuk fitur yang cukup besar, buat action plan, lalu JANGAN mengubah file apa pun sampai pemilik proyek mengonfirmasi ("ya, lanjutkan" / "Sudah sesuai, lanjutkan eksekusi"). Untuk perbaikan kecil atau perintah yang jelas, boleh langsung dikerjakan.
-3. **Pengujian di Google Chrome** (ekstensi *Claude in Chrome*). Dev server dijalankan sendiri oleh pemilik proyek di port **3000**; jangan menjalankan dev server sendiri.
+3. **Pengujian di browser SELALU memakai `agent-browser`** (skill `agent-browser`; sejak 16 November 2026, menggantikan ekstensi *Claude in Chrome*). Dev server dijalankan sendiri oleh pemilik proyek di port **3000**; jangan menjalankan dev server sendiri.
 4. **Desain mengikuti tema** `@mestakara/ui`: token warna, kelas `typo-*`, komponen bawaan.
 5. **Tanyakan kalau ada yang belum jelas.**
 6. **JANGAN commit** kecuali diminta.
@@ -114,6 +114,51 @@ Backend Laravel (BACKEND_URL)  — BELUM dipakai
   - file ijazah memakai key `certificate_file_<id>`.
 - **Id baris baru** di form diawali `baru-...`; server menggantinya dengan id tetap.
 
+### Pedoman Arsitektur Fitur (Clean Architecture, sejak 16 November 2026)
+
+Tujuannya: struktur BAKU di setiap fitur, supaya developer selalu tahu harus mencari di mana.
+Tiga prinsip "SANGAT MUDAH" (bagian 1) tetap berlaku. **SEMUA fitur sudah memakai struktur ini** (pilot: Bidang, contoh paling sederhana).
+
+```
+Presentation ──► Domain ◄── Data          (factory fitur yang menyambungkan)
+
+src/features/<fitur>/                     nama folder fitur tetap Bahasa Indonesia
+├─ domain/        tipe entitas (*Resource, *Payload), interface repository (*-repository.ts), aturan bisnis fitur (*-rules.ts)
+├─ data/          isi repository (*-api-repository.ts): memanggil route handler /api/... lewat HttpClient
+├─ presentation/  halaman, form, tabel, dialog, hook UI, *-form-values.ts (isian awal + validasi form)
+├─ <fitur>.factory.ts   createXModule(http) + xModule (instance siap pakai di browser)
+├─ index.ts       PINTU DEPAN UTAMA: domain + factory (aman dipakai di mana saja, tanpa komponen)
+└─ ui.ts          PINTU DEPAN TAMPILAN (opsional): komponen/hook/alat form yang memang dipakai fitur lain
+```
+
+Aturan:
+1. **Domain** tidak mengimpor React, Next, `http-client`, `components/`, `hooks/`, `data/`, atau tampilan. Isinya tipe, interface, fungsi murni.
+2. **Presentation** hanya mengenal domain + factory (`bidangModule.repository.list()`), tidak menulis URL `/api/...` sendiri.
+   Ambil data dengan `useLoad(() => xModule.repository.list(), [deps])` (deps berupa nilai sederhana: teks/angka/boolean).
+3. **Data** mengisi interface repository, menerima `HttpClient` lewat parameter (DI manual, TANPA container).
+   Konvensi hasil: AMBIL data (`list`, `get`, pratinjau) -> isi `data` saja; PERINTAH (`create`, `update`, `remove`, `cancel`, `lock`, unggah...)
+   -> `ApiResponse` utuh supaya `message` server bisa ditampilkan; unduhan -> nama file; link file -> method `...Url()` yang mengembalikan alamat.
+   Query string dibuat dengan `withQuery(path, params)` (`lib/http-client.ts`). Gagal = `ApiError` (dipakai `useFormSubmit` untuk error 422).
+4. Repository & factory berbentuk **fungsi yang mengembalikan objek**, bukan class. Satu repository -> properti `repository`;
+   beberapa repository -> nama jamak sumber datanya (mis. `jadwalModule.schedulePeriods`, `unggahAbsensiModule.overtimeEntries`).
+5. **Use case** (lapisan di antara presentation dan repository) HANYA dibuat kalau ada logika nyata; CRUD biasa langsung lewat repository.
+6. **Entitas = tipe `*Resource` dari API**, nama field tetap snake_case. Mapper hanya dibuat kalau bentuk API berbeda dari kebutuhan domain
+   (contoh: `toAuthUser` di `auth/domain/auth-user.ts`).
+7. **Lintas fitur**: pemilik data = fitur yang punya halaman CRUD-nya (mis. `Division` milik `bidang`, `Employee` milik `karyawan`,
+   `BRM level` milik `jabatan`). Fitur lain HANYA mengimpor `@/features/<fitur>` (domain + factory) atau `@/features/<fitur>/ui` (tampilan).
+   Butuh data fitur lain = pakai module pemiliknya. Bagian fitur sendiri diimpor dengan path relatif.
+   Pengecualian: `src/app/**` (page.tsx mengimpor `presentation/`) dan `src/lib/mock/**` (backend palsu, mengimpor `domain/` langsung).
+8. **Shared** = `components/`, `hooks/`, `lib/`, `types/api/` — hanya untuk hal yang TIDAK dimiliki satu fitur
+   (`http-client`, `api-client`, `validation.ts`, `date.ts`, `period-rules.ts`, `signer-rules.ts`, `file-rules.ts`, DataTable,
+   `types/api/response.ts`, `types/api/dashboard.ts`, `types/api/uploaded-file.ts`, dll.).
+   Pegangan: "punya halaman sendiri? milik fitur itu. Tidak punya pemilik? shared."
+9. **Jalur data hanya lewat Route Handler (BFF)**. TIDAK memakai Server Actions, TanStack Query, Zod, atau React Hook Form.
+   Validasi: aturan dasar di `lib/validation.ts`, aturan bisnis fitur di `domain/`, validasi form di `presentation/*-form-values.ts`,
+   validasi resmi di Laravel.
+10. **Dijaga ESLint** (`no-restricted-imports` di `eslint.config.mjs`): impor ke dalam fitur lain, domain yang tidak murni, dan data/
+    yang mengimpor tampilan langsung ditolak `npm run lint`.
+11. **Fitur baru**: buat folder dengan struktur di atas; contoh paling sederhana = `features/bidang`, contoh banyak repository = `features/jadwal`.
+
 ---
 
 ## 4. Struktur Folder
@@ -137,12 +182,14 @@ src/
 │  └─ shared/                       komponen umum + data-table/
 ├─ config/navigation.ts             DAFTAR MENU sidebar (sumber breadcrumb juga)
 ├─ features/                        satu folder per fitur (halaman, form, tabel, logika)
+│  │                                  setiap fitur: domain/ data/ presentation/ + factory, index.ts, ui.ts (lihat "Pedoman Arsitektur Fitur", bagian 3)
 │  ├─ auth/ dashboard/ karyawan/ jabatan-karyawan/ mutasi/
 │  └─ organisasi/ bidang/ sub-unit/ kategori-objek/ objek-penempatan/ jabatan/
-├─ hooks/                           useApiGet, useDeleteConfirm, useFormSubmit
-├─ lib/                             aturan bisnis (*-rules.ts), util, http/api client
+├─ hooks/                           useLoad, useDeleteConfirm, useFormSubmit, useDashboardWidget, useElementWidth
+├─ lib/                             util & aturan BERSAMA (date, validation, period-rules, signer-rules, file-rules, ...), http/api client
+│                                   (aturan milik satu fitur sudah pindah ke features/<fitur>/domain/)
 │  └─ mock/                         backend tiruan + organization/ (data awal)
-├─ types/api/                       tipe Resource (respons) & Payload (kiriman)
+├─ types/api/                       tipe BERSAMA saja: response, dashboard, uploaded-file (tipe fitur ada di features/<fitur>/domain/)
 └─ proxy.ts
 ```
 
@@ -356,7 +403,7 @@ Pelatihan (Program, Realisasi), dan grup Lainnya (Analitik SDM, Laporan, Pengatu
 - Halaman **hanya untuk melihat** riwayat jabatan semua karyawan. Penambahan/perubahan jabatan dilakukan lewat Mutasi & Penempatan.
 - Kartu statistik (`JabatanKaryawanStats`, `assignment-stats.ts`).
 - Tabel (`JabatanKaryawanTable`):
-  - kolom terpisah Jabatan, Level BRM, Sub Unit, Objek Penempatan (bisa lebih dari satu objek per baris; dicari & difilter, tidak diurutkan); kolom lain bisa dicari, difilter, dan diurutkan;
+  - kolom terpisah Jabatan, Level BRM, Sub Unit, Objek Penempatan (satu objek per penugasan; objek jabatan rangkap aktif bertanda "Jabatan rangkap · tidak dihitung"); kolom lain bisa dicari, difilter, dan diurutkan;
   - Status Jabatan (`AssignmentStatusBadge`), Atasan;
   - **Masa Tugas** (Aktif / Akan Datang / Selesai);
   - **No. Dokumen** (dengan link "Lihat usulan mutasi" kalau berasal dari mutasi) dan **Dokumen** (link PDF).
@@ -380,7 +427,7 @@ Pelatihan (Program, Realisasi), dan grup Lainnya (Analitik SDM, Laporan, Pengatu
    - karyawan yang tidak cocok dengan jenisnya, atau sedang ada di usulan lain, tidak bisa dicentang dan diberi keterangan, mis. "Ada di usulan Promosi (Draf)".
 2. **Atur Penugasan Baru** (`StepPenugasanBaru`, `MutasiItemCard`):
    - TMT Berlaku dan Keterangan untuk semua karyawan; tombol "Terapkan ke Semua" (sub unit & status);
-   - satu kartu per karyawan **Dari → Ke**: jabatan lama yang diakhiri, jabatan baru, status, sub unit, **objek (bisa lebih dari satu, tersaring per sub unit; objek yang tidak tersedia otomatis dibuang saat sub unit diganti)**, atasan, keterangan;
+   - satu kartu per karyawan **Dari → Ke**: jabatan lama yang diakhiri, jabatan baru, status, sub unit, **objek (satu objek, tersaring per sub unit; dikosongkan saat sub unit diganti kalau tidak tersedia; catatan memberi tahu apakah jabatan baru menjadi jabatan utama = objeknya dihitung)**, atasan, keterangan;
    - TMT Selesai untuk Penugasan Sementara;
    - peringatan jumlah bawahan yang atasannya akan dialihkan, dan pilihan **"Kembalikan N bawahan"** (hanya muncul kalau memang ada).
 3. **Dokumen** (`StepDokumen`):
@@ -510,7 +557,7 @@ Tiga lapis data: **Shift** (jam) → **Pola Kerja** (slot × hari siklus) → **
   lembur reguler, sedekat mungkin dengan target; ringkasan Target vs Upah Lembur DW ada di halaman Lembur DW.
 - SPKL = dokumen "Daftar Lembur" per karyawan per bulan, 3 tanda tangan; SPKL Reguler & SPKL DW terpisah.
 - Daftar Upah: pengelompokan bisa dipilih (bawaan Objek Penempatan; Segmen = Kategori Objek, Sub Unit, Bidang, Legacy = Kelompok
-  Daftar Upah); Sub Unit + Kode Afdeling selalu tampil; karyawan dengan beberapa objek dibagi rata. Potongan (BPJS TK/KES,
+  Daftar Upah); Sub Unit + Kode Afdeling selalu tampil; satu karyawan = satu objek (objek jabatan utama), tidak ada lagi pembagian rata (menunggu backend, entri 72). Potongan (BPJS TK/KES,
   PPIP/PPh 21, Kebun/Unit) diisi manual per karyawan di daftar upah, bawaan 0.
 - Absensi diunggah lewat Excel (3 bagian: Daftar Hadir, Lembur Reguler, Lembur DW). Tabel absensi backend dibuat TIDAK BERGANTUNG
   sumber (Excel / aplikasi mobile nanti / koreksi admin) dengan prioritas **manual > mobile > import Excel**; Excel tidak menimpa data
@@ -694,7 +741,7 @@ Tiga lapis data: **Shift** (jam) → **Pola Kerja** (slot × hari siklus) → **
 - Jendela jadwal: bulan berjalan + bulan depan (`monthPosition`). Draf boleh dihapus; Terkunci tidak bisa diubah/dibuat ulang.
 
 ### Lainnya
-- Objek penempatan (boleh lebih dari satu) harus SEMUANYA tersedia di sub unit yang dipilih.
+- Objek penempatan (satu per penugasan, opsional) harus tersedia di sub unit yang dipilih. Jabatan rangkap boleh punya objek, tetapi yang dihitung hanya objek jabatan utama (`isPrimaryAssignment`).
 - Ubah Atasan (tanpa SK) tercatat di Riwayat Atasan dengan sumber dan keterangan.
 
 ---
@@ -833,7 +880,8 @@ Error validasi memakai status **422**, dengan key `errors` per isian. Untuk item
   - preset kolom: `rowNumberColumn`, `actionsColumn`, `toFilterOptions`.
 
 **`hooks/`**
-- `useApiGet<T>(path)` → `{data, loading, error, reload}`;
+- `useLoad(load, deps)` → `{data, loading, refreshing, error, reload}`: ambil data lewat repository fitur
+  (`useApiGet(path)` lama sudah DIHAPUS sejak semua fitur memakai repository);
 - `useFormSubmit` → `submit`, `check`, `clearError`, `saving`, `errors`, `formError`;
 - `useDeleteConfirm`.
 
@@ -846,7 +894,7 @@ Error validasi memakai status **422**, dengan key `errors` per isian. Untuk item
 - Absensi: `attendance-rules.ts` (`ATTENDANCE_CODES`, `ATTENDANCE_IMPORTS` = konfigurasi 3 tab, `findImportByTab`, `SOURCE_LABELS`, `formatMinutes`, `minutesToHours`).
 - Upah: `wage-rules.ts` (jenis upah, Rp/hari, format & parse rupiah, `checkWageScheme`), `overtime-rules.ts` (tarif per jam, jam dibayar, upah lembur).
 - Periode: `period-rules.ts` (`DataPeriod`, `currentPeriod`, `periodReferenceDate`, `toPeriodParam`, `parsePeriodParam`, `isFuturePeriod`, `periodLabel`, `periodYearOptions`, `firstYearOf`, `lastMonthOf`) — dipakai browser & mock.
-- Klien & sesi: `http-client.ts`, `api-client.ts`, `session-cookie.ts`.
+- Klien & sesi: `http-client.ts` (fungsi `api*` + interface `HttpClient` & objek `httpClient` untuk disuntikkan ke repository), `api-client.ts`, `session-cookie.ts`.
 
 ---
 
@@ -1299,3 +1347,73 @@ npx next build
 69. **Logo PTPN diganti logo Mestakara** (12 November 2026). Sumber: ikon aplikasi di figcraft (`design/app-icon/web`).
     Favicon: `src/app/favicon.ico`, `src/app/icon.svg`, `src/app/apple-icon.png` (konvensi file ikon Next). Komponen baru
     `components/shared/MestakaraLogo.tsx` dipakai di SidebarBrand, LoginHeroPanel, dan LoginPage (versi HP). `public/images/logo-ptpn1.png` dihapus.
+70. **Clean Architecture: pilot fitur Bidang** (16 November 2026). Hasil diskusi arsitektur `Presentation → Domain ← Data` per fitur
+    (lihat "Pedoman Arsitektur Fitur" di bagian 3). `features/bidang/` kini berisi `domain/` (`division.ts` pindahan dari
+    `types/api/division.ts`, `division-repository.ts`), `data/division-api-repository.ts`, `presentation/` (halaman, form, tabel,
+    `bidang-form-values.ts`), `bidang.factory.ts`, `index.ts`. Bagian bersama: `HttpClient`/`httpClient` di `lib/http-client.ts`,
+    hook `useLoad` (`useApiGet` dibuat di atasnya), aturan ESLint lintas fitur (`MIGRATED_FEATURES`). Impor tipe bidang di
+    `jabatan/*`, `jabatan-karyawan/*`, dan `lib/mock/*` diarahkan ke `@/features/bidang`. Pengujian browser kini memakai `agent-browser`.
+71. **Clean Architecture untuk SEMUA fitur** (16 November 2026). Lanjutan pilot Bidang (entri 70), perilaku aplikasi tidak berubah.
+    - Semua file fitur dipindah ke `domain/` atau `presentation/`; tipe `types/api/*` dan aturan `lib/*-rules.ts` milik satu fitur dipindah ke
+      `features/<pemilik>/domain/` (mis. `employee.ts` + `employee-rules.ts` -> karyawan, `organization.ts` dipecah: jabatan `position.ts` +
+      organisasi `organization.ts`, `brm-level.ts` -> jabatan, `types/auth.ts` -> `auth/domain/auth-user.ts`). Yang tetap shared: lihat Pedoman aturan 8.
+    - Setiap fitur punya repository (`domain/*-repository.ts` + `data/*-api-repository.ts`), `<fitur>.factory.ts`, `index.ts`;
+      `ui.ts` untuk komponen yang dipakai fitur lain (mis. `@/features/karyawan/ui` -> KaryawanForm, PeriodFilter).
+    - Semua halaman memakai `xModule.<repository>.<method>()` + `useLoad`; tidak ada lagi URL `/api/...` di presentation.
+      `useApiGet` dihapus. `ExcelImportDialog` (prop `preview`/`save`), `UploadFileDialog` mutasi & `UploadDocumentDialog` penambahan
+      (prop `upload`) kini menerima fungsi, bukan URL. `SIGNATURE_OWNERS[*].apiPath` dihapus.
+    - `lib/http-client.ts`: `HttpClient` + `download`, `withQuery(path, params)`. ESLint menjaga pintu depan, kemurnian domain, dan data/ tanpa tampilan.
+72. **Objek penempatan tunggal** (17 November 2026). Keputusan pemilik: satu penugasan paling banyak satu objek; jabatan rangkap
+    boleh punya objek (tetap bisa CRUD) tetapi yang dihitung (upah, absensi, analitik, data karyawan) hanya objek JABATAN UTAMA
+    (Definitif, atau Level BRM tertinggi). Data lama: objek pertama dipertahankan + laporan untuk Admin SDM (dikerjakan backend).
+    - Kontrak: `placement_object_ids[]` -> `placement_object_id` (payload, "" = tanpa objek); `placement_objects[]` -> `placement_object | null`;
+      `placement_object_names[]` -> `placement_object_name | null`; `AssignmentResource.is_primary` baru.
+    - `isPrimaryAssignment()` di `jabatan-karyawan/domain/assignment-rules.ts`; `keepObjectIfAvailable()` menggantikan `keepObjectsAvailableIn()`;
+      `PlacementFields` memakai satu pilihan objek + prop `isPrimary` (hanya mengubah catatan); mutasi `willBePrimary()`.
+    - Mock: `STORE_VERSION` = 42, data awal satu objek per penugasan, `is_primary` dihitung dari `findActivePlacements`.
+    - Prompt/kontrak untuk tim backend (Bagian A objek tunggal + Bagian B RBAC sub unit): `docs/prompt-backend-rbac-objek-tunggal.md`.
+      Sampai backend menyesuaikan, tampilan objek di mode backend asli (AUTH_MOCK=false) akan kosong/berbeda.
+73. **RBAC front end: Admin SDM vs Admin Sub Unit** (17 November 2026). Backend dikerjakan tim backend sesuai
+    `docs/prompt-backend-rbac-objek-tunggal.md` (Bagian B); front end hanya menyembunyikan / mengunci, penolakan sebenarnya di server.
+    - `auth/domain/abilities.ts`: `USER_ROLE`, `ABILITY` (nama = string dari backend), `ALL_ABILITIES`. `AuthUser` + `role`, `subUnit`,
+      `abilities`; `can()`, `canAny()`, `lockedSubUnitId()`; `useAuth().can`. Masa peralihan: respons tanpa `abilities` = Admin SDM (semua).
+    - `config/access.ts`: alamat halaman -> ability (aturan pertama yang cocok). Dipakai sidebar (`visibleNavigation`) dan
+      `components/layout/AccessGuard.tsx` ("Tidak punya akses" di dalam DashboardShell).
+    - Admin Sub Unit: Dasbor, Analitik, Data Karyawan (lihat + ubah data diri), Jadwal Kerja, Regu Kerja, Unggah Absensi, Struktur Organisasi.
+      Data penting karyawan (`IMPORTANT_EMPLOYEE_FIELDS`: NIK, No. Reg, status, tanggal masuk) terkunci & TIDAK dikirim; rekening &
+      cost center tanpa tombol ubah; Tambah/Hapus karyawan & link ke mutasi disembunyikan; sub unit regu terkunci ke sub unitnya.
+    - Absensi & lembur tanpa riwayat: "Jejak Perubahan" diganti "Perubahan Terakhir" per tanggal; lembur + kolom "Terakhir Diubah"
+      (`updated_by` nama + `updated_at`).
+    - Halaman baru (khusus Admin SDM, menu "Pengaturan Sistem"): `features/akun` Manajemen Akun (`/dashboard/akun`, CRUD, `/api/users`)
+      dan `features/log-audit` Log Audit (`/dashboard/log-audit`, rentang tanggal, `/api/audit-logs`).
+    - Mock: akun `admin.gunungmas@agrowisata.test` (Admin Sub Unit Gunung Mas); daftar akun mock bisa diubah lewat Manajemen Akun
+      (akun nonaktif tidak bisa login); `mock-scope.ts` menyaring daftar Karyawan, Jabatan Karyawan, Regu per sub unit; log audit mock
+      mencatat perubahan akun. `RowActions`/`actionsColumn` kini `onDelete` opsional; `TextField` mendukung `type="password"`.
+74. **Integrasi backend RBAC + objek tunggal** (17 November 2026). Backend tim backend selesai; front end disesuaikan dengan kontrak
+    yang benar-benar dikirim Laravel (beberapa berbeda dari prompt awal):
+    - Login / `me`: `id` user kini UUID (string), `nik` boleh null, `role` / `sub_unit` / `abilities` wajib. Cadangan masa peralihan
+      (tanpa `abilities` = Admin SDM) DIHAPUS: tanpa `abilities` = tidak boleh apa pun.
+    - Akun (`/users`): resource `{ employee: {id, name, registration_number} | null, nik | null, sub_unit {id, name, afdeling_code},
+      is_active, deactivated_at, ... }`; payload TANPA `nik` (disalin server dari karyawan) dan TANPA `is_active`. Aktif / nonaktif lewat
+      `POST /users/{id}/activate|deactivate` (`akunModule.repository.setActive`, route handler baru). Form: NIK hanya dibaca, saklar
+      aktif hanya saat edit (dikirim setelah data akun tersimpan). Akun sendiri & Admin SDM aktif terakhir tidak bisa dinonaktifkan/dihapus.
+    - Log audit (`/audit-logs`): BERHALAMAN `{ items, meta }`, saringan `from, to, search, action, entity_type, page, per_page`; pelaku =
+      objek `user {id, name, role, sub_unit_name}`; `entity_type` = kode + `entity_type_label`. Halaman memakai tabel biasa + halaman
+      server (bukan DataTable). Pilihan saringan di `log-audit/domain/audit-log-rules.ts` (sama dengan enum backend).
+    - Absensi & lembur: `updated_by` = objek `LastEditor {id, name, role, sub_unit_name} | null` (`describeEditor()`); `reason` DIHAPUS
+      dari koreksi absensi dan tambah/ubah/hapus lembur (hapus lembur = konfirmasi saja). Detail absensi: `is_accessible` per tanggal
+      (Admin Sub Unit: tanggal saat karyawan bertugas di sub unit lain dikosongkan, tampil garis putus-putus, tidak bisa dikoreksi).
+      Periode terkunci = 422 (bukan 423) di isian `period`, ditampilkan di kotak merah dialog.
+    - Unggah absensi: baris karyawan sub unit lain (`outside_sub_unit`, satu-satunya error) ditandai "Dilewati" dan TIDAK menghalangi
+      simpan (`blockingRowCount`, `isSkippedOutsideRow`).
+    - Hak akses yang disamakan dengan route backend: kartu biaya (Rp) Unggah Absensi hanya untuk `upah.kelola` (Daftar Upah tidak
+      diambil untuk Admin Sub Unit); ubah cost center karyawan butuh `upah.kelola`, ubah rekening butuh `karyawan.ubah-data-penting`.
+75. **Tampilan halaman detail mengikuti mockup figcraft** (18 November 2026). Acuan: frame "Data Karyawan – Detail (Biodata)" di
+    `design/hr-web-admin.figcraft` (page 02 · Kepegawaian). Komponen bersama baru `components/shared/InfoPanel.tsx`: `InfoPanel`
+    (kotak bergaris, judul ber-ikon opsional), `InfoRow` (label kiri, isi kanan, dipisah garis; isi kosong = "-"), `InfoList`,
+    `InfoColumns` (dua kolom), `InfoNote`, `InfoChip`.
+    - Tab Biodata: empat kotak (Data Pribadi, Data Kepegawaian, Keuangan & Penempatan, Kontak & Alamat); No. KTP & rekening
+      dikelompokkan per 4 angka, chip usia / masa kerja / jumlah batih, telepon / WhatsApp / email bisa diklik.
+      `DetailList` / `DetailItem` di `karyawan/presentation/detail/DetailParts.tsx` dihapus (tidak dipakai lagi).
+    - Ikut memakai InfoPanel: kartu Data Usulan & Dokumen Dasar (Detail Mutasi), info regu (Detail Regu Kerja, dua kolom), info
+      karyawan di Rincian Upah (Daftar Upah), dan Sheet Detail Pegawai (Struktur Organisasi).

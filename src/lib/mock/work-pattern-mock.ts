@@ -4,8 +4,8 @@
  * Dipanggil oleh route handler src/app/api/work-patterns/**. Satu pola dikirim
  * utuh beserta slot dan isi harinya (lihat WorkPatternPayload).
  */
-import { MAX_CYCLE_DAYS, MIN_CYCLE_DAYS } from "@/lib/work-pattern-rules";
-import type { WorkPatternPayload, WorkPatternResource } from "@/types/api/work-pattern";
+import { MAX_CYCLE_DAYS, MIN_CYCLE_DAYS } from "@/features/pola-kerja/domain/work-pattern-rules";
+import type { WorkPatternPayload, WorkPatternResource } from "@/features/pola-kerja/domain/work-pattern";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { createId } from "./organization-store";

@@ -1,0 +1,60 @@
+/**
+ * PERAN & KEMAMPUAN (ability) user yang login.
+ *
+ * Matriks "peran X boleh apa" dipegang BACKEND: respons login / me mengirim daftar `abilities`
+ * milik user. Front end tidak menghitung ulang matriks itu, hanya bertanya `can(user, ABILITY.x)`
+ * (lihat auth-user.ts). Jadi aturan akses cukup ditulis di satu tempat.
+ *
+ * Nama ability = "<area>.<aksi>", sama persis dengan yang dikirim backend.
+ * Kontrak lengkap: docs/prompt-backend-rbac-objek-tunggal.md (Bagian B).
+ */
+
+/** Peran akun login. */
+export const USER_ROLE = {
+  /** Super admin Kantor Induk: semua akses, semua sub unit. */
+  adminSdm: "Admin SDM",
+  /** Admin satu sub unit: absensi, lembur, jadwal, regu, dan data diri karyawan di sub unitnya. */
+  adminSubUnit: "Admin Sub Unit",
+} as const;
+
+export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
+
+/** Semua kemampuan yang dikenal front end. */
+export const ABILITY = {
+  dashboardView: "dashboard.lihat",
+  analyticsView: "analitik.lihat",
+
+  employeeView: "karyawan.lihat",
+  /** Alamat, telepon, pendidikan, keluarga, foto, dan sebagainya */
+  employeeEditPersonal: "karyawan.ubah-data-diri",
+  /** NIK, No. Registrasi, status kepegawaian, tanggal masuk, rekening, upah / cost center */
+  employeeEditImportant: "karyawan.ubah-data-penting",
+
+  attendanceManage: "absensi.kelola",
+  overtimeManage: "lembur.kelola",
+  scheduleManage: "jadwal.kelola",
+  workGroupManage: "regu.kelola",
+  /** Mengunci & membuka kembali periode upah */
+  periodLock: "periode.kunci",
+
+  assignmentManage: "jabatan-karyawan.kelola",
+  transferManage: "mutasi.kelola",
+  activationManage: "penambahan.kelola",
+  terminationManage: "penonaktifan.kelola",
+
+  /** Skema upah, daftar upah, kelompok upah, cost center */
+  wageManage: "upah.kelola",
+
+  /** Melihat master (untuk pilihan di form) */
+  masterView: "master.lihat",
+  /** Bidang, jabatan, sub unit, kategori & objek penempatan, pola, shift, hari libur, penanda tangan, pengaturan lembur */
+  masterManage: "master.kelola",
+
+  accountManage: "akun.kelola",
+  auditView: "audit.lihat",
+} as const;
+
+export type Ability = (typeof ABILITY)[keyof typeof ABILITY];
+
+/** Semua ability, mis. untuk super admin. */
+export const ALL_ABILITIES: Ability[] = Object.values(ABILITY);

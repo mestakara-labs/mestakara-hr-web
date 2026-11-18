@@ -8,11 +8,11 @@
  *     jam shift disalin ke planned_start / planned_end
  */
 import { addDays } from "@/lib/date";
-import { SCHEDULE_SOURCE } from "@/lib/schedule-period-rules";
-import { coveragePerDay } from "@/lib/work-pattern-rules";
-import { crossesMidnight } from "@/lib/shift-rules";
-import { dayIndexOnDate, shiftOnDate, type RotationSettings } from "@/lib/schedule-rules";
-import type { ScheduleVacancy } from "@/types/api/schedule";
+import { SCHEDULE_SOURCE } from "@/features/jadwal/domain/schedule-period-rules";
+import { coveragePerDay } from "@/features/pola-kerja/domain/work-pattern-rules";
+import { crossesMidnight } from "@/features/shift/domain/shift-rules";
+import { dayIndexOnDate, shiftOnDate, type RotationSettings } from "@/features/regu-kerja/domain/schedule-rules";
+import type { ScheduleVacancy } from "@/features/jadwal/domain/schedule";
 
 import type { ShiftRecord } from "./schedule/shifts";
 import type { GroupMemberRecord } from "./schedule/work-groups";

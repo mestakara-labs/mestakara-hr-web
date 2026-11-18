@@ -6,11 +6,11 @@
  *   kolektif   : document_type, document_number, ..., file "document_file"
  *   per orang  : isian yang sama di item (JSON), file "document_file_<id item>"
  */
-import { checkStatusDocument, type StatusDocumentValues } from "@/lib/activation-rules";
-import { isAssignmentActive } from "@/lib/assignment-rules";
+import { checkStatusDocument, type StatusDocumentValues } from "@/features/penambahan/domain/activation-rules";
+import { isAssignmentActive } from "@/features/jabatan-karyawan/domain/assignment-rules";
 import { checkFile, DOCUMENT_RULE } from "@/lib/file-rules";
 import { cleanSigner, SIGNER_SOURCE, type SignerValues } from "@/lib/signer-rules";
-import type { StatusDocumentResource } from "@/types/api/employee-activation";
+import type { StatusDocumentResource } from "@/features/penambahan/domain/employee-activation";
 
 import { EMPTY_DOCUMENT, type StoredDocument } from "./organization/activations";
 import { getStore } from "./organization-store";

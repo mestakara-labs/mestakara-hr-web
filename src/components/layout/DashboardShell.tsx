@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Separator } from "@mestakara/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@mestakara/ui/sidebar";
 
+import { AccessGuard } from "./AccessGuard";
 import { AppSidebar } from "./AppSidebar";
 import { PageBreadcrumb } from "./PageBreadcrumb";
 
@@ -15,7 +16,7 @@ import { PageBreadcrumb } from "./PageBreadcrumb";
  *   └────────────┴──────────────────────────────────┘
  *
  * Dipasang sekali di src/app/dashboard/layout.tsx, jadi setiap halaman di
- * /dashboard otomatis memakai kerangka ini.
+ * /dashboard otomatis memakai kerangka ini. Isi halaman dijaga AccessGuard (hak buka halaman per peran).
  */
 export function DashboardShell({ children }: { children: ReactNode }) {
   return (
@@ -33,7 +34,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <AccessGuard>{children}</AccessGuard>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

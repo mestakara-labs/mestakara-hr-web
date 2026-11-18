@@ -9,8 +9,8 @@
  *
  * Akun login (aktif/nonaktif) belum ada di data mock; di backend ikut diaktifkan kembali.
  */
-import { ACTIVATION_STATUS, DOCUMENT_SCOPE } from "@/lib/activation-rules";
-import { TRANSFER_STATUS } from "@/lib/transfer-rules";
+import { ACTIVATION_STATUS, DOCUMENT_SCOPE } from "@/features/penambahan/domain/activation-rules";
+import { TRANSFER_STATUS } from "@/features/mutasi/domain/transfer-rules";
 
 import type { ActivationRecord } from "./organization/activations";
 import { createId, getStore } from "./organization-store";
@@ -32,7 +32,7 @@ export function applyActivation(activation: ActivationRecord) {
       employee_id: item.employee_id,
       position_id: item.position_id,
       sub_unit_id: item.sub_unit_id,
-      placement_object_ids: [...item.placement_object_ids],
+      placement_object_id: item.placement_object_id,
       assignment_status: item.assignment_status,
       supervisor_assignment_ids: [...item.supervisor_assignment_ids],
       start_date: item.effective_date,

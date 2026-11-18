@@ -5,8 +5,8 @@
  * mengembalikan `{ status, body }` (lihat mock-response.ts).
  */
 import { isHexColor } from "@/lib/color";
-import { isValidTime, shiftDurationMinutes, timeToMinutes } from "@/lib/shift-rules";
-import type { ShiftPayload, ShiftResource } from "@/types/api/shift";
+import { isValidTime, shiftDurationMinutes, timeToMinutes } from "@/features/shift/domain/shift-rules";
+import type { ShiftPayload, ShiftResource } from "@/features/shift/domain/shift";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { createId } from "./organization-store";

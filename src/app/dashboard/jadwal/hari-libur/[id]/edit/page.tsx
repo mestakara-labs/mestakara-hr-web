@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
 import { PageLoading } from "@/components/shared/PageState";
-import { HariLiburEditPage } from "@/features/hari-libur/HariLiburEditPage";
+import { HariLiburEditPage } from "@/features/hari-libur/presentation/HariLiburEditPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

@@ -2,14 +2,16 @@
 
 import { useEffect, useState } from "react";
 
+import { dashboardModule } from "@/features/dashboard";
 import { countActiveFilters, appendFilters, type WidgetFilters } from "@/lib/dashboard-filters";
-import { ApiError, apiGet } from "@/lib/http-client";
+import { ApiError } from "@/lib/http-client";
 import { defaultRange, isDefaultRange, rangeToParams, type PeriodRange } from "@/lib/period-range";
 import type { DashboardWidget } from "@/types/api/dashboard";
 
-/** Hasil pengambilan terakhir, beserta alamatnya (supaya ketahuan masih sesuai pilihan atau belum). */
+/** Hasil pengambilan terakhir, beserta kuncinya (supaya ketahuan masih sesuai pilihan atau belum). */
 interface Fetched {
-  path: string;
+  /** Kunci pilihan, mis. "payroll.trend?from=2026-01-01&to=2026-11-16". */
+  requestKey: string;
   widget: DashboardWidget | null;
   error: string | null;
 }
@@ -23,8 +25,8 @@ interface Fetched {
  *   card.setFilters()-> ganti filter kartu ini saja
  *
  * Selama pilihan masih bawaan (awal tahun s.d. hari ini, tanpa filter), data diambil dari `initial`
- * (hasil GET /api/dashboard sekali untuk semua kartu). Begitu diubah, HANYA kartu ini yang diambil ulang
- * dari /api/dashboard/widgets/{key}. Data lama tetap tampil selama data baru dimuat.
+ * (hasil dashboardModule.repository.get sekali untuk semua kartu). Begitu diubah, HANYA kartu ini yang diambil
+ * ulang lewat dashboardModule.repository.getWidget(key, query). Data lama tetap tampil selama data baru dimuat.
  *
  * `defaultGroupBy`: untuk grafik yang punya pilihan "Lihat per" (mis. per Bidang / Sub Unit).
  */
@@ -36,42 +38,44 @@ export function useDashboardWidget(key: string, initial: DashboardWidget | undef
 
   const isDefault = isDefaultRange(range) && countActiveFilters(filters) === 0 && groupBy === defaultGroupBy;
 
-  // null = cukup pakai `initial`; selain itu alamat untuk mengambil kartu ini saja.
-  let path: string | null = null;
+  // null = cukup pakai `initial`; selain itu kunci pilihan (`${key}?${query}`) untuk mengambil kartu ini saja.
+  let queryText: string | null = null;
   if (!isDefault || !initial) {
     const query = new URLSearchParams(rangeToParams(range));
     appendFilters(query, filters);
     if (groupBy) query.set("group_by", groupBy);
-    path = `/api/dashboard/widgets/${encodeURIComponent(key)}?${query}`;
+    queryText = query.toString();
   }
+  const requestKey = queryText === null ? null : `${key}?${queryText}`;
 
   useEffect(() => {
-    if (!path) return;
+    if (queryText === null || requestKey === null) return;
     // Kalau pilihan sudah berganti lagi sebelum hasilnya datang, hasil lama diabaikan.
     let isCancelled = false;
 
-    apiGet<DashboardWidget>(path)
-      .then((response) => {
-        if (!isCancelled) setFetched({ path, widget: response.data, error: null });
+    dashboardModule.repository
+      .getWidget(key, new URLSearchParams(queryText))
+      .then((widget) => {
+        if (!isCancelled) setFetched({ requestKey, widget, error: null });
       })
       .catch((error) => {
         const message = error instanceof ApiError ? error.message : "Data gagal dimuat.";
-        if (!isCancelled) setFetched({ path, widget: null, error: message });
+        if (!isCancelled) setFetched({ requestKey, widget: null, error: message });
       });
 
     return () => {
       isCancelled = true;
     };
-  }, [path]);
+  }, [key, queryText, requestKey]);
 
-  const isLoaded = path === null || fetched?.path === path;
+  const isLoaded = requestKey === null || fetched?.requestKey === requestKey;
 
   // Data yang ditampilkan:
   //   pilihan bawaan          -> initial
   //   hasil pilihan ini ada   -> hasil itu
   //   masih memuat            -> data sebelumnya (hasil lama, atau initial)
   let widget: DashboardWidget | null;
-  if (path === null) widget = initial ?? null;
+  if (requestKey === null) widget = initial ?? null;
   else if (isLoaded) widget = fetched?.widget ?? null;
   else widget = fetched?.widget ?? initial ?? null;
 
@@ -85,7 +89,7 @@ export function useDashboardWidget(key: string, initial: DashboardWidget | undef
   return {
     widget,
     loading: !isLoaded,
-    error: isLoaded && path !== null ? (fetched?.error ?? null) : null,
+    error: isLoaded && requestKey !== null ? (fetched?.error ?? null) : null,
     range,
     setRange,
     filters,

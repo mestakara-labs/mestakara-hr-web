@@ -4,7 +4,7 @@
  * Dipanggil oleh route handler src/app/api/placement-categories/**. Setiap fungsi
  * mengembalikan `{ status, body }` (lihat mock-response.ts).
  */
-import type { PlacementCategoryPayload, PlacementCategoryResource } from "@/types/api/placement-category";
+import type { PlacementCategoryPayload, PlacementCategoryResource } from "@/features/kategori-objek/domain/placement-category";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { createId, getStore, toPlacementCategoryResource } from "./organization-store";

@@ -15,7 +15,7 @@ import { Button } from "@mestakara/ui/button";
 import { cn } from "cn";
 
 import { checkFile, describeExtensions, formatFileSize, type FileRule } from "@/lib/file-rules";
-import type { UploadedFileInfo } from "@/types/api/employee";
+import type { UploadedFileInfo } from "@/types/api/uploaded-file";
 
 interface FileUploadFieldProps {
   id: string;

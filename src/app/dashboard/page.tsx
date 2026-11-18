@@ -1,4 +1,4 @@
-import { DashboardPage } from "@/features/dashboard/DashboardPage";
+import { DashboardPage } from "@/features/dashboard/presentation/DashboardPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

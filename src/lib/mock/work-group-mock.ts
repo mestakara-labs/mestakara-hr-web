@@ -18,14 +18,14 @@ import {
   ROTATION_MODES,
   shiftOnDate,
   slotOnDate,
-} from "@/lib/schedule-rules";
+} from "@/features/regu-kerja/domain/schedule-rules";
 import type {
   EndMemberPayload,
   GroupMemberResource,
   ProjectionResource,
   WorkGroupPayload,
   WorkGroupResource,
-} from "@/types/api/work-group";
+} from "@/features/regu-kerja/domain/work-group";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { createId, getStore } from "./organization-store";

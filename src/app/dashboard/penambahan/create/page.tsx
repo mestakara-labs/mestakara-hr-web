@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { PenambahanWizardPage } from "@/features/penambahan/PenambahanWizardPage";
+import { PenambahanWizardPage } from "@/features/penambahan/presentation/PenambahanWizardPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

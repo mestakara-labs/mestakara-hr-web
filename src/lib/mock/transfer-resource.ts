@@ -3,16 +3,16 @@
  * Id-id diganti nama karyawan, jabatan, sub unit, dst., dan perubahan atasan
  * otomatisnya ikut dihitung.
  */
-import { TRANSFER_STATUS } from "@/lib/transfer-rules";
+import { TRANSFER_STATUS } from "@/features/mutasi/domain/transfer-rules";
 import type {
   TransferItemResource,
   TransferPersonRef,
   TransferResource,
   TransferSupervisorChange,
-} from "@/types/api/transfer";
+} from "@/features/mutasi/domain/transfer";
 
 import type { TransferItemRecord, TransferRecord } from "./organization/transfers";
-import { getStore, toObjectNames, toSupervisorList } from "./organization-store";
+import { getStore, toObjectName, toSupervisorList } from "./organization-store";
 import { toSignerResource } from "./status-document-mock";
 import { itemIdOfRef, planSupervisorChanges, type PlanItem } from "./transfer-plan";
 
@@ -84,7 +84,7 @@ function toTransferItemResource(transferId: string, item: TransferItemRecord): T
           job_grade: fromPosition?.job_grade ?? null,
           assignment_status: from.assignment_status,
           sub_unit_name: subUnitName(from.sub_unit_id),
-          placement_object_names: toObjectNames(from.placement_object_ids),
+          placement_object_name: toObjectName(from.placement_object_id),
         }
       : null,
     to: {
@@ -96,8 +96,8 @@ function toTransferItemResource(transferId: string, item: TransferItemRecord): T
       assignment_status: item.assignment_status,
       sub_unit_id: item.sub_unit_id,
       sub_unit_name: subUnitName(item.sub_unit_id),
-      placement_object_ids: item.placement_object_ids,
-      placement_object_names: toObjectNames(item.placement_object_ids),
+      placement_object_id: item.placement_object_id,
+      placement_object_name: toObjectName(item.placement_object_id),
       supervisors: toSupervisorList(item.supervisor_assignment_ids),
       end_date: item.end_date,
     },

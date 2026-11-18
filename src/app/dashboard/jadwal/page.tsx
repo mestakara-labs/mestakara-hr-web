@@ -1,4 +1,4 @@
-import { JadwalKerjaPage } from "@/features/jadwal/JadwalKerjaPage";
+import { JadwalKerjaPage } from "@/features/jadwal/presentation/JadwalKerjaPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

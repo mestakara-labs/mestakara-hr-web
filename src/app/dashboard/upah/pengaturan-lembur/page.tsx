@@ -1,4 +1,4 @@
-import { PengaturanLemburPage } from "@/features/pengaturan-lembur/PengaturanLemburPage";
+import { PengaturanLemburPage } from "@/features/pengaturan-lembur/presentation/PengaturanLemburPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

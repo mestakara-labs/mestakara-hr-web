@@ -1,4 +1,4 @@
-import { PolaKerjaListPage } from "@/features/pola-kerja/PolaKerjaListPage";
+import { PolaKerjaListPage } from "@/features/pola-kerja/presentation/PolaKerjaListPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

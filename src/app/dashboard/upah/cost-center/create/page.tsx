@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { CostCenterForm } from "@/features/cost-center/CostCenterForm";
+import { CostCenterForm } from "@/features/cost-center/presentation/CostCenterForm";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

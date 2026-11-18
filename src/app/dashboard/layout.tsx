@@ -1,5 +1,5 @@
 import { DashboardShell } from "@/components/layout/DashboardShell";
-import { RequireAuth } from "@/features/auth/RequireAuth";
+import { RequireAuth } from "@/features/auth/presentation/RequireAuth";
 
 /**
  * Semua halaman di bawah /dashboard:

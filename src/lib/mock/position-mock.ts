@@ -6,12 +6,9 @@
  * src/app/api/organization. Setiap fungsi mengembalikan `{ status, body }`
  * (lihat mock-response.ts).
  */
-import { BRM_LEVEL_OPTIONS, checkJobGrade, needsDivision } from "@/lib/position-rules";
-import type {
-  OrganizationResource,
-  PositionPayload,
-  PositionResource,
-} from "@/types/api/organization";
+import { BRM_LEVEL_OPTIONS, checkJobGrade, needsDivision } from "@/features/jabatan/domain/position-rules";
+import type { OrganizationResource } from "@/features/organisasi/domain/organization";
+import type { PositionPayload, PositionResource } from "@/features/jabatan/domain/position";
 
 import { failure, success, type MockResult } from "./mock-response";
 import { mockDecree } from "./organization";

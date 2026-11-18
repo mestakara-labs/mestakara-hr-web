@@ -1,4 +1,4 @@
-import { OrganisasiPage } from "@/features/organisasi/OrganisasiPage";
+import { OrganisasiPage } from "@/features/organisasi/presentation/OrganisasiPage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

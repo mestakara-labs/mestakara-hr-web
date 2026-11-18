@@ -25,7 +25,7 @@ interface UseDeleteConfirmOptions<TRow> {
  *
  * @example
  * const hapus = useDeleteConfirm<DivisionResource>({
- *   onDelete: (bidang) => apiDelete(`/api/divisions/${bidang.id}`),
+ *   onDelete: (bidang) => bidangModule.repository.remove(bidang.id),
  *   onSuccess: reload,
  *   successMessage: (bidang) => `Bidang "${bidang.name}" berhasil dihapus`,
  * });

@@ -15,14 +15,14 @@ import {
   EDUCATION_OPTIONS,
   GENDER_OPTIONS,
   RELATIONSHIP_OPTIONS,
-} from "@/lib/employee-rules";
+} from "@/features/karyawan/domain/employee-rules";
 import { CERTIFICATE_RULE, checkFile } from "@/lib/file-rules";
 import type {
   EducationItem,
   EducationPayloadItem,
   FamilyMemberItem,
   FamilyMemberPayloadItem,
-} from "@/types/api/employee";
+} from "@/features/karyawan/domain/employee";
 
 import { createId } from "./organization-store";
 

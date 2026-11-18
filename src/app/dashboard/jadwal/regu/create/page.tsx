@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { ReguWizard } from "@/features/regu-kerja/ReguWizard";
+import { ReguWizard } from "@/features/regu-kerja/presentation/ReguWizard";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth

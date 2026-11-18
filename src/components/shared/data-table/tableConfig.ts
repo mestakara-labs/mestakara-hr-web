@@ -4,7 +4,7 @@ import type { DataTableColumnDef } from "./dataTableFeatures";
 
 /**
  * Konfigurasi satu tabel: daftar kolom + pilihan tampilannya.
- * Ditulis sekali per fitur (mis. src/features/bidang/BidangTable.tsx).
+ * Ditulis sekali per fitur (mis. src/features/bidang/presentation/BidangTable.tsx).
  */
 export interface TableConfig<TRow extends RowData> {
   columns: DataTableColumnDef<TRow>[];
