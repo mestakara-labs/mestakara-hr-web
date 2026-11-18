@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCheck, CircleCheck, CircleX, ClipboardCheck, Hourglass, Paperclip, Search } from "lucide-react";
 import { Badge } from "@mestakara/ui/badge";
@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "cn";
 
 import { SelectField } from "@/components/shared/FormFields";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { NumberCard } from "@/components/shared/NumberCard";
 import { PageControls } from "@/components/shared/PageControls";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -166,13 +167,13 @@ export function VerifikasiPengajuanPage() {
 
           <div className="flex flex-wrap gap-2" role="group" aria-label="Saring status">
             {REQUEST_STATUS_OPTIONS.map((option) => (
-              <Chip
+              <FilterChip
                 key={option.value}
                 active={query.status === option.value}
                 onClick={() => changeQuery({ status: query.status === option.value ? "" : option.value })}
               >
                 {option.label}
-              </Chip>
+              </FilterChip>
             ))}
           </div>
 
@@ -334,21 +335,5 @@ function RequestRow({ row, checked, onCheck }: { row: SelfServiceRequest; checke
         </Button>
       </TableCell>
     </TableRow>
-  );
-}
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "rounded-full border px-3 py-1 typo-label-m",
-        active ? "border-brand bg-brand-subtle text-fg-brand" : "border-border text-fg-secondary hover:bg-subtle",
-      )}
-    >
-      {children}
-    </button>
   );
 }

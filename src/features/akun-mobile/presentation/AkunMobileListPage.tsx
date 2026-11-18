@@ -6,7 +6,6 @@ import { CloudOff, Smartphone, UserCheck, UserPlus, Users, UserX } from "lucide-
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
 import { Card, CardContent } from "@mestakara/ui/card";
-import { cn } from "cn";
 
 import {
   createDataTableColumnHelper,
@@ -14,6 +13,7 @@ import {
   defineTableConfig,
   toFilterOptions,
 } from "@/components/shared/data-table";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { NumberCard } from "@/components/shared/NumberCard";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageError, PageLoading } from "@/components/shared/PageState";
@@ -129,20 +129,9 @@ export function AkunMobileListPage() {
           <CardContent className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-2" role="group" aria-label="Saringan cepat">
               {QUICK_FILTERS.map((item) => (
-                <button
-                  key={item.value}
-                  type="button"
-                  aria-pressed={filter === item.value}
-                  onClick={() => setFilter(item.value)}
-                  className={cn(
-                    "rounded-full border px-3 py-1 typo-label-m",
-                    filter === item.value
-                      ? "border-brand bg-brand-subtle text-fg-brand"
-                      : "border-border text-fg-secondary hover:bg-subtle",
-                  )}
-                >
+                <FilterChip key={item.value} active={filter === item.value} onClick={() => setFilter(item.value)}>
                   {item.label}
-                </button>
+                </FilterChip>
               ))}
             </div>
             <DataTable config={config} data={visibleRows} />

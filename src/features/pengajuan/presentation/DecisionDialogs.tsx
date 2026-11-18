@@ -13,8 +13,8 @@ import {
   DialogTitle,
 } from "@mestakara/ui/dialog";
 import { toast } from "@mestakara/ui/sonner";
-import { cn } from "cn";
 
+import { FilterChip } from "@/components/shared/FilterChip";
 import { TextAreaField } from "@/components/shared/FormFields";
 import { RequiredMark } from "@/components/shared/RequiredMark";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
@@ -153,10 +153,9 @@ export function RejectDialog({
             </legend>
             <div className="flex flex-wrap gap-2">
               {REJECT_REASONS.map((reason) => (
-                <button
+                <FilterChip
                   key={reason.value}
-                  type="button"
-                  aria-pressed={values.reason_code === reason.value}
+                  active={values.reason_code === reason.value}
                   disabled={saving}
                   onClick={() =>
                     setValues((previous) => ({
@@ -165,13 +164,9 @@ export function RejectDialog({
                       reason: previous.reason || (reason.value === "other" ? "" : reason.label),
                     }))
                   }
-                  className={cn(
-                    "rounded-full border px-3 py-1 typo-label-m",
-                    values.reason_code === reason.value ? "border-brand bg-brand-subtle text-fg-brand" : "border-border text-fg-secondary hover:bg-subtle",
-                  )}
                 >
                   {reason.label}
-                </button>
+                </FilterChip>
               ))}
             </div>
             {errors.reason_code && <p className="typo-body-s text-fg-danger">{errors.reason_code}</p>}

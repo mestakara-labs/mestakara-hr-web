@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Briefcase, Check, MapPinOff, Pencil, Search, UserCheck, WifiOff } from "lucide-react";
 import { Badge } from "@mestakara/ui/badge";
@@ -10,9 +10,9 @@ import { Checkbox } from "@mestakara/ui/checkbox";
 import { Input } from "@mestakara/ui/input";
 import { toast } from "@mestakara/ui/sonner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
-import { cn } from "cn";
 
 import { SelectField } from "@/components/shared/FormFields";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { NumberCard } from "@/components/shared/NumberCard";
 import { PageControls } from "@/components/shared/PageControls";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -181,13 +181,13 @@ export function AbsenBertandaPage() {
       <Card>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Saring tanda">
-            <FlagChip active={query.flags.length === 0} onClick={() => changeQuery({ flags: [] })}>
+            <FilterChip active={query.flags.length === 0} onClick={() => changeQuery({ flags: [] })}>
               Semua
-            </FlagChip>
+            </FilterChip>
             {FLAG_OPTIONS.map((option) => (
-              <FlagChip key={option.value} active={query.flags.includes(option.value)} onClick={() => toggleFlag(option.value)}>
+              <FilterChip key={option.value} active={query.flags.includes(option.value)} onClick={() => toggleFlag(option.value)}>
                 {option.label}
-              </FlagChip>
+              </FilterChip>
             ))}
           </div>
 
@@ -364,22 +364,6 @@ export function AbsenBertandaPage() {
 
       <FlaggedAttendanceSheet row={opened} onClose={() => setOpened(null)} onReview={reviewOne} />
     </>
-  );
-}
-
-function FlagChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "rounded-full border px-3 py-1 typo-label-m",
-        active ? "border-brand bg-brand-subtle text-fg-brand" : "border-border text-fg-secondary hover:bg-subtle",
-      )}
-    >
-      {children}
-    </button>
   );
 }
 

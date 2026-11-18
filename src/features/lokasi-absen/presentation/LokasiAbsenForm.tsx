@@ -12,6 +12,7 @@ import { Switch } from "@mestakara/ui/switch";
 import { cn } from "cn";
 
 import { FieldNote } from "@/components/shared/FieldNote";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { FormPageLayout } from "@/components/shared/FormPageLayout";
 import { SearchMultiSelectField, SelectField, TextAreaField, TextField } from "@/components/shared/FormFields";
 import { LocationMap } from "@/components/shared/map";
@@ -219,20 +220,14 @@ export function LokasiAbsenForm({ location }: { location?: AttendanceLocationRes
           <div className="flex flex-wrap items-center gap-2">
             <span className="typo-body-s text-fg-secondary">Radius cepat</span>
             {RADIUS_PRESETS.map((preset) => (
-              <button
+              <FilterChip
                 key={preset}
-                type="button"
+                active={values.radius_m === String(preset)}
                 disabled={saving}
                 onClick={() => change("radius_m", String(preset))}
-                className={cn(
-                  "rounded-full border px-3 py-1 typo-label-s",
-                  values.radius_m === String(preset)
-                    ? "border-brand bg-brand-subtle text-fg-brand"
-                    : "border-border text-fg-secondary hover:bg-subtle",
-                )}
               >
                 {preset} m
-              </button>
+              </FilterChip>
             ))}
           </div>
         </fieldset>

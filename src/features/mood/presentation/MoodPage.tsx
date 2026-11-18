@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { LifeBuoy, Lock, MessageSquareHeart, Search, Smile, Sun, VenetianMask } from "lucide-react";
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "cn";
 
 import { DateField, SelectField } from "@/components/shared/FormFields";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { NumberCard } from "@/components/shared/NumberCard";
 import { PageControls } from "@/components/shared/PageControls";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -204,17 +205,17 @@ export function MoodPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Chip active={!notesQuery.status && !notesQuery.anonymous} onClick={() => changeNotes({ status: "", anonymous: "" })}>
+            <FilterChip active={!notesQuery.status && !notesQuery.anonymous} onClick={() => changeNotes({ status: "", anonymous: "" })}>
               Semua
-            </Chip>
+            </FilterChip>
             {NOTE_STATUS_OPTIONS.filter((option) => option.value !== "read").map((option) => (
-              <Chip key={option.value} active={notesQuery.status === option.value} onClick={() => changeNotes({ status: notesQuery.status === option.value ? "" : option.value })}>
+              <FilterChip key={option.value} active={notesQuery.status === option.value} onClick={() => changeNotes({ status: notesQuery.status === option.value ? "" : option.value })}>
                 {option.label}
-              </Chip>
+              </FilterChip>
             ))}
-            <Chip active={notesQuery.anonymous === "true"} onClick={() => changeNotes({ anonymous: notesQuery.anonymous === "true" ? "" : "true" })}>
+            <FilterChip active={notesQuery.anonymous === "true"} onClick={() => changeNotes({ anonymous: notesQuery.anonymous === "true" ? "" : "true" })}>
               Anonim
-            </Chip>
+            </FilterChip>
           </div>
           <div className="grid gap-4 md:grid-cols-[16rem_1fr]">
             <SelectField
@@ -330,21 +331,5 @@ export function MoodPage() {
         }}
       />
     </>
-  );
-}
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "rounded-full border px-3 py-1 typo-label-m",
-        active ? "border-brand bg-brand-subtle text-fg-brand" : "border-border text-fg-secondary hover:bg-subtle",
-      )}
-    >
-      {children}
-    </button>
   );
 }
