@@ -49,8 +49,8 @@ export function createMobileAccountApiRepository(http: HttpClient): MobileAccoun
       return http.post<DeviceActionResult>(`${BASE_PATH}/${userId}/reset-password`, { password });
     },
 
-    unbindDevice(userId, reason) {
-      return http.post<DeviceActionResult>(`${BASE_PATH}/${userId}/unbind-device`, { reason });
+    unbindDevice(userId, reason, reasonText) {
+      return http.post<DeviceActionResult>(`${BASE_PATH}/${userId}/unbind-device`, { reason, reason_text: reasonText || null });
     },
 
     revokeTokens(userId) {

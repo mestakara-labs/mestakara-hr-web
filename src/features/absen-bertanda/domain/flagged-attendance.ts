@@ -68,10 +68,17 @@ export interface FlaggedAttendanceQuery {
 
 export type FlaggedAttendancePage = PagedResult<FlaggedAttendance>;
 
+/** Ringkasan satu periode (bentuk final backend). */
 export interface FlaggedAttendanceSummary {
-  outside_area: { count: number; unreviewed: number };
-  offline: { count: number; avg_sync_delay_minutes: number };
-  by_supervisor: { count: number; supervisors: number };
-  field_duty: { count: number; awaiting_supervisor: number };
-  rejected_period_locked: { count: number };
+  period: string;
+  total: number;
+  /** Jumlah absen per tanda */
+  by_flag: Record<AttendanceFlag, number>;
+  /** Perlu Ditinjau + Menunggu Atasan */
+  unreviewed: number;
+  by_status: Record<ReviewStatus, number>;
+  /** null = tidak ada absen offline */
+  average_offline_sync_delay_minutes: number | null;
+  /** Jumlah atasan yang mencatat absen bawahan */
+  supervisor_recorders: number;
 }

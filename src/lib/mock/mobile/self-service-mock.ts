@@ -31,13 +31,13 @@ interface SelfServiceStore {
 const globalForMock = globalThis as typeof globalThis & { mockSelfService?: SelfServiceStore };
 
 const SEED_TYPES: LeaveTypeResource[] = [
-  { id: "lt-cuti-tahunan", group: "leave", name: "Cuti Tahunan", attendance_code: "C", unit: "workday", attachment_rule: "optional", attachment_over_days: null, is_active: true, used: true },
-  { id: "lt-sakit", group: "permit", name: "Sakit", attendance_code: "S", unit: "day", attachment_rule: "required_over_days", attachment_over_days: 1, is_active: true, used: true },
-  { id: "lt-keluarga", group: "permit", name: "Keperluan Keluarga", attendance_code: "I", unit: "day", attachment_rule: "optional", attachment_over_days: null, is_active: true, used: false },
-  { id: "lt-terlambat", group: "permit", name: "Datang Terlambat", attendance_code: "K", unit: "hour", attachment_rule: "none", attachment_over_days: null, is_active: true, used: true },
-  { id: "lt-pulang-cepat", group: "permit", name: "Pulang Cepat", attendance_code: "K", unit: "hour", attachment_rule: "none", attachment_over_days: null, is_active: true, used: false },
-  { id: "lt-keluar-kantor", group: "permit", name: "Keluar Kantor", attendance_code: "K", unit: "hour", attachment_rule: "none", attachment_over_days: null, is_active: true, used: false },
-  { id: "lt-melahirkan", group: "leave", name: "Cuti Melahirkan", attendance_code: "C", unit: "day", attachment_rule: "required", attachment_over_days: null, is_active: false, used: false },
+  { id: "lt-cuti-tahunan", group: "leave", name: "Cuti Tahunan", attendance_code: "C", unit: "workday", attachment_rule: "optional", attachment_over_days: null, is_active: true, requests_count: 4 },
+  { id: "lt-sakit", group: "permit", name: "Sakit", attendance_code: "S", unit: "day", attachment_rule: "required_over_days", attachment_over_days: 1, is_active: true, requests_count: 4 },
+  { id: "lt-keluarga", group: "permit", name: "Keperluan Keluarga", attendance_code: "I", unit: "day", attachment_rule: "optional", attachment_over_days: null, is_active: true, requests_count: 0 },
+  { id: "lt-terlambat", group: "permit", name: "Datang Terlambat", attendance_code: "K", unit: "hour", attachment_rule: "none", attachment_over_days: null, is_active: true, requests_count: 4 },
+  { id: "lt-pulang-cepat", group: "permit", name: "Pulang Cepat", attendance_code: "K", unit: "hour", attachment_rule: "none", attachment_over_days: null, is_active: true, requests_count: 0 },
+  { id: "lt-keluar-kantor", group: "permit", name: "Keluar Kantor", attendance_code: "K", unit: "hour", attachment_rule: "none", attachment_over_days: null, is_active: true, requests_count: 0 },
+  { id: "lt-melahirkan", group: "leave", name: "Cuti Melahirkan", attendance_code: "C", unit: "day", attachment_rule: "required", attachment_over_days: null, is_active: false, requests_count: 0 },
 ];
 
 const SEED_SETTINGS: SelfServiceSettings = {
@@ -80,7 +80,7 @@ function validateLeaveType(payload: LeaveTypePayload, ignoreId: string | null): 
 export function mockCreateLeaveType(payload: LeaveTypePayload, actor: AuditActor): MockResult<LeaveTypeResource | null> {
   const errors = validateLeaveType(payload, null);
   if (Object.keys(errors).length > 0) return failure(422, "Isian jenis belum benar.", errors);
-  const type: LeaveTypeResource = { ...payload, name: payload.name.trim(), id: createId("lt"), used: false };
+  const type: LeaveTypeResource = { ...payload, name: payload.name.trim(), id: createId("lt"), requests_count: 0 };
   getSelfService().leaveTypes.push(type);
   recordAuditLog(actor, { action: "dibuat", entity_type: "jenis-izin-cuti", entity_id: type.id, entity_label: type.name });
   return success("Jenis izin/cuti ditambahkan", type, 201);
@@ -100,7 +100,7 @@ export function mockDeleteLeaveType(id: string, actor: AuditActor): MockResult<n
   const store = getSelfService();
   const type = store.leaveTypes.find((item) => item.id === id);
   if (!type) return failure(404, "Jenis tidak ditemukan.");
-  if (type.used) return failure(422, "Jenis ini sudah dipakai pengajuan, jadi tidak bisa dihapus. Nonaktifkan saja.");
+  if (type.requests_count > 0) return failure(422, "Jenis ini sudah dipakai pengajuan, jadi tidak bisa dihapus. Nonaktifkan saja.");
   store.leaveTypes = store.leaveTypes.filter((item) => item.id !== id);
   recordAuditLog(actor, { action: "dihapus", entity_type: "jenis-izin-cuti", entity_id: id, entity_label: type.name });
   return success("Jenis izin/cuti dihapus", null);
@@ -187,9 +187,12 @@ export function mockListPayslips(period: string): MockResult<PayslipRow[]> {
 }
 
 export function mockPayslipSummary(period: string): MockResult<PayslipSummary> {
-  if (!isPublished(period)) return success("Ringkasan slip", { published: 0, locked_at: null, opened: 0, downloaded: 0, no_account: 0 });
+  if (!isPublished(period)) {
+    return success("Ringkasan slip", { locked: false, published: 0, locked_at: null, opened: 0, downloaded: 0, no_account: 0 });
+  }
   const rows = payslipRows(period);
   return success("Ringkasan slip", {
+    locked: true,
     published: rows.filter((row) => row.status !== "no_account").length,
     locked_at: `${period}-28T10:00:00+07:00`,
     opened: rows.filter((row) => row.status === "opened" || row.status === "downloaded").length,
@@ -209,7 +212,7 @@ export function mockPayslipPreview(period: string, employeeId: string): MockResu
   const totalDeductions = deductions.reduce((sum, item) => sum + item.amount, 0);
   const gross = row.net_pay + totalDeductions;
   return success("Pratinjau slip", {
-    employee: { id: row.employee.id, name: row.employee.name },
+    employee: { name: row.employee.name, registration_number: null },
     period_label: period,
     net_pay: row.net_pay,
     bank: row.bank,
@@ -222,7 +225,12 @@ export function mockPayslipPreview(period: string, employeeId: string): MockResu
   });
 }
 
-export function mockNotifyPayslips(period: string): MockResult<{ sent: number } | null> {
+export function mockNotifyPayslips(period: string): MockResult<{ notified: number } | null> {
   if (!isPublished(period)) return failure(422, "Slip periode ini belum terbit.");
-  return success("Notifikasi dikirim", { sent: payslipRows(period).filter((row) => row.status === "published").length });
+  return success("Notifikasi dikirim", { notified: payslipRows(period).filter((row) => row.status === "published").length });
+}
+
+export function mockPublishPayslips(period: string): MockResult<null> {
+  if (!isPublished(period)) return failure(422, "Daftar Upah periode ini belum dikunci, jadi slip belum bisa diterbitkan.");
+  return success("Slip diterbitkan", null);
 }

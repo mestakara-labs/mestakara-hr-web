@@ -25,7 +25,7 @@ export async function mockMobileDashboardSummary(subUnitId: string | null): Prom
     events_this_month: 6482,
     casual_employees: 322,
     self_clock_rate: 87,
-    flagged_unreviewed: flagged.outside_area.unreviewed,
+    flagged_unreviewed: flagged.unreviewed,
     casual_without_account: accounts.casual_without_account,
     pending_verifications: abilities.includes(ABILITY.requestVerify) ? mockRequestSummary(period).body.data.pending_hr : null,
     mood_distribution: abilities.includes(ABILITY.wellbeingView) ? { senang: 36, semangat: 24, biasa: 21, lelah: 13, stres: 6 } : null,

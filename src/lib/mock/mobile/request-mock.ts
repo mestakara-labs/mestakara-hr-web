@@ -95,7 +95,7 @@ function getRequests(): RequestRecord[] {
             : template.type === "overtime"
               ? "Menyiapkan 6 unit glamping untuk rombongan tamu yang datang malam."
               : "Mendampingi rombongan tamu wisata petik teh dari Dinas Pariwisata.",
-      attachments: template.attachment ? [{ name: `${template.attachment.toLowerCase().replaceAll(" ", "-")}.pdf`, size: "184 KB", url: `/api/self-service-requests/req-${index + 1}/attachment` }] : [],
+      attachments: template.attachment ? [{ name: `${template.attachment.toLowerCase().replaceAll(" ", "-")}.pdf`, size: "184 KB", url: `/api/self-service-requests/req-${index + 1}/attachments/file-1` }] : [],
       timeline: [
         { step: "Diajukan karyawan", actor_name: "aplikasi mobile", at: submittedAt, note: null, state: "done" },
         {

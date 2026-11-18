@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Pencil } from "lucide-react";
+import { Check, Pencil, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@mestakara/ui/alert";
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
@@ -39,32 +39,39 @@ export const CORRECTION_URL = "/dashboard/upah/absensi";
 export function FlaggedAttendanceSheet({
   row,
   onClose,
-  onReview,
+  onDecide,
 }: {
   row: FlaggedAttendance | null;
   onClose: () => void;
-  onReview: (row: FlaggedAttendance, note: string) => Promise<void>;
+  /** review = Tandai Sudah Ditinjau; correct = Arahkan Koreksi */
+  onDecide: (row: FlaggedAttendance, note: string, decision: "review" | "correct") => Promise<void>;
 }) {
   return (
     <Sheet open={row !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
-        {row && <SheetBody key={row.id} row={row} onReview={onReview} />}
+        {row && <SheetBody key={row.id} row={row} onDecide={onDecide} />}
       </SheetContent>
     </Sheet>
   );
 }
 
-function SheetBody({ row, onReview }: { row: FlaggedAttendance; onReview: (row: FlaggedAttendance, note: string) => Promise<void> }) {
+function SheetBody({
+  row,
+  onDecide,
+}: {
+  row: FlaggedAttendance;
+  onDecide: (row: FlaggedAttendance, note: string, decision: "review" | "correct") => Promise<void>;
+}) {
   const [note, setNote] = useState(row.review.note ?? "");
   const [saving, setSaving] = useState(false);
   const status = reviewStatusOption(row.review.status);
   const { location } = row;
   const hasArea = location.latitude !== null && location.longitude !== null && location.radius_m !== null;
 
-  async function review() {
+  async function decide(decision: "review" | "correct") {
     setSaving(true);
     try {
-      await onReview(row, note.trim());
+      await onDecide(row, note.trim(), decision);
     } finally {
       setSaving(false);
     }
@@ -187,7 +194,7 @@ function SheetBody({ row, onReview }: { row: FlaggedAttendance; onReview: (row: 
         </Alert>
       </div>
 
-      <SheetFooter className="flex-row justify-end gap-2">
+      <SheetFooter className="flex-row flex-wrap justify-end gap-2">
         <Button variant="outline" asChild>
           <Link href={CORRECTION_URL}>
             <Pencil />
@@ -195,10 +202,16 @@ function SheetBody({ row, onReview }: { row: FlaggedAttendance; onReview: (row: 
           </Link>
         </Button>
         {canMarkReviewed(row) && (
-          <Button onClick={review} disabled={saving}>
-            <Check />
-            {saving ? "Menyimpan..." : "Tandai Sudah Ditinjau"}
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => decide("correct")} disabled={saving}>
+              <TriangleAlert />
+              Arahkan Koreksi
+            </Button>
+            <Button onClick={() => decide("review")} disabled={saving}>
+              <Check />
+              {saving ? "Menyimpan..." : "Tandai Sudah Ditinjau"}
+            </Button>
+          </>
         )}
       </SheetFooter>
     </>

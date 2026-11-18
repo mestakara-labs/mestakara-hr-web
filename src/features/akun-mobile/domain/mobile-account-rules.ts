@@ -57,8 +57,15 @@ export function shortEmploymentStatus(status: string): string {
   return status.replace(/^Karyawan\s+/, "");
 }
 
-/** Alasan melepas ikatan HP. */
-export const UNBIND_REASONS = ["HP rusak", "Ganti HP baru", "HP hilang", "Lainnya"] as const;
+/** Alasan melepas ikatan HP (kode = yang dikirim ke server). "other" wajib disertai teks. */
+export const UNBIND_REASONS = [
+  { value: "broken", label: "HP rusak" },
+  { value: "replaced", label: "Ganti HP baru" },
+  { value: "lost", label: "HP hilang" },
+  { value: "other", label: "Lainnya" },
+] as const;
+
+export type UnbindReason = (typeof UNBIND_REASONS)[number]["value"];
 
 /** Aturan username: opsional; minimal satu huruf, tanpa spasi, 3–30 karakter (huruf, angka, titik, garis bawah, strip). */
 export function usernameError(username: string): string | undefined {

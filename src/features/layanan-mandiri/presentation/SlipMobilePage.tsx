@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BellRing, Eye, FileDown, ReceiptText, UserX } from "lucide-react";
+import { BellRing, Eye, FileDown, ReceiptText, Send, UserX } from "lucide-react";
 import { Alert, AlertDescription } from "@mestakara/ui/alert";
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
@@ -59,7 +59,7 @@ export function SlipMobilePage() {
     setSending(true);
     try {
       const response = await layananMandiriModule.repository.notifyPayslips(periodParam);
-      toast.success(`Notifikasi dikirim ke ${response.data.sent} karyawan`);
+      toast.success(`Notifikasi dikirim ke ${response.data.notified} karyawan`);
     } catch (caught) {
       toast.error(caught instanceof ApiError ? caught.message : "Terjadi kesalahan. Silakan coba lagi.");
     } finally {
@@ -67,7 +67,23 @@ export function SlipMobilePage() {
     }
   }
 
-  const notPublished = summary.data && summary.data.locked_at === null;
+  /** Belum dikunci = slip belum bisa terbit; dikunci tapi 0 slip = terbit otomatis mati, bisa diterbitkan manual. */
+  const notPublished = summary.data !== null && (summary.data.locked === false || summary.data.locked_at === null);
+  const canPublish = summary.data !== null && summary.data.locked !== false && summary.data.locked_at !== null && summary.data.published === 0;
+
+  async function publish() {
+    setSending(true);
+    try {
+      await layananMandiriModule.repository.publishPayslips(periodParam);
+      toast.success("Slip diterbitkan ke aplikasi");
+      rows.reload();
+      summary.reload();
+    } catch (caught) {
+      toast.error(caught instanceof ApiError ? caught.message : "Terjadi kesalahan. Silakan coba lagi.");
+    } finally {
+      setSending(false);
+    }
+  }
 
   return (
     <>
@@ -75,10 +91,17 @@ export function SlipMobilePage() {
         title="Slip Upah di Aplikasi"
         description="Status slip upah yang terbit ke aplikasi mobile setelah Daftar Upah periode dikunci. Slip hanya bisa dilihat pemiliknya."
         action={
-          <Button variant="outline" onClick={notify} disabled={sending || !summary.data || notPublished === true}>
-            <BellRing />
-            {sending ? "Mengirim..." : "Kirim Ulang Notifikasi"}
-          </Button>
+          canPublish ? (
+            <Button onClick={publish} disabled={sending}>
+              <Send />
+              {sending ? "Menerbitkan..." : "Terbitkan Slip"}
+            </Button>
+          ) : (
+            <Button variant="outline" onClick={notify} disabled={sending || !summary.data || notPublished}>
+              <BellRing />
+              {sending ? "Mengirim..." : "Kirim Ulang Notifikasi"}
+            </Button>
+          )
         }
       />
       <PeriodFilter
@@ -130,7 +153,9 @@ export function SlipMobilePage() {
           <Card className="xl:sticky xl:top-4">
             <CardHeader>
               <CardTitle>Pratinjau Slip</CardTitle>
-              <CardDescription>{preview.data ? `${preview.data.employee.name} · ${preview.data.period_label}` : "Pilih karyawan di tabel."}</CardDescription>
+              <CardDescription>
+                {preview.data ? `${preview.data.employee.name} · ${preview.data.period_label}` : "Pilih karyawan di tabel."}
+              </CardDescription>
             </CardHeader>
             <CardContent>
               {selectedId === null ? (
@@ -150,14 +175,21 @@ export function SlipMobilePage() {
   );
 }
 
+/** Rupiah, atau "-" bila angka disembunyikan server (tanpa ability upah.kelola). */
+function money(amount: number | null | undefined): string {
+  return amount === null || amount === undefined ? "-" : formatRupiah(amount);
+}
+
 function PayslipCard({ preview }: { preview: PayslipPreview }) {
-  const totalDeductions = preview.deductions.reduce((sum, item) => sum + item.amount, 0);
+  const totalDeductions =
+    preview.total_deductions ??
+    (preview.deductions.some((item) => item.amount === null) ? null : preview.deductions.reduce((sum, item) => sum + (item.amount ?? 0), 0));
   return (
     <div className="flex flex-col gap-3">
       <div className="rounded-xl bg-brand p-4 text-fg-on-brand">
         <p className="typo-body-s opacity-80">Upah Diterima · {preview.period_label}</p>
-        <p className="typo-h2 tabular-nums">{formatRupiah(preview.net_pay)}</p>
-        {preview.bank && (
+        <p className="typo-h2 tabular-nums">{money(preview.net_pay)}</p>
+        {preview.bank?.name && (
           <p className="typo-label-s opacity-80">
             Ditransfer ke {preview.bank.name} {preview.bank.account_masked}
           </p>
@@ -167,19 +199,19 @@ function PayslipCard({ preview }: { preview: PayslipPreview }) {
       {preview.earnings.map((item) => (
         <div key={item.label} className="flex justify-between gap-2 typo-body-s">
           <span className="text-fg-secondary">{item.label}</span>
-          <span className="tabular-nums text-fg-primary">{formatRupiah(item.amount)}</span>
+          <span className="tabular-nums text-fg-primary">{money(item.amount)}</span>
         </div>
       ))}
       <p className="typo-overline text-fg-tertiary">Potongan</p>
       {preview.deductions.map((item) => (
         <div key={item.label} className="flex justify-between gap-2 typo-body-s">
           <span className="text-fg-secondary">{item.label}</span>
-          <span className="tabular-nums text-fg-danger">-{formatRupiah(item.amount)}</span>
+          <span className="tabular-nums text-fg-danger">-{money(item.amount)}</span>
         </div>
       ))}
       <div className="flex justify-between gap-2 border-t border-border pt-2 typo-label-m">
         <span>Jumlah Potongan</span>
-        <span className="tabular-nums text-fg-danger">-{formatRupiah(totalDeductions)}</span>
+        <span className="tabular-nums text-fg-danger">-{money(totalDeductions)}</span>
       </div>
     </div>
   );

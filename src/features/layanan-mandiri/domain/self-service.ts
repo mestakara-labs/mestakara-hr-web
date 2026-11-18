@@ -22,8 +22,9 @@ export interface LeaveTypeResource {
   /** Untuk required_over_days: lampiran wajib bila lebih dari sekian hari */
   attachment_over_days: number | null;
   is_active: boolean;
-  /** Sudah dipakai pengajuan (tidak bisa dihapus) */
-  used: boolean;
+  sort_order?: number;
+  /** Jumlah pengajuan yang memakai jenis ini; > 0 = tidak bisa dihapus */
+  requests_count: number;
 }
 
 export interface LeaveTypePayload {
@@ -76,6 +77,8 @@ export interface PayslipRow {
 }
 
 export interface PayslipSummary {
+  /** Periode Daftar Upah sudah dikunci */
+  locked?: boolean;
   published: number;
   /** Waktu periode dikunci (slip terbit); null = periode belum dikunci, slip belum terbit */
   locked_at: string | null;
@@ -84,11 +87,14 @@ export interface PayslipSummary {
   no_account: number;
 }
 
+/** Rincian slip seperti di aplikasi. Angka null bila akun tanpa ability upah.kelola. */
 export interface PayslipPreview {
-  employee: { id: string; name: string };
+  employee: { name: string; registration_number?: string | null };
   period_label: string;
-  net_pay: number;
-  bank: { name: string; account_masked: string } | null;
-  earnings: { label: string; amount: number }[];
-  deductions: { label: string; amount: number }[];
+  net_pay: number | null;
+  gross_pay?: number | null;
+  total_deductions?: number | null;
+  bank: { name: string | null; account_masked: string | null; holder?: string | null } | null;
+  earnings: { label: string; amount: number | null }[];
+  deductions: { label: string; amount: number | null }[];
 }

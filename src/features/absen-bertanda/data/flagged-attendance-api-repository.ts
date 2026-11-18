@@ -24,5 +24,9 @@ export function createFlaggedAttendanceApiRepository(http: HttpClient): FlaggedA
     review(ids, note) {
       return http.post<null>(`${BASE_PATH}/review`, { ids, note });
     },
+
+    directCorrection(ids, note) {
+      return http.post<null>(`${BASE_PATH}/direct-correction`, { ids, note });
+    },
   };
 }

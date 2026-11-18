@@ -43,8 +43,10 @@ type OpenDialog = "none" | "reset" | "unbind" | "revoke" | "username" | "toggle-
  */
 export function AkunMobileDetailPage({ userId }: { userId: string }) {
   const { can } = useAuth();
-  const canAssist = can(ABILITY.mobileAccountAssist);
   const canManage = can(ABILITY.mobileAccountManage);
+  // Akun yang juga berperan web hanya boleh dibantu pemilik akun.kelola (Admin SDM), demi keamanan.
+  const canAssistAbility = can(ABILITY.mobileAccountAssist);
+  const canAccountManage = can(ABILITY.accountManage);
   const { data: detail, loading, error, reload } = useLoad(() => akunMobileModule.repository.get(userId), [userId]);
   const [dialog, setDialog] = useState<OpenDialog>("none");
   const [busy, setBusy] = useState(false);
@@ -54,6 +56,7 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
 
   const status = detail.account.status;
   const isInactive = status === "inactive";
+  const canAssist = canAssistAbility && (!detail.account.has_web_access || canAccountManage);
 
   /** Jalankan tindakan tanpa form (cabut token, aktif/nonaktif). */
   async function runSimple(action: () => Promise<unknown>, message: string) {
@@ -230,12 +233,15 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {detail.history.map((item) => (
-                      <TableRow key={item.id}>
+                    {detail.history.map((item, index) => (
+                      <TableRow key={`${item.created_at}-${index}`}>
                         <TableCell className="whitespace-nowrap">{formatDateTime(item.created_at)}</TableCell>
-                        <TableCell>{item.description}</TableCell>
+                        <TableCell>
+                          {item.label}
+                          {item.note && <span className="block typo-body-s text-fg-tertiary">{item.note}</span>}
+                        </TableCell>
                         <TableCell>{item.device_name ?? "-"}</TableCell>
-                        <TableCell>{item.actor_name}</TableCell>
+                        <TableCell>{item.actor_name ?? "Sistem"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -288,8 +294,8 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
         <UnbindDeviceDialog
           detail={detail}
           onClose={() => setDialog("none")}
-          onSubmit={async (reason) => {
-            await akunMobileModule.repository.unbindDevice(userId, reason);
+          onSubmit={async (reason, reasonText) => {
+            await akunMobileModule.repository.unbindDevice(userId, reason, reasonText);
             toast.success("Ikatan HP dilepas. Karyawan bisa login dari HP baru.");
             reload();
           }}

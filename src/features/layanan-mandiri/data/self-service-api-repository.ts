@@ -53,7 +53,10 @@ export function createSelfServiceApiRepository(http: HttpClient): SelfServiceRep
       return (await http.get<PayslipPreview>(`/api/payslips/${period}/${employeeId}`)).data;
     },
     notifyPayslips(period) {
-      return http.post<{ sent: number }>(`/api/payslips/${period}/notify`);
+      return http.post<{ notified: number }>(`/api/payslips/${period}/notify`);
+    },
+    publishPayslips(period) {
+      return http.post<unknown>(`/api/payslips/${period}/publish`);
     },
   };
 }

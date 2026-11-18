@@ -45,6 +45,8 @@ export interface MobileAccountRow {
     username: string | null;
     status: MobileAccountStatus;
     last_login_at: string | null;
+    /** Akun juga punya peran web (Admin SDM / Admin Sub Unit). Admin Sub Unit tidak boleh membantu akun ini. */
+    has_web_access?: boolean;
   } | null;
   capabilities: MobileAccountCapabilities;
   /** HP yang sedang terikat. null = belum / tidak ada */
@@ -66,12 +68,14 @@ export interface MobileAccountSummary {
 
 /** Satu baris riwayat akun & perangkat. */
 export interface MobileAccountHistoryItem {
-  id: string;
   /** created | first_login_bound | password_reset | device_unbound | tokens_revoked | activated | deactivated | username_changed */
   event: string;
-  description: string;
+  /** Teks aktivitas dari server, mis. "Lepas ikatan HP" */
+  label: string;
+  /** Keterangan tambahan, mis. alasan lepas HP */
+  note: string | null;
   device_name: string | null;
-  actor_name: string;
+  actor_name: string | null;
   created_at: string;
 }
 

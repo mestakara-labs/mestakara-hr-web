@@ -173,17 +173,17 @@ export function UnbindDeviceDialog({
   onClose,
 }: {
   detail: MobileAccountDetail;
-  onSubmit: (reason: string) => Promise<void>;
+  onSubmit: (reason: string, reasonText: string) => Promise<void>;
   onClose: () => void;
 }) {
   const [values, setValues] = useState({ reason: "", other: "" });
   const { submit, saving, errors, formError } = useFormSubmit<{ reason: string; other: string }>({
     validate: (form) => ({
       reason: form.reason ? undefined : "Pilih alasan",
-      other: form.reason === "Lainnya" && !form.other.trim() ? "Tulis alasannya" : undefined,
+      other: form.reason === "other" && !form.other.trim() ? "Tulis alasannya" : undefined,
     }),
     onSubmit: async (form) => {
-      await onSubmit(form.reason === "Lainnya" ? form.other.trim() : form.reason);
+      await onSubmit(form.reason, form.reason === "other" ? form.other.trim() : "");
       onClose();
     },
   });
@@ -221,9 +221,9 @@ export function UnbindDeviceDialog({
           onChange={(reason) => setValues({ ...values, reason })}
           error={errors.reason}
           disabled={saving}
-          options={[...UNBIND_REASONS]}
+          options={UNBIND_REASONS.map((reason) => ({ value: reason.value, label: reason.label }))}
         />
-        {values.reason === "Lainnya" && (
+        {values.reason === "other" && (
           <TextField
             id="reason-other"
             label="Alasan lainnya"

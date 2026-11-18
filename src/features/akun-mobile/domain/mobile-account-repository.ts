@@ -29,7 +29,8 @@ export interface MobileAccountRepository {
   updateUsername(userId: string, username: string): Promise<ApiResponse<MobileAccountRow>>;
   /** Reset kata sandi: otomatis melepas ikatan HP dan mencabut semua token. */
   resetPassword(userId: string, password: string): Promise<ApiResponse<DeviceActionResult>>;
-  unbindDevice(userId: string, reason: string): Promise<ApiResponse<DeviceActionResult>>;
+  /** `reasonText` wajib bila `reason` = "other". */
+  unbindDevice(userId: string, reason: string, reasonText: string): Promise<ApiResponse<DeviceActionResult>>;
   revokeTokens(userId: string): Promise<ApiResponse<null>>;
   /** Aktifkan / nonaktifkan akun (endpoint akun yang sama dengan Manajemen Akun). */
   setActive(userId: string, active: boolean): Promise<ApiResponse<unknown>>;

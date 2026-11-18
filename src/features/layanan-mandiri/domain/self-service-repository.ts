@@ -33,5 +33,7 @@ export interface SelfServiceRepository {
   payslipSummary(period: string): Promise<PayslipSummary>;
   payslipPreview(period: string, employeeId: string): Promise<PayslipPreview>;
   /** Kirim ulang notifikasi ke karyawan yang belum membuka slip. */
-  notifyPayslips(period: string): Promise<ApiResponse<{ sent: number }>>;
+  notifyPayslips(period: string): Promise<ApiResponse<{ notified: number }>>;
+  /** Terbitkan slip manual (bila terbit otomatis dimatikan); periode harus sudah dikunci. */
+  publishPayslips(period: string): Promise<ApiResponse<unknown>>;
 }

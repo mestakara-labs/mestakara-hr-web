@@ -13,4 +13,6 @@ export interface FlaggedAttendanceRepository {
   summary(period: string): Promise<FlaggedAttendanceSummary>;
   /** Tandai sudah ditinjau (status -> Diterima) dengan catatan opsional. */
   review(ids: string[], note: string): Promise<ApiResponse<null>>;
+  /** Arahkan Koreksi: status -> needs_correction (perlu Koreksi Manual di Unggah Absensi). */
+  directCorrection(ids: string[], note: string): Promise<ApiResponse<null>>;
 }

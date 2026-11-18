@@ -171,17 +171,22 @@ export function mockListFlagged(
 
 export function mockFlaggedSummary(period: string, scopeSubUnitId: string | null): MockResult<FlaggedAttendanceSummary> {
   const rows = mockListFlagged({ period, per_page: 100000 }, scopeSubUnitId).body.data.items;
-  const count = (flag: AttendanceFlag) => rows.filter((row) => row.flags.includes(flag));
-  const offline = count("offline");
+  const flags: AttendanceFlag[] = ["outside_area", "offline", "by_supervisor", "field_duty", "rejected_period_locked"];
+  const statuses: Review["status"][] = ["pending", "reviewed", "corrected", "needs_correction", "awaiting_supervisor"];
+  const offline = rows.filter((row) => row.flags.includes("offline"));
   return success("Ringkasan absen bertanda", {
-    outside_area: { count: count("outside_area").length, unreviewed: count("outside_area").filter((row) => row.review.status === "pending").length },
-    offline: {
-      count: offline.length,
-      avg_sync_delay_minutes: offline.length ? Math.round(offline.reduce((sum, row) => sum + row.sync_delay_minutes, 0) / offline.length) : 0,
-    },
-    by_supervisor: { count: count("by_supervisor").length, supervisors: new Set(count("by_supervisor").map((row) => row.recorded_by?.id)).size },
-    field_duty: { count: count("field_duty").length, awaiting_supervisor: count("field_duty").filter((row) => row.review.status === "awaiting_supervisor").length },
-    rejected_period_locked: { count: count("rejected_period_locked").length },
+    period,
+    total: rows.length,
+    by_flag: Object.fromEntries(flags.map((flag) => [flag, rows.filter((row) => row.flags.includes(flag)).length])) as Record<AttendanceFlag, number>,
+    unreviewed: rows.filter((row) => row.review.status === "pending" || row.review.status === "awaiting_supervisor").length,
+    by_status: Object.fromEntries(statuses.map((status) => [status, rows.filter((row) => row.review.status === status).length])) as Record<
+      Review["status"],
+      number
+    >,
+    average_offline_sync_delay_minutes: offline.length
+      ? Math.round(offline.reduce((sum, row) => sum + row.sync_delay_minutes, 0) / offline.length)
+      : null,
+    supervisor_recorders: new Set(rows.map((row) => row.recorded_by?.id).filter(Boolean)).size,
   });
 }
 
@@ -196,4 +201,12 @@ export function mockReviewFlagged(ids: string[], note: string, actor: AuditActor
   const now = new Date().toISOString();
   for (const id of ids) reviews().set(id, { status: "reviewed", note: note || null, reviewed_by: actor.name, reviewed_at: now });
   return success(`${ids.length} absen ditandai sudah ditinjau`, null);
+}
+
+/** Pengganti backend `POST /flagged-attendances/direct-correction`: status -> Arahkan Koreksi. */
+export function mockDirectCorrection(ids: string[], note: string, actor: AuditActor): MockResult<null> {
+  if (!Array.isArray(ids) || ids.length === 0) return failure(422, "Pilih minimal satu absen.", { ids: ["Pilih minimal satu absen."] });
+  const now = new Date().toISOString();
+  for (const id of ids) reviews().set(id, { status: "needs_correction", note: note || null, reviewed_by: actor.name, reviewed_at: now });
+  return success(`${ids.length} absen diarahkan ke koreksi manual`, null);
 }

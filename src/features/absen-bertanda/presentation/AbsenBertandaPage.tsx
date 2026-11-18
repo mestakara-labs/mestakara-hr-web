@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Briefcase, Check, MapPinOff, Pencil, Search, UserCheck, WifiOff } from "lucide-react";
+import { Briefcase, Check, MapPinOff, Pencil, Search, TriangleAlert, UserCheck, WifiOff } from "lucide-react";
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
 import { Card, CardContent } from "@mestakara/ui/card";
@@ -101,10 +101,11 @@ export function AbsenBertandaPage() {
     setSelected(new Set());
   }
 
-  async function reviewOne(row: FlaggedAttendance, note: string) {
+  async function decideOne(row: FlaggedAttendance, note: string, decision: "review" | "correct") {
     try {
-      await absenBertandaModule.repository.review([row.id], note);
-      toast.success("Absen ditandai sudah ditinjau");
+      if (decision === "review") await absenBertandaModule.repository.review([row.id], note);
+      else await absenBertandaModule.repository.directCorrection([row.id], note);
+      toast.success(decision === "review" ? "Absen ditandai sudah ditinjau" : "Absen diarahkan ke koreksi manual");
       setOpened(null);
       reloadAll();
     } catch (caught) {
@@ -112,11 +113,14 @@ export function AbsenBertandaPage() {
     }
   }
 
-  async function reviewSelected() {
+  async function decideSelected(decision: "review" | "correct") {
     setSavingBulk(true);
     try {
-      await absenBertandaModule.repository.review([...selected], "");
-      toast.success(`${selected.size} absen ditandai sudah ditinjau`);
+      if (decision === "review") await absenBertandaModule.repository.review([...selected], "");
+      else await absenBertandaModule.repository.directCorrection([...selected], "");
+      toast.success(
+        decision === "review" ? `${selected.size} absen ditandai sudah ditinjau` : `${selected.size} absen diarahkan ke koreksi manual`,
+      );
       reloadAll();
     } catch (caught) {
       toast.error(caught instanceof ApiError ? caught.message : "Terjadi kesalahan. Silakan coba lagi.");
@@ -154,26 +158,30 @@ export function AbsenBertandaPage() {
           <NumberCard
             title="Di Luar Area"
             icon={MapPinOff}
-            value={summary.data.outside_area.count}
-            note={`${summary.data.outside_area.unreviewed} belum ditinjau`}
+            value={summary.data.by_flag.outside_area ?? 0}
+            note={`${summary.data.unreviewed} absen bertanda belum ditinjau`}
           />
           <NumberCard
             title="Offline"
             icon={WifiOff}
-            value={summary.data.offline.count}
-            note={`jeda sinkron rata-rata ${formatDelay(summary.data.offline.avg_sync_delay_minutes)}`}
+            value={summary.data.by_flag.offline ?? 0}
+            note={
+              summary.data.average_offline_sync_delay_minutes === null
+                ? "tidak ada absen offline"
+                : `jeda sinkron rata-rata ${formatDelay(summary.data.average_offline_sync_delay_minutes)}`
+            }
           />
           <NumberCard
             title="Oleh Atasan"
             icon={UserCheck}
-            value={summary.data.by_supervisor.count}
-            note={`oleh ${summary.data.by_supervisor.supervisors} atasan`}
+            value={summary.data.by_flag.by_supervisor ?? 0}
+            note={`oleh ${summary.data.supervisor_recorders} atasan`}
           />
           <NumberCard
             title="Dinas Luar"
             icon={Briefcase}
-            value={summary.data.field_duty.count}
-            note={`${summary.data.field_duty.awaiting_supervisor} menunggu atasan`}
+            value={summary.data.by_flag.field_duty ?? 0}
+            note={`${summary.data.by_status.awaiting_supervisor ?? 0} menunggu atasan`}
           />
         </div>
       )}
@@ -234,9 +242,13 @@ export function AbsenBertandaPage() {
             <div className="flex flex-wrap items-center gap-2 rounded-xl bg-brand px-4 py-3 text-fg-on-brand">
               <span className="typo-label-m">{selected.size} absen dipilih</span>
               <span className="flex-1" />
-              <Button size="sm" variant="tonal" onClick={reviewSelected} disabled={savingBulk}>
+              <Button size="sm" variant="tonal" onClick={() => decideSelected("review")} disabled={savingBulk}>
                 <Check />
                 {savingBulk ? "Menyimpan..." : "Tandai Sudah Ditinjau"}
+              </Button>
+              <Button size="sm" variant="tonal" onClick={() => decideSelected("correct")} disabled={savingBulk}>
+                <TriangleAlert />
+                Arahkan Koreksi
               </Button>
               <Button size="sm" variant="accent" asChild>
                 <Link href={CORRECTION_URL}>
@@ -362,7 +374,7 @@ export function AbsenBertandaPage() {
         </CardContent>
       </Card>
 
-      <FlaggedAttendanceSheet row={opened} onClose={() => setOpened(null)} onReview={reviewOne} />
+      <FlaggedAttendanceSheet row={opened} onClose={() => setOpened(null)} onDecide={decideOne} />
     </>
   );
 }

@@ -148,8 +148,13 @@ function createTableConfig(onEdit: (type: LeaveTypeResource) => void, onDelete: 
         header: "Aksi",
         enableSorting: false,
         meta: { width: "w-16" },
+        // Jenis yang sudah dipakai pengajuan tidak bisa dihapus (cukup dinonaktifkan).
         cell: ({ row }) => (
-          <RowActions label={`Aksi untuk ${row.original.name}`} onEdit={() => onEdit(row.original)} onDelete={() => onDelete(row.original)} />
+          <RowActions
+            label={`Aksi untuk ${row.original.name}`}
+            onEdit={() => onEdit(row.original)}
+            onDelete={row.original.requests_count > 0 ? undefined : () => onDelete(row.original)}
+          />
         ),
       }),
     ]),

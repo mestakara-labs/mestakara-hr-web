@@ -67,7 +67,8 @@ export interface SelfServiceRequestDetail extends SelfServiceRequest {
   details: { label: string; value: string }[];
   /** Alasan (izin/cuti), keterangan (lembur), atau agenda (dinas luar) */
   description: string | null;
-  attachments: { name: string; size: string; url: string }[];
+  /** `url` = alamat BFF /api/self-service-requests/{id}/attachments/{file} */
+  attachments: { id?: string; name: string; size: string; url: string }[];
   timeline: TimelineStep[];
   /** Hasil pemeriksaan aturan, mis. "Diajukan H-9 (batas minimal H-3)." */
   checks: { ok: boolean; message: string }[];

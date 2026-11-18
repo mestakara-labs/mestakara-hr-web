@@ -75,13 +75,13 @@ function getAccounts(): AccountRecord[] {
     const boundAt = daysAgo(14 - (index % 10), 6);
     const createdAt = daysAgo(17 - (index % 10), 9);
     const history: MobileAccountHistoryItem[] = [
-      { id: `h-${index}-1`, event: "created", description: "Akun dibuat", device_name: null, actor_name: "Admin SDM", created_at: createdAt },
+      { event: "created", label: "Akun dibuat", note: null, device_name: null, actor_name: "Admin SDM", created_at: createdAt },
     ];
     if (status !== "never_logged_in") {
       history.unshift({
-        id: `h-${index}-2`,
         event: "first_login_bound",
-        description: "Login pertama — akun terikat ke perangkat",
+        label: "Login pertama — akun terikat ke perangkat",
+        note: null,
         device_name: phone,
         actor_name: employee.name,
         created_at: boundAt,
@@ -89,9 +89,9 @@ function getAccounts(): AccountRecord[] {
     }
     if (status === "awaiting_device") {
       history.unshift({
-        id: `h-${index}-3`,
         event: "device_unbound",
-        description: "Ikatan HP dilepas — HP rusak",
+        label: "Lepas ikatan HP",
+        note: "HP rusak",
         device_name: phone,
         actor_name: "Admin SDM",
         created_at: daysAgo(2, 15),
@@ -242,11 +242,11 @@ export function mockGetMobileAccount(userId: string, subUnitId: string | null): 
   });
 }
 
-function addHistory(account: AccountRecord, event: string, description: string, actor: AuditActor, deviceName: string | null = null) {
+function addHistory(account: AccountRecord, event: string, label: string, actor: AuditActor, deviceName: string | null = null, note: string | null = null) {
   account.history.unshift({
-    id: createId("hist"),
     event,
-    description,
+    label,
+    note,
     device_name: deviceName,
     actor_name: actor.name,
     created_at: new Date().toISOString(),
@@ -331,7 +331,7 @@ export function mockUpdateMobileUsername(userId: string, username: string, actor
 function unbind(account: AccountRecord, reason: string, actor: AuditActor) {
   if (account.device) {
     account.last_unbound = { device_name: account.device.name, unbound_at: new Date().toISOString() };
-    addHistory(account, "device_unbound", `Ikatan HP dilepas — ${reason}`, actor, account.device.name);
+    addHistory(account, "device_unbound", "Lepas ikatan HP", actor, account.device.name, reason);
     account.device = null;
   }
   if (account.status === "active") account.status = "awaiting_device";
@@ -353,18 +353,22 @@ export function mockResetMobilePassword(
   return success("Kata sandi direset", { pending_events: pending });
 }
 
+const UNBIND_LABEL: Record<string, string> = { broken: "HP rusak", replaced: "Ganti HP baru", lost: "HP hilang" };
+
 export function mockUnbindMobileDevice(
   userId: string,
   reason: string,
+  reasonText: string | null,
   subUnitId: string | null,
   actor: AuditActor,
 ): MockResult<DeviceActionResult | null> {
   const account = findAccount(userId, subUnitId);
   if (!account) return failure(404, "Akun tidak ditemukan.");
-  if (!reason?.trim()) return failure(422, "Alasan wajib diisi.", { reason: ["Pilih alasan."] });
+  if (!["broken", "replaced", "lost", "other"].includes(reason)) return failure(422, "Alasan wajib diisi.", { reason: ["Pilih alasan."] });
+  if (reason === "other" && !reasonText?.trim()) return failure(422, "Alasan wajib diisi.", { other: ["Tulis alasannya."] });
   if (!account.device) return failure(422, "Akun ini tidak sedang terikat ke HP.");
   const pending = account.pending;
-  unbind(account, reason.trim(), actor);
+  unbind(account, reason === "other" ? reasonText!.trim() : UNBIND_LABEL[reason], actor);
   recordAuditLog(actor, { action: "diubah", entity_type: "akun-mobile", entity_id: account.id, entity_label: "Lepas ikatan HP" });
   return success("Ikatan HP dilepas", { pending_events: pending });
 }
