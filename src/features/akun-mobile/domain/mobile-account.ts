@@ -92,7 +92,8 @@ export interface MobileAccountDetail extends Omit<MobileAccountRow, "account" | 
     bound_at: string;
     last_seen_at: string | null;
   } | null;
-  tokens: { refresh_expires_at: string } | null;
+  /** refresh_expires_at null = belum ada token aktif */
+  tokens: { refresh_expires_at: string | null } | null;
   history: MobileAccountHistoryItem[];
   month_summary: {
     present_days: number;

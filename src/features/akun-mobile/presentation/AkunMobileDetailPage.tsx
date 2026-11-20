@@ -202,7 +202,9 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
               )}
               <InfoPanel>
                 <InfoRow label="Refresh token">
-                  {detail.tokens ? `Aktif · kedaluwarsa ${formatDate(detail.tokens.refresh_expires_at.slice(0, 10))}` : "Tidak ada token aktif"}
+                  {detail.tokens?.refresh_expires_at
+                    ? `Aktif · kedaluwarsa ${formatDate(detail.tokens.refresh_expires_at.slice(0, 10))}`
+                    : "Tidak ada token aktif"}
                 </InfoRow>
                 <InfoRow label="Access token">1 jam (otomatis diperbarui)</InfoRow>
                 <InfoRow label="Absen tertunda di HP">
