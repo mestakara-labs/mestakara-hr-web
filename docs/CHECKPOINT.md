@@ -1417,3 +1417,13 @@ npx next build
       `DetailList` / `DetailItem` di `karyawan/presentation/detail/DetailParts.tsx` dihapus (tidak dipakai lagi).
     - Ikut memakai InfoPanel: kartu Data Usulan & Dokumen Dasar (Detail Mutasi), info regu (Detail Regu Kerja, dua kolom), info
       karyawan di Rincian Upah (Daftar Upah), dan Sheet Detail Pegawai (Struktur Organisasi).
+76. **Fitur penunjang aplikasi mobile Tahap 1 & 2** (18–20 November 2026). Branch `feat/mobile-support` (web, api, mobile).
+    Laporan lengkap: `docs/laporan-mobile-support.md`; kontrak backend: `../api/docs/laporan-mobile-support.md`.
+    - Menu baru: Akun & Perangkat, Lokasi Absen (Pengaturan Jadwal), Absensi Mobile (Absen Bertanda, Mood & Curhat, Verifikasi
+      Pengajuan), Layanan Mandiri (Jenis Izin & Cuti, Rekap Izin & Cuti, Aturan Pengajuan, Slip Upah di Aplikasi), bagian
+      dasbor Absensi Mobile & Kesejahteraan, kolom/tab Akun Mobile di Data Karyawan, lokasi absen di Regu Kerja.
+    - Keputusan: satu akun users per karyawan (tanpa role = mobile saja); Casual TIDAK punya saldo cuti (hanya akumulasi);
+      Admin Sub Unit hanya lihat/reset/lepas HP untuk sub unitnya dan bukan akun berperan web.
+    - Peta: ArcGIS SDK (`@arcgis/core` 5.1.27) di `components/shared/map`; API key opsional `NEXT_PUBLIC_ARCGIS_API_KEY`.
+    - Komponen bersama baru: PageControls, FilterChip, types/api/paged.ts (`toItems` menerima array atau `{items, meta}`).
+    - Typecheck saat memori PC sempit: `node --max-old-space-size=4096 --no-opt node_modules/typescript/bin/tsc --noEmit -p .`.
