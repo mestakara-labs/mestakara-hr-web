@@ -275,7 +275,17 @@ async function createMapEngine(
       );
     }
 
-    if (!fit) return;
+    if (!fit) {
+      // Titik dipindah lewat tempel koordinat / Lokasi Saya ke luar layar -> geser peta ke titik itu.
+      const first = circles[0];
+      if (first) {
+        const center = new Point({ longitude: first.longitude, latitude: first.latitude });
+        if (view.extent && !view.extent.contains(center)) {
+          void view.goTo({ center: [first.longitude, first.latitude] }, { animate: false }).catch(() => undefined);
+        }
+      }
+      return;
+    }
     const targets = [...circles, ...pins];
     if (targets.length === 1) {
       const only = targets[0];
