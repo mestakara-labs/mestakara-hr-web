@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ColumnFiltersState, RowData, SortingState } from "@tanstack/react-table";
 
 import type { DataTableColumnDef } from "./dataTableFeatures";
@@ -21,6 +22,28 @@ export interface TableConfig<TRow extends RowData> {
   emptyMessage?: string;
   /** Lebar minimum tabel, mis. "min-w-200" untuk tabel berkolom banyak */
   tableClassName?: string;
+  /**
+   * Kolom yang tetap terlihat saat tabel digeser, untuk keterangan di bawah tabel, mis.
+   * "Kolom centang dan Karyawan". Keterangan "Geser ke samping..." tampil sendiri bila tabel lebih lebar dari layar.
+   */
+  stickyLabel?: string;
+  /**
+   * KOLOM NAMA DIBEKUKAN: id kolom terakhir yang tetap terlihat saat tabel digeser. Kolom ini dan semua kolom di
+   * depannya (centang, No) ikut dibekukan; jarak kirinya diukur otomatis dari lebar kolom sebelumnya.
+   * Bawaan: kolom pertama ber-id "employee" atau "name". `false` = tidak ada yang dibekukan.
+   * Diabaikan bila tabel sudah mengatur `meta.sticky` sendiri.
+   */
+  freezeColumn?: string | false;
+  /**
+   * Dipanggil setiap kali baris yang LOLOS saringan berubah (sebelum dibagi per halaman), mis. supaya peta
+   * Lokasi Absen hanya menampilkan lokasi yang sesuai saringan tabel. Isi dengan fungsi yang tetap (mis. setState).
+   */
+  onFilteredRowsChange?: (rows: TRow[]) => void;
+  /**
+   * Baris total di bawah isi tabel (mis. "Total periode" Rekap Lembur), isi per id kolom; kolom tanpa isi dikosongkan.
+   * Hanya tampil bila ada baris. Untuk tabel server, angkanya dari server (mis. `meta.totals`), bukan dari halaman ini.
+   */
+  footerRow?: Record<string, ReactNode>;
 }
 
 /** Pilihan jumlah baris per halaman. */

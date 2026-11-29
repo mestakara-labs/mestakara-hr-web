@@ -16,7 +16,13 @@ import { useDataTableContext } from "./DataTableContext";
  */
 
 /** Kotak centang satu baris. */
-export function RowCheckbox({ rowId, label }: { rowId: string; label: string }) {
+export function RowCheckbox({
+  rowId,
+  label,
+}: {
+  rowId: string;
+  label: string;
+}) {
   const { selection } = useDataTableContext();
   if (!selection) return null;
 
@@ -28,7 +34,11 @@ export function RowCheckbox({ rowId, label }: { rowId: string; label: string }) 
       checked={isChecked}
       disabled={canSelect ? !canSelect(rowId) : false}
       onCheckedChange={(checked) =>
-        onChange(checked === true ? [...selectedIds, rowId] : selectedIds.filter((id) => id !== rowId))
+        onChange(
+          checked === true
+            ? [...selectedIds, rowId]
+            : selectedIds.filter((id) => id !== rowId),
+        )
       }
       aria-label={`Pilih ${label}`}
     />
@@ -51,7 +61,8 @@ export function SelectPageCheckbox() {
     .filter((id) => (canSelect ? canSelect(id) : true));
   const selectedOnPage = pageIds.filter((id) => selectedIds.includes(id));
 
-  const isAllSelected = pageIds.length > 0 && selectedOnPage.length === pageIds.length;
+  const isAllSelected =
+    pageIds.length > 0 && selectedOnPage.length === pageIds.length;
   const isPartlySelected = selectedOnPage.length > 0 && !isAllSelected;
 
   function togglePage() {
@@ -65,7 +76,9 @@ export function SelectPageCheckbox() {
 
   return (
     <Checkbox
-      checked={isAllSelected ? true : isPartlySelected ? "indeterminate" : false}
+      checked={
+        isAllSelected ? true : isPartlySelected ? "indeterminate" : false
+      }
       onCheckedChange={togglePage}
       disabled={pageIds.length === 0}
       aria-label="Pilih semua baris di halaman ini"

@@ -4,7 +4,11 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@mestakara/ui/button";
 import { Checkbox } from "@mestakara/ui/checkbox";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@mestakara/ui/input-group";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@mestakara/ui/input-group";
 
 import type { FilterOption } from "./dataTableFeatures";
 
@@ -24,11 +28,17 @@ interface FilterChecklistProps {
  *   ☐ BRM-2
  *   ...
  */
-export function FilterChecklist({ options, selected, onChange }: FilterChecklistProps) {
+export function FilterChecklist({
+  options,
+  selected,
+  onChange,
+}: FilterChecklistProps) {
   const [query, setQuery] = useState("");
 
   const keyword = query.trim().toLowerCase();
-  const matchingOptions = options.filter((option) => option.label.toLowerCase().includes(keyword));
+  const matchingOptions = options.filter((option) =>
+    option.label.toLowerCase().includes(keyword),
+  );
 
   function toggle(value: string) {
     if (selected.includes(value)) {
@@ -60,17 +70,31 @@ export function FilterChecklist({ options, selected, onChange }: FilterChecklist
       </InputGroup>
 
       <div className="flex items-center justify-between">
-        <Button variant="link" size="sm" className="h-auto px-0" disabled={matchingOptions.length === 0} onClick={selectAllMatching}>
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto px-0"
+          disabled={matchingOptions.length === 0}
+          onClick={selectAllMatching}
+        >
           Pilih semua{keyword ? " hasil" : ""} ({matchingOptions.length})
         </Button>
-        <Button variant="link" size="sm" className="h-auto px-0 text-fg-secondary" disabled={selected.length === 0} onClick={() => onChange([])}>
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto px-0 text-fg-secondary"
+          disabled={selected.length === 0}
+          onClick={() => onChange([])}
+        >
           Kosongkan
         </Button>
       </div>
 
       <div className="max-h-72 overflow-y-auto rounded-md border border-border py-1">
         {matchingOptions.length === 0 && (
-          <p className="px-3 py-4 text-center typo-body-s text-fg-tertiary">Tidak ada yang cocok</p>
+          <p className="px-3 py-4 text-center typo-body-s text-fg-tertiary">
+            Tidak ada yang cocok
+          </p>
         )}
 
         {matchingOptions.map((option) => (
@@ -78,7 +102,10 @@ export function FilterChecklist({ options, selected, onChange }: FilterChecklist
             key={option.value}
             className="flex cursor-pointer items-center gap-2.5 px-3 py-2 typo-body-m text-fg-primary hover:bg-subtle"
           >
-            <Checkbox checked={selected.includes(option.value)} onCheckedChange={() => toggle(option.value)} />
+            <Checkbox
+              checked={selected.includes(option.value)}
+              onCheckedChange={() => toggle(option.value)}
+            />
             <span className="truncate">{option.label}</span>
           </label>
         ))}

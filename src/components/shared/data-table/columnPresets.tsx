@@ -5,7 +5,11 @@ import type { RowData } from "@tanstack/react-table";
 import { RowActions } from "@/components/shared/RowActions";
 import { formatJobGrade } from "@/features/jabatan";
 
-import { createDataTableColumnHelper, type DataTableColumnDef, type FilterOption } from "./dataTableFeatures";
+import {
+  createDataTableColumnHelper,
+  type DataTableColumnDef,
+  type FilterOption,
+} from "./dataTableFeatures";
 import { RowCheckbox } from "./RowSelectionCheckbox";
 
 /**
@@ -27,7 +31,9 @@ export const SELECT_COLUMN_ID = "select";
  *
  * @param label  nama baris untuk pembaca layar, mis. (karyawan) => karyawan.name
  */
-export function selectColumn<TRow extends RowData>(label: (row: TRow) => string): DataTableColumnDef<TRow> {
+export function selectColumn<TRow extends RowData>(
+  label: (row: TRow) => string,
+): DataTableColumnDef<TRow> {
   const col = createDataTableColumnHelper<TRow>();
 
   return col.display({
@@ -35,7 +41,9 @@ export function selectColumn<TRow extends RowData>(label: (row: TRow) => string)
     header: "Pilih",
     enableSorting: false,
     meta: { width: "w-10" },
-    cell: ({ row }) => <RowCheckbox rowId={row.id} label={label(row.original)} />,
+    cell: ({ row }) => (
+      <RowCheckbox rowId={row.id} label={label(row.original)} />
+    ),
   });
 }
 
@@ -44,7 +52,9 @@ export function selectColumn<TRow extends RowData>(label: (row: TRow) => string)
  * jadi tetap 1, 2, 3, ... walaupun tabel sedang diurutkan atau difilter,
  * dan berlanjut di halaman berikutnya (11, 12, ...).
  */
-export function rowNumberColumn<TRow extends RowData>(): DataTableColumnDef<TRow> {
+export function rowNumberColumn<
+  TRow extends RowData,
+>(): DataTableColumnDef<TRow> {
   const col = createDataTableColumnHelper<TRow>();
 
   return col.display({
@@ -101,9 +111,13 @@ export function actionsColumn<TRow extends RowData>({
  *   ["14", "", "2", "14"] -> 2, 14, - (belum diisi)
  */
 function jobGradeFilterOptions(values: string[]): FilterOption[] {
-  const grades = values.filter((value) => value !== "").sort((a, b) => Number(a) - Number(b));
+  const grades = values
+    .filter((value) => value !== "")
+    .sort((a, b) => Number(a) - Number(b));
   const options = grades.map((grade) => ({ value: grade, label: grade }));
-  return values.includes("") ? [...options, { value: "", label: "- (belum diisi)" }] : options;
+  return values.includes("")
+    ? [...options, { value: "", label: "- (belum diisi)" }]
+    : options;
 }
 
 /**
@@ -122,7 +136,11 @@ export function jobGradeColumn<TRow extends RowData>(
     id: "jobGrade",
     header: "Job Grade",
     sortUndefined: "last",
-    meta: { filter: { options: jobGradeFilterOptions }, nowrap: true, cellClassName: "text-fg-primary" },
+    meta: {
+      filter: { options: jobGradeFilterOptions },
+      nowrap: true,
+      cellClassName: "text-fg-primary",
+    },
     cell: ({ getValue }) => formatJobGrade(getValue()),
   });
 }

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
-import "@arcgis/core/assets/esri/themes/light/main.css";
+// Hanya TIPE dari @arcgis/core (dihapus saat kompilasi). Kode SDK-nya dimuat dari CDN, lihat `loadArcgis()`.
+import type { ArcgisImportModules } from "@arcgis/core/arcgisGlobal";
 
 import type { MapCircle, MapPin, MapPoint } from "./map-types";
 
@@ -21,7 +22,9 @@ import type { MapCircle, MapPin, MapPoint } from "./map-types";
  *   - NEXT_PUBLIC_ARCGIS_API_KEY terisi -> basemap ArcGIS ("arcgis/streets" & "arcgis/imagery").
  *   - Kosong -> OpenStreetMap + citra satelit Esri World Imagery (tanpa key), supaya development tetap jalan.
  *
- * SDK-nya besar, jadi dimuat hanya di browser (import dinamis) dan hanya di halaman yang memakai peta.
+ * SDK-nya besar, jadi dimuat hanya di browser dan hanya di halaman yang memakai peta.
+ * SDK diambil dari CDN resmi Esri (`ARCGIS_CDN`), TIDAK di-bundle: Turbopack macet saat mem-bundle
+ * modul @arcgis/core (build tidak pernah selesai), sedangkan tanpa ArcGIS build selesai < 1 menit.
  */
 export function LocationMap({
   circles = [],
@@ -149,35 +152,67 @@ interface MapEngine {
   destroy(): void;
 }
 
-/** Muat SDK ArcGIS (dinamis) lalu buat MapView di `container`. */
+/**
+ * CDN SDK ArcGIS. Versi mayor.minor HARUS sama dengan `@arcgis/core` di package.json (sekarang 5.1.x),
+ * supaya tipe yang dipakai di sini cocok dengan kode yang berjalan di browser.
+ */
+const ARCGIS_CDN = "https://js.arcgis.com/5.1";
+
+interface ArcgisGlobal {
+  import<ModuleNames extends (keyof ArcgisImportModules)[]>(
+    modules: [...ModuleNames],
+  ): Promise<{ [Index in keyof ModuleNames]: ArcgisImportModules[ModuleNames[Index] & keyof ArcgisImportModules] }>;
+}
+
+let arcgisLoading: Promise<ArcgisGlobal> | null = null;
+
+/** Pasang CSS tema + `core.js` dari CDN (sekali per halaman), lalu kembalikan `$arcgis`. */
+function loadArcgis(): Promise<ArcgisGlobal> {
+  const ready = () => (globalThis as { $arcgis?: ArcgisGlobal }).$arcgis;
+  if (ready()) return Promise.resolve(ready()!);
+  arcgisLoading ??= new Promise<ArcgisGlobal>((resolve, reject) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = `${ARCGIS_CDN}/@arcgis/core/assets/esri/themes/light/main.css`;
+    document.head.appendChild(css);
+
+    const script = document.createElement("script");
+    script.type = "module";
+    script.src = `${ARCGIS_CDN}/core.js`;
+    script.onload = () => {
+      const arcgis = ready();
+      if (arcgis) resolve(arcgis);
+      else reject(new Error("SDK ArcGIS termuat, tetapi $arcgis tidak tersedia."));
+    };
+    script.onerror = () => reject(new Error("SDK ArcGIS gagal dimuat dari CDN."));
+    document.head.appendChild(script);
+  }).catch((error: unknown) => {
+    arcgisLoading = null; // boleh dicoba lagi (mis. koneksi kembali)
+    throw error;
+  });
+  return arcgisLoading;
+}
+
+/** Muat SDK ArcGIS (dari CDN) lalu buat MapView di `container`. */
 async function createMapEngine(
   container: HTMLDivElement,
   center: MapPoint,
   options: { editable: boolean; onPick: (point: MapPoint) => void; onCircleClick: (id: string) => void },
 ): Promise<MapEngine> {
-  const [
-    { default: esriConfig },
-    { default: ArcGISMap },
-    { default: MapView },
-    { default: Basemap },
-    { default: OpenStreetMapLayer },
-    { default: TileLayer },
-    { default: GraphicsLayer },
-    { default: Graphic },
-    { default: Circle },
-    { default: Point },
-  ] = await Promise.all([
-    import("@arcgis/core/config.js"),
-    import("@arcgis/core/Map.js"),
-    import("@arcgis/core/views/MapView.js"),
-    import("@arcgis/core/Basemap.js"),
-    import("@arcgis/core/layers/OpenStreetMapLayer.js"),
-    import("@arcgis/core/layers/TileLayer.js"),
-    import("@arcgis/core/layers/GraphicsLayer.js"),
-    import("@arcgis/core/Graphic.js"),
-    import("@arcgis/core/geometry/Circle.js"),
-    import("@arcgis/core/geometry/Point.js"),
-  ]);
+  const arcgis = await loadArcgis();
+  const [esriConfig, ArcGISMap, MapView, Basemap, OpenStreetMapLayer, TileLayer, GraphicsLayer, Graphic, Circle, Point] =
+    await arcgis.import([
+      "@arcgis/core/config.js",
+      "@arcgis/core/Map.js",
+      "@arcgis/core/views/MapView.js",
+      "@arcgis/core/Basemap.js",
+      "@arcgis/core/layers/OpenStreetMapLayer.js",
+      "@arcgis/core/layers/TileLayer.js",
+      "@arcgis/core/layers/GraphicsLayer.js",
+      "@arcgis/core/Graphic.js",
+      "@arcgis/core/geometry/Circle.js",
+      "@arcgis/core/geometry/Point.js",
+    ]);
 
   const apiKey = process.env.NEXT_PUBLIC_ARCGIS_API_KEY;
   if (apiKey) esriConfig.apiKey = apiKey;
@@ -287,11 +322,17 @@ async function createMapEngine(
       return;
     }
     const targets = [...circles, ...pins];
-    if (targets.length === 1) {
+    if (targets.length === 1 && circles.length === 0) {
+      // Satu pin saja (tanpa lingkaran): perbesar ke titik itu.
       const only = targets[0];
       void view.goTo({ center: [only.longitude, only.latitude], zoom: 16 }, { animate: false }).catch(() => undefined);
-    } else if (targets.length > 1) {
-      void view.goTo(shapes.graphics.toArray(), { animate: false }).catch(() => undefined);
+    } else if (targets.length >= 1) {
+      // Ada lingkaran: muatkan lingkarannya utuh, supaya radius besar (mis. 2 km) tetap terlihat.
+      // Muatkan semua titik, lalu mundur sedikit supaya titik & labelnya tidak menempel di tepi peta.
+      void view
+        .goTo(shapes.graphics.toArray(), { animate: false })
+        .then(() => view.goTo({ zoom: view.zoom - 0.7 }, { animate: false }))
+        .catch(() => undefined);
     }
   }
 

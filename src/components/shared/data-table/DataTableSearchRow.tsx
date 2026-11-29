@@ -4,19 +4,22 @@ import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@mestakara/ui/input-group";
 import { TableHead, TableRow } from "@mestakara/ui/table";
+import { cn } from "cn";
 
 import { useDataTableContext } from "./DataTableContext";
 import type { DataTableColumnMeta } from "./dataTableFeatures";
+import { stickyHeadClass } from "./sticky";
+import { frozenHeadClass, frozenStyle, type FrozenColumns } from "./useFrozenColumns";
 
 /** Jeda sebelum ketikan diterapkan, supaya tabel tidak disaring ulang di setiap huruf. */
 const TYPING_DELAY_MS = 400;
 
 /**
  * Baris kedua di judul tabel: kotak cari di bawah setiap kolom yang punya
- * `meta.search`. Kolom lain diberi sel kosong supaya lebarnya tetap sejajar.
+ * `meta.search`. Kolom lain diberi sel kosong supaya lebarnya tetap sejajar. `frozen` = kolom beku (ikut tetap).
  * Tidak tampil sama sekali kalau tidak ada kolom yang bisa dicari.
  */
-export function DataTableSearchRow() {
+export function DataTableSearchRow({ frozen = {} }: { frozen?: FrozenColumns }) {
   const { table } = useDataTableContext();
   const columns = table.getAllLeafColumns();
 
@@ -28,10 +31,17 @@ export function DataTableSearchRow() {
   return (
     <TableRow className="bg-surface hover:bg-surface">
       {columns.map((column) => {
-        const search = (column.columnDef.meta as DataTableColumnMeta | undefined)?.search;
+        const meta = column.columnDef.meta as DataTableColumnMeta | undefined;
+        const search = meta?.search;
+        // Kolom tetap: latarnya ikut baris kotak cari (putih), bukan latar judul.
+        const stickyClass = (meta?.sticky || frozen[column.id]) && cn(
+          meta?.sticky && stickyHeadClass(meta.sticky.left, meta.sticky),
+          frozenHeadClass(frozen[column.id]),
+          "bg-surface",
+        );
 
         return (
-          <TableHead key={column.id} className="py-2">
+          <TableHead key={column.id} className={cn("py-2", stickyClass)} style={frozenStyle(frozen[column.id])}>
             {search && <SearchCell columnId={column.id} placeholder={search.placeholder ?? "Cari..."} />}
           </TableHead>
         );

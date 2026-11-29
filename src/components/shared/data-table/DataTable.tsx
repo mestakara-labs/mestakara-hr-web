@@ -21,6 +21,8 @@ interface DataTableProps<TRow extends RowData> {
   selection?: RowSelection;
   /** Dipanggil setiap kali filter kolom berubah (termasuk saat pertama tampil). Kirim fungsi yang stabil, mis. setState. */
   onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
+  /** true selama data dimuat ulang (mis. ganti periode): badan tabel diburamkan + tanda "Memuat data..." */
+  loading?: boolean;
 }
 
 /**
@@ -42,12 +44,23 @@ interface DataTableProps<TRow extends RowData> {
  * @example
  * <DataTable config={bidangTableConfig} data={divisions} />
  */
-export function DataTable<TRow extends RowData>({ config, data, selection, onColumnFiltersChange }: DataTableProps<TRow>) {
+export function DataTable<TRow extends RowData>({
+  config,
+  data,
+  selection,
+  onColumnFiltersChange,
+  loading = false,
+}: DataTableProps<TRow>) {
   return (
-    <DataTableProvider config={config} data={data} selection={selection} onColumnFiltersChange={onColumnFiltersChange}>
+    <DataTableProvider
+      config={config}
+      data={data}
+      selection={selection}
+      onColumnFiltersChange={onColumnFiltersChange}
+    >
       <div className="flex flex-col gap-3">
         <DataTableToolbar />
-        <DataTableContent />
+        <DataTableContent loading={loading} />
         <DataTablePagination />
         <ColumnFilterDialog />
       </div>

@@ -28,7 +28,12 @@ export function ColumnHeader({
   isFiltered,
   alignRight = false,
 }: ColumnHeaderProps) {
-  const SortIcon = sortDirection === "asc" ? ArrowUp : sortDirection === "desc" ? ArrowDown : ArrowUpDown;
+  const SortIcon =
+    sortDirection === "asc"
+      ? ArrowUp
+      : sortDirection === "desc"
+        ? ArrowDown
+        : ArrowUpDown;
 
   return (
     <div className={cn("flex items-center gap-1", alignRight && "justify-end")}>
@@ -46,7 +51,9 @@ export function ColumnHeader({
           <SortIcon
             className={cn(
               "size-3.5 shrink-0",
-              sortDirection ? "text-primary" : "text-fg-disabled group-hover:text-fg-tertiary",
+              sortDirection
+                ? "text-primary"
+                : "text-fg-disabled group-hover:text-fg-tertiary",
             )}
           />
         </button>

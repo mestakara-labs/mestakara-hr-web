@@ -10,6 +10,7 @@ import { DatePicker } from "./DatePicker";
 import { FieldNote } from "./FieldNote";
 import { RequiredMark } from "./RequiredMark";
 import { SearchMultiSelect, SearchSelect, type SearchOption } from "./SearchSelect";
+import { TimeInput } from "./TimeInput";
 
 /**
  * ISIAN FORM SIAP PAKAI: label + kontrol + catatan + pesan error dalam satu baris kode.
@@ -69,18 +70,21 @@ export function TextField(
 
   return (
     <FieldFrame {...props}>
-      <Input
-        id={id}
-        type={type}
-        // Isian jam cukup sampai menit (tanpa detik).
-        step={type === "time" ? 60 : undefined}
-        inputMode={inputMode}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={Boolean(error)}
-        disabled={disabled}
-        placeholder={placeholder}
-      />
+      {type === "time" ? (
+        // Isian jam selalu "HH:MM" (tanpa detik) supaya diterima backend.
+        <TimeInput id={id} value={value} onChange={onChange} aria-invalid={Boolean(error)} disabled={disabled} placeholder={placeholder} />
+      ) : (
+        <Input
+          id={id}
+          type={type}
+          inputMode={inputMode}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={Boolean(error)}
+          disabled={disabled}
+          placeholder={placeholder}
+        />
+      )}
     </FieldFrame>
   );
 }

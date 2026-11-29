@@ -16,9 +16,13 @@ import { DEFAULT_PAGE_SIZE } from "./tableConfig";
  * Aturan penting: setiap kali urutan atau filter berubah, tabel kembali ke
  * HALAMAN PERTAMA, supaya hasilnya langsung terlihat dari atas.
  */
-export function useDataTableState(defaultSorting: SortingState = [], defaultColumnFilters: ColumnFiltersState = []) {
+export function useDataTableState(
+  defaultSorting: SortingState = [],
+  defaultColumnFilters: ColumnFiltersState = [],
+) {
   const [sorting, setSortingState] = useState<SortingState>(defaultSorting);
-  const [columnFilters, setColumnFiltersState] = useState<ColumnFiltersState>(defaultColumnFilters);
+  const [columnFilters, setColumnFiltersState] =
+    useState<ColumnFiltersState>(defaultColumnFilters);
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: DEFAULT_PAGE_SIZE,

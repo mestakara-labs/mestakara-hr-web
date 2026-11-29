@@ -24,10 +24,15 @@ export function ColumnFilterDialog() {
   const { openFilter, closeFilter } = useDataTableContext();
 
   return (
-    <Dialog open={openFilter !== null} onOpenChange={(isOpen) => !isOpen && closeFilter()}>
+    <Dialog
+      open={openFilter !== null}
+      onOpenChange={(isOpen) => !isOpen && closeFilter()}
+    >
       <DialogContent>
         {/* Isinya dibuat ulang setiap dialog dibuka, supaya draft selalu mulai dari filter yang berlaku */}
-        {openFilter && <FilterDialogBody key={openFilter.columnId} filter={openFilter} />}
+        {openFilter && (
+          <FilterDialogBody key={openFilter.columnId} filter={openFilter} />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -53,20 +58,32 @@ function FilterDialogBody({ filter }: { filter: OpenFilter }) {
     <>
       <DialogHeader>
         <DialogTitle>Filter {filter.label}</DialogTitle>
-        <DialogDescription>Centang nilai yang ingin ditampilkan.</DialogDescription>
+        <DialogDescription>
+          Centang nilai yang ingin ditampilkan.
+        </DialogDescription>
       </DialogHeader>
 
-      <FilterChecklist options={filter.options} selected={draft} onChange={setDraft} />
+      <FilterChecklist
+        options={filter.options}
+        selected={draft}
+        onChange={setDraft}
+      />
 
       <DialogFooter className="sm:justify-between">
-        <Button variant="ghost" disabled={appliedValues.length === 0} onClick={removeFilter}>
+        <Button
+          variant="ghost"
+          disabled={appliedValues.length === 0}
+          onClick={removeFilter}
+        >
           Hapus filter
         </Button>
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button variant="outline" onClick={closeFilter}>
             Batal
           </Button>
-          <Button onClick={apply}>Terapkan{draft.length > 0 ? ` (${draft.length})` : ""}</Button>
+          <Button onClick={apply}>
+            Terapkan{draft.length > 0 ? ` (${draft.length})` : ""}
+          </Button>
         </div>
       </DialogFooter>
     </>

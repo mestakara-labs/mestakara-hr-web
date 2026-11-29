@@ -19,7 +19,10 @@ import { PAGE_SIZE_OPTIONS } from "./tableConfig";
  * Nomor halaman yang ditampilkan, dengan "…" untuk bagian yang dilompati.
  * Contoh: 20 halaman, sedang di halaman 9 -> 1 … 8 9 10 … 20
  */
-export function getPageNumbers(currentPage: number, totalPages: number): (number | "…")[] {
+export function getPageNumbers(
+  currentPage: number,
+  totalPages: number,
+): (number | "…")[] {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, index) => index + 1);
   }
@@ -66,7 +69,12 @@ export function DataTablePagination() {
           <NativeSelect
             size="sm"
             value={pageSize}
-            onChange={(event) => state.setPagination({ pageIndex: 0, pageSize: Number(event.target.value) })}
+            onChange={(event) =>
+              state.setPagination({
+                pageIndex: 0,
+                pageSize: Number(event.target.value),
+              })
+            }
             aria-label="Jumlah baris per halaman"
           >
             {PAGE_SIZE_OPTIONS.map((size) => (
@@ -77,7 +85,11 @@ export function DataTablePagination() {
           </NativeSelect>
           baris
         </label>
-        <span>{totalRows === 0 ? "Tidak ada data" : `${firstRow}–${lastRow} dari ${totalRows} data`}</span>
+        <span>
+          {totalRows === 0
+            ? "Tidak ada data"
+            : `${firstRow}–${lastRow} dari ${totalRows} data`}
+        </span>
       </div>
 
       <Pagination className="mx-0 w-auto">
@@ -87,7 +99,9 @@ export function DataTablePagination() {
               href="#"
               text="Sebelumnya"
               aria-disabled={currentPage === 1}
-              className={currentPage === 1 ? "pointer-events-none opacity-50" : undefined}
+              className={
+                currentPage === 1 ? "pointer-events-none opacity-50" : undefined
+              }
               onClick={(event) => goToPage(event, currentPage - 1)}
             />
           </PaginationItem>
@@ -97,7 +111,11 @@ export function DataTablePagination() {
               {page === "…" ? (
                 <PaginationEllipsis />
               ) : (
-                <PaginationLink href="#" isActive={page === currentPage} onClick={(event) => goToPage(event, page)}>
+                <PaginationLink
+                  href="#"
+                  isActive={page === currentPage}
+                  onClick={(event) => goToPage(event, page)}
+                >
                   {page}
                 </PaginationLink>
               )}
@@ -109,7 +127,11 @@ export function DataTablePagination() {
               href="#"
               text="Berikutnya"
               aria-disabled={currentPage === totalPages}
-              className={currentPage === totalPages ? "pointer-events-none opacity-50" : undefined}
+              className={
+                currentPage === totalPages
+                  ? "pointer-events-none opacity-50"
+                  : undefined
+              }
               onClick={(event) => goToPage(event, currentPage + 1)}
             />
           </PaginationItem>

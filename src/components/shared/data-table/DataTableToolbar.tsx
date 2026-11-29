@@ -14,14 +14,15 @@ import type { ColumnFilterValue } from "./dataTableFeatures";
  *   Filter aktif: [Kode: "JAB" ×] [Level: 2 dipilih ×]      Reset filter & urutan
  */
 export function DataTableToolbar() {
-  const { state, labelOf, setColumnSearch, setColumnValues, showFilter } = useDataTableContext();
+  const { state, labelOf, setColumnSearch, setColumnValues, showFilter } =
+    useDataTableContext();
 
   return (
     <div className="flex min-h-8 flex-wrap items-center gap-2 typo-body-s">
       {state.columnFilters.length === 0 ? (
         <p className="text-fg-tertiary">
-          Ketik di kotak bawah judul kolom untuk mencari, klik ikon corong untuk memfilter, atau klik
-          judul kolom untuk mengurutkan.
+          Ketik di kotak bawah judul kolom untuk mencari, klik ikon corong untuk
+          memfilter, atau klik judul kolom untuk mengurutkan.
         </p>
       ) : (
         <span className="text-fg-secondary">Filter aktif:</span>
@@ -56,7 +57,12 @@ export function DataTableToolbar() {
       })}
 
       {state.isChanged && (
-        <Button variant="link" size="sm" className="ml-auto h-auto px-0 text-fg-secondary" onClick={state.reset}>
+        <Button
+          variant="link"
+          size="sm"
+          className="ml-auto h-auto px-0 text-fg-secondary"
+          onClick={state.reset}
+        >
           Reset filter &amp; urutan
         </Button>
       )}
@@ -77,13 +83,22 @@ function FilterChip({ label, removeLabel, onOpen, onRemove }: FilterChipProps) {
   return (
     <span className="flex items-center gap-0.5 rounded-full bg-brand-subtle py-0.5 pr-1 pl-1 typo-label-s text-fg-brand">
       {onOpen ? (
-        <button type="button" onClick={onOpen} className="rounded-full px-2 py-0.5 hover:bg-white/60">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="rounded-full px-2 py-0.5 hover:bg-white/60"
+        >
           {label}
         </button>
       ) : (
         <span className="px-2 py-0.5">{label}</span>
       )}
-      <button type="button" onClick={onRemove} aria-label={removeLabel} className="rounded-full p-0.5 hover:bg-white/60">
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={removeLabel}
+        className="rounded-full p-0.5 hover:bg-white/60"
+      >
         <X className="size-3.5" />
       </button>
     </span>

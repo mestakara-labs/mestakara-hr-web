@@ -22,6 +22,8 @@ import {
   type RowData,
 } from "@tanstack/react-table";
 
+import type { StickyColumn } from "./sticky";
+
 /** Satu pilihan di daftar centang filter, mis. { value: "BRM-3", label: "BRM-3" }. */
 export interface FilterOption {
   value: string;
@@ -58,6 +60,13 @@ export interface DataTableColumnMeta {
   nowrap?: boolean;
   /** Kelas tambahan untuk sel isi */
   cellClassName?: string;
+  /**
+   * Kolom TETAP saat tabel digeser ke samping (lihat sticky.ts), mis. { left: "left-0" } untuk kolom
+   * pertama, { left: "left-10", edge: true } untuk kolom Karyawan setelah kolom centang.
+   */
+  sticky?: StickyColumn;
+  /** Lebar minimum kolom (kelas Tailwind), mis. "min-w-44", supaya isinya tidak terlipat per kata */
+  minWidth?: string;
 }
 
 /**
