@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { Badge } from "@mestakara/ui/badge";
 
 import {
-  actionsColumn,
   createDataTableColumnHelper,
   DataTable,
   defineTableConfig,
@@ -15,6 +14,7 @@ import { isSuperadminRole, roleLabel, USER_ROLE } from "@/features/auth";
 import { formatDateTime } from "@/lib/date";
 
 import type { UserAccountResource } from "../domain/user-account";
+import { AkunRowActions } from "./AkunRowActions";
 
 const col = createDataTableColumnHelper<UserAccountResource>();
 const ALL_SUB_UNITS = "Semua sub unit";
@@ -22,7 +22,10 @@ const ALL_SUB_UNITS = "Semua sub unit";
 /**
  * Kolom tabel Manajemen Akun:
  *
- *   No | Nama + email (cari) | NIK (cari) | Peran (filter) | Sub Unit (filter) | Status (filter) | Login Terakhir (urut) | Aksi
+ *   No | Nama + email (cari) | NIK (cari) | Peran (filter) | Sub Unit (filter) | Dikelola | Status (filter)
+ *      | Login Terakhir (urut) | Aksi
+ *
+ * Dikelola: "Semua" untuk Superadmin, "50 karyawan" untuk Admin Sub Unit ("-" selama server belum mengirim).
  */
 function createAkunTableConfig(onDelete: (account: UserAccountResource) => void) {
   return defineTableConfig<UserAccountResource>({
@@ -71,6 +74,13 @@ function createAkunTableConfig(onDelete: (account: UserAccountResource) => void)
         meta: { filter: { options: (values) => toFilterOptions([...new Set(values)].sort()) }, nowrap: true },
       }),
 
+      col.accessor(managedLabel, {
+        id: "managed",
+        header: "Dikelola",
+        enableSorting: false,
+        meta: { nowrap: true },
+      }),
+
       col.accessor((account) => (account.is_active ? "Aktif" : "Nonaktif"), {
         id: "status",
         header: "Status",
@@ -85,13 +95,21 @@ function createAkunTableConfig(onDelete: (account: UserAccountResource) => void)
         cell: ({ getValue }) => (getValue() ? formatDateTime(getValue()) : <span className="text-fg-tertiary">Belum pernah</span>),
       }),
 
-      actionsColumn<UserAccountResource>({
-        label: (account) => `Aksi untuk akun ${account.name}`,
-        editHref: (account) => `/dashboard/manajemen-role/${account.id}/edit`,
-        onDelete,
+      col.display({
+        id: "actions",
+        header: "Aksi",
+        enableSorting: false,
+        meta: { width: "w-16" },
+        cell: ({ row }) => <AkunRowActions account={row.original} onDelete={() => onDelete(row.original)} />,
       }),
     ]),
   });
+}
+
+/** Isi kolom Dikelola: "Semua" (Superadmin), "50 karyawan", atau "-" (belum dikirim server). */
+function managedLabel(account: UserAccountResource): string {
+  if (isSuperadminRole(account.role)) return "Semua";
+  return account.managed_employees ? `${account.managed_employees.total} karyawan` : "-";
 }
 
 /** Tabel akun login. Cari, filter, urut, dan halaman diurus oleh DataTable. */

@@ -18,7 +18,7 @@ export async function GET(request: NextRequest, context: RouteContext<"/api/admi
   return forward(request, `/admin-accounts/${id}`);
 }
 
-/** PUT /api/admin-accounts/{id} -> PUT /admin-accounts/{id} — ubah akun (aktif/nonaktif, reset kata sandi). */
+/** PUT /api/admin-accounts/{id} -> PUT /admin-accounts/{id} — ubah peran / subunit akun. */
 export async function PUT(request: NextRequest, context: RouteContext<"/api/admin-accounts/[id]">) {
   const { id } = await context.params;
 

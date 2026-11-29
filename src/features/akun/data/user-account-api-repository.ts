@@ -6,7 +6,7 @@
  */
 import type { HttpClient } from "@/lib/http-client";
 
-import type { UserAccountResource } from "../domain/user-account";
+import type { AccountEmployeeOption, UserAccountResource } from "../domain/user-account";
 import type { UserAccountRepository } from "../domain/user-account-repository";
 
 const BASE_PATH = "/api/admin-accounts";
@@ -35,6 +35,18 @@ export function createUserAccountApiRepository(http: HttpClient): UserAccountRep
 
     remove(id) {
       return http.delete<null>(`${BASE_PATH}/${id}`);
+    },
+
+    async listEmployeeOptions() {
+      return (await http.get<{ items: AccountEmployeeOption[] }>(`${BASE_PATH}/employee-options`)).data.items;
+    },
+
+    async getManagedEmployeeIds(id) {
+      return (await http.get<{ employee_ids: string[] }>(`${BASE_PATH}/${id}/managed-employees`)).data.employee_ids;
+    },
+
+    setManagedEmployeeIds(id, employeeIds) {
+      return http.put<UserAccountResource>(`${BASE_PATH}/${id}/managed-employees`, { employee_ids: employeeIds });
     },
   };
 }

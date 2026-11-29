@@ -1,5 +1,5 @@
 import { FreshOnEachVisit } from "@/components/shared/FreshOnEachVisit";
-import { AkunForm } from "@/features/akun/presentation/AkunForm";
+import { AkunCreatePage } from "@/features/akun/presentation/AkunCreatePage";
 
 /**
  * Halaman ini baru tampil SETELAH sesi login dicek oleh RequireAuth
@@ -10,7 +10,7 @@ export const instant = false;
 export default function TambahAkun() {
   return (
     <FreshOnEachVisit>
-      <AkunForm />
+      <AkunCreatePage />
     </FreshOnEachVisit>
   );
 }

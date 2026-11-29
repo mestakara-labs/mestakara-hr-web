@@ -123,13 +123,20 @@ const SPECIAL_DETAIL_PAGES: Record<string, string> = {
   "/dashboard/upah/daftar-upah": "Detail Upah Karyawan",
 };
 
+/** Nama satu data di menu yang judulnya bukan nama datanya, mis. menu "Manajemen Role" berisi "Akun" -> "Tambah Akun". */
+const MENU_ITEM_NAMES: Record<string, string> = {
+  "/dashboard/manajemen-role": "Akun",
+};
+
 function getSubPageLabel(pathname: string, menuUrl: string, menuTitle: string): string | null {
   if (SPECIAL_SUB_PAGES[pathname]) return SPECIAL_SUB_PAGES[pathname];
   const rest = pathname.slice(menuUrl.length); // mis. "/create" atau "/12/edit"
   if (SPECIAL_DETAIL_PAGES[menuUrl] && /^\/[^/]+$/.test(rest)) return SPECIAL_DETAIL_PAGES[menuUrl];
 
-  if (rest === "/create") return `Tambah ${menuTitle}`;
-  if (rest.endsWith("/edit")) return `Edit ${menuTitle}`;
+  const itemName = MENU_ITEM_NAMES[menuUrl] ?? menuTitle;
+  if (rest === "/create") return `Tambah ${itemName}`;
+  if (rest.endsWith("/edit")) return `Edit ${itemName}`;
+  if (rest.endsWith("/karyawan-dikelola")) return "Edit Karyawan Dikelola";
   if (rest.endsWith("/anggota")) return `Kelola Anggota ${menuTitle}`;
   // Satu bagian setelah alamat menu, mis. "/mutasi-12" -> halaman detail.
   if (/^\/[^/]+$/.test(rest)) return `Detail ${menuTitle}`;

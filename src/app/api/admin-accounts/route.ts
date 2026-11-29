@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   return forward(request, "/admin-accounts");
 }
 
-/** POST /api/admin-accounts -> POST /admin-accounts — buat akun baru. Body: UserAccountPayload. */
+/** POST /api/admin-accounts -> POST /admin-accounts — buat akun baru. Body: CreateUserAccountPayload. */
 export async function POST(request: NextRequest) {
   if (isMockMode()) {
     return toNextResponse(mockCreateAccount(await request.json(), await currentMockActor()));

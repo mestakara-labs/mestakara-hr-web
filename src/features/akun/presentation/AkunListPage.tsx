@@ -16,7 +16,7 @@ import type { UserAccountResource } from "../domain/user-account";
 import { AkunTable } from "./AkunTable";
 
 /**
- * Halaman MANAJEMEN AKUN (khusus Admin SDM): daftar akun login, tambah, ubah, hapus.
+ * Halaman MANAJEMEN ROLE (khusus Superadmin): daftar akun login, tambah, ubah, atur karyawan dikelola, hapus.
  * Akun yang tidak dipakai lagi sebaiknya dinonaktifkan (lewat Edit), bukan dihapus.
  */
 export function AkunListPage() {
@@ -34,7 +34,7 @@ export function AkunListPage() {
     <>
       <PageHeader
         title="Manajemen Role"
-        description="Akun login Superadmin dan Admin Sub Unit. Admin Sub Unit hanya mengelola data sub unitnya."
+        description="Akun login Superadmin dan Admin Sub Unit. Admin Sub Unit hanya mengelola karyawan yang dicentang di akunnya."
         action={
           <Button asChild>
             <Link href="/dashboard/manajemen-role/create">
@@ -59,7 +59,7 @@ export function AkunListPage() {
       <ConfirmDeleteDialog
         open={hapus.target !== null}
         title={`Hapus akun "${hapus.target?.name}"?`}
-        description="Akun yang dihapus tidak bisa login lagi. Kalau hanya ingin menghentikan sementara, nonaktifkan lewat Edit."
+        description={`Akun yang dihapus tidak bisa login ke web admin lagi. Akun mobile dan data karyawan ${hapus.target?.name ?? ""} tetap ada. Kalau hanya ingin menghentikan sementara, nonaktifkan lewat Edit.`}
         deleting={hapus.deleting}
         onConfirm={hapus.confirm}
         onCancel={hapus.cancel}
