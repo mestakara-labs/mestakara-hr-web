@@ -2,60 +2,60 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CloudOff, Smartphone, UserCheck, UserPlus, Users, UserX } from "lucide-react";
+import { FileSpreadsheet, UserPlus, Users } from "lucide-react";
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
 import { Card, CardContent } from "@mestakara/ui/card";
+import { toast } from "@mestakara/ui/sonner";
+import { Spinner } from "@mestakara/ui/spinner";
 
 import {
   createDataTableColumnHelper,
   DataTable,
   defineTableConfig,
+  employeeColumns,
   toFilterOptions,
 } from "@/components/shared/data-table";
-import { FilterChip } from "@/components/shared/FilterChip";
-import { NumberCard } from "@/components/shared/NumberCard";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { PageError, PageLoading } from "@/components/shared/PageState";
 import { ABILITY } from "@/features/auth";
 import { useAuth } from "@/features/auth/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDate, formatDateTime } from "@/lib/date";
+import { ApiError } from "@/lib/http-client";
 
 import { akunMobileModule } from "../akun-mobile.factory";
 import type { MobileAccountRow } from "../domain/mobile-account";
 import {
   accountStatusOf,
-  capabilityBadges,
-  matchesQuickFilter,
   MOBILE_ACCOUNT_STATUS_LABEL,
   MOBILE_ACCOUNT_STATUS_TONE,
-  QUICK_FILTERS,
   shortEmploymentStatus,
-  type QuickFilter,
 } from "../domain/mobile-account-rules";
 import { BulkCreateDialog } from "./BulkCreateDialog";
 import { CreateAccountDialog } from "./CreateAccountDialog";
+import { MobileAccountSummaryCards } from "./MobileAccountSummaryCards";
 
-export const AKUN_MOBILE_URL = "/dashboard/akun-mobile";
+export const AKUN_MOBILE_URL = "/dashboard/akun-perangkat";
 
 const col = createDataTableColumnHelper<MobileAccountRow>();
 
 /**
- * Halaman AKUN & PERANGKAT (desain figcraft "Akun & Perangkat – Daftar"):
+ * Halaman AKUN & PERANGKAT (desain v2 "Akun & Perangkat – Daftar"):
  *
- *   [Akun Aktif] [Casual Belum Punya Akun] [Perangkat Terikat] [Absen Tertunda di HP]
- *   (Semua) (Casual tanpa akun) (Belum login) (Ada absen tertunda) (Akun nonaktif)
- *   Karyawan | Pengenal Login | Status | Kemampuan | Perangkat Terikat | Status Akun | [Detail / Buat Akun]
+ *   Akun & Perangkat                                   [Ekspor] [Buat Akun Massal] [Buat Akun]
+ *   [Akun Aktif] [Casual Siap Absen] [Perangkat Terikat] [Perlu Bantuan Admin]
+ *   ┌ Karyawan* | NIK | No. Registrasi | Email | Jabatan | Subunit | Objek Penempatan | Status |
+ *   │ Perangkat Terikat | Status Akun | Aksi                         (* tetap saat tabel digeser)
  *
- * Admin SDM: buat akun (satu / massal). Admin Sub Unit: lihat, lalu reset sandi & lepas HP di halaman detail.
+ * Desain v2: chip saringan cepat dan kolom Kemampuan dihapus; saring lewat judul kolom.
+ * Superadmin: buat akun (satu / massal). Admin Sub Unit: lihat, lalu reset sandi & lepas HP di halaman detail.
  */
 export function AkunMobileListPage() {
   const { can } = useAuth();
   const canManage = can(ABILITY.mobileAccountManage);
   const rows = useLoad(() => akunMobileModule.repository.list(), []);
   const summary = useLoad(() => akunMobileModule.repository.summary(), []);
-  const [filter, setFilter] = useState<QuickFilter>("all");
   const [creatingFor, setCreatingFor] = useState<MobileAccountRow | "pick" | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
 
@@ -68,7 +68,6 @@ export function AkunMobileListPage() {
     () => createTableConfig(canManage ? (row) => setCreatingFor(row) : null),
     [canManage],
   );
-  const visibleRows = useMemo(() => (rows.data ?? []).filter((row) => matchesQuickFilter(row, filter)), [rows.data, filter]);
   const withoutAccount = useMemo(() => (rows.data ?? []).filter((row) => row.account === null), [rows.data]);
 
   return (
@@ -77,68 +76,33 @@ export function AkunMobileListPage() {
         title="Akun & Perangkat"
         description="Akun login aplikasi Mestakara HR mobile. Satu akun hanya aktif di satu HP; pindah HP lewat pelepasan ikatan di halaman detail."
         action={
-          canManage && (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => setBulkOpen(true)} disabled={!rows.data}>
-                <Users />
-                Buat Akun Massal
-              </Button>
-              <Button onClick={() => setCreatingFor("pick")} disabled={!rows.data}>
-                <UserPlus />
-                Buat Akun
-              </Button>
-            </div>
-          )
+          <div className="flex flex-wrap gap-2">
+            <ExportButton />
+            {canManage && (
+              <>
+                <Button variant="outline" onClick={() => setBulkOpen(true)} disabled={!rows.data}>
+                  <Users />
+                  Buat Akun Massal
+                </Button>
+                <Button onClick={() => setCreatingFor("pick")} disabled={!rows.data}>
+                  <UserPlus />
+                  Buat Akun
+                </Button>
+              </>
+            )}
+          </div>
         }
       />
 
-      {summary.data && (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <NumberCard
-            title="Akun Aktif"
-            icon={UserCheck}
-            value={summary.data.active_accounts}
-            note={`dari ${summary.data.active_employees} karyawan aktif`}
-          />
-          <NumberCard
-            title="Casual Belum Punya Akun"
-            icon={UserX}
-            value={summary.data.casual_without_account}
-            note="tidak bisa absen mandiri"
-          />
-          <NumberCard
-            title="Perangkat Terikat"
-            icon={Smartphone}
-            value={summary.data.bound_devices}
-            note={`${summary.data.never_logged_in} akun belum login pertama`}
-          />
-          <NumberCard
-            title="Absen Tertunda di HP"
-            icon={CloudOff}
-            value={summary.data.pending_events.count}
-            note={`di ${summary.data.pending_events.devices} perangkat · dilaporkan HP saat tersambung`}
-          />
-        </div>
-      )}
+      {summary.data && <MobileAccountSummaryCards summary={summary.data} />}
 
       {rows.loading && <PageLoading label="Memuat akun & perangkat..." />}
       {rows.error && <PageError message={rows.error} />}
 
       {rows.data && (
         <Card>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Saringan cepat">
-              {QUICK_FILTERS.map((item) => (
-                <FilterChip key={item.value} active={filter === item.value} onClick={() => setFilter(item.value)}>
-                  {item.label}
-                </FilterChip>
-              ))}
-            </div>
-            <DataTable config={config} data={visibleRows} />
-            <p className="typo-body-s text-fg-tertiary">
-              Kemampuan dihitung dari data setiap login: Absen sendiri = Karyawan Casual; Absen bawahan &amp; Persetujuan =
-              punya bawahan Casual aktif lewat relasi jabatan.
-            </p>
+          <CardContent>
+            <DataTable config={config} data={rows.data} />
           </CardContent>
         </Card>
       )}
@@ -158,42 +122,66 @@ export function AkunMobileListPage() {
   );
 }
 
+/**
+ * Tombol "Ekspor": unduh daftar Akun & Perangkat sebagai Excel (disusun backend).
+ *   [▦ Ekspor] -> [◌ Mengekspor...] -> file terunduh + toast; gagal -> toast merah berisi alasannya.
+ */
+function ExportButton() {
+  const [exporting, setExporting] = useState(false);
+
+  async function exportExcel() {
+    setExporting(true);
+    try {
+      const fileName = await akunMobileModule.repository.exportExcel("Akun & Perangkat Mestakara HR.xlsx");
+      toast.success("Daftar akun berhasil diekspor", { description: fileName });
+    } catch (error) {
+      const message = error instanceof ApiError ? error.message : "Terjadi kesalahan. Silakan coba lagi.";
+      toast.error("Daftar akun gagal diekspor", { description: message });
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  return (
+    <Button variant="outline" disabled={exporting} onClick={exportExcel}>
+      {exporting ? <Spinner /> : <FileSpreadsheet />}
+      {exporting ? "Mengekspor..." : "Ekspor"}
+    </Button>
+  );
+}
+
+/** Halaman detail akun, atau null bila karyawan belum punya akun (nama tidak bisa diklik). */
+function detailHref(row: MobileAccountRow): string | undefined {
+  return row.account ? `${AKUN_MOBILE_URL}/${row.account.id}` : undefined;
+}
+
 function createTableConfig(onCreate: ((row: MobileAccountRow) => void) | null) {
+  const identity = (only: Parameters<typeof employeeColumns<MobileAccountRow>>[0]["only"]) =>
+    employeeColumns<MobileAccountRow>({ getEmployee: (row) => row.employee, nameHref: detailHref, only });
+
   return defineTableConfig<MobileAccountRow>({
     getRowId: (row) => row.employee.id,
     emptyMessage: "Tidak ada karyawan yang cocok dengan pencarian atau saringan.",
-    tableClassName: "min-w-240",
+    tableClassName: "min-w-[96rem]",
+    stickyLabel: "Kolom Karyawan",
     columns: col.columns([
-      col.accessor((row) => `${row.employee.name} ${row.employee.position_title ?? ""} ${row.employee.sub_unit_name ?? ""}`, {
-        id: "employee",
-        header: "Karyawan",
-        meta: { search: { placeholder: "Cari nama..." } },
-        cell: ({ row }) => (
-          <div>
-            <p className="font-medium text-fg-heading">{row.original.employee.name}</p>
-            <p className="typo-body-s text-fg-tertiary">
-              {[row.original.employee.position_title, row.original.employee.sub_unit_name].filter(Boolean).join(" · ") || "-"}
-            </p>
-          </div>
-        ),
-      }),
-      col.accessor(
-        (row) =>
-          [row.employee.nik, row.employee.registration_number, row.account?.username, row.account?.email].filter(Boolean).join(" "),
-        {
-          id: "login",
-          header: "Pengenal Login",
-          meta: { search: { placeholder: "Cari NIK / email..." } },
-          cell: ({ row }) => (
-            <div className="typo-body-s">
-              <p className="text-fg-primary">{row.original.employee.nik ? `NIK ${row.original.employee.nik}` : "NIK -"}</p>
-              <p className="text-fg-tertiary">
-                {[row.original.account?.username, row.original.account?.email].filter(Boolean).join(" · ") || "-"}
-              </p>
+      ...identity(["employee", "nik", "registrationNumber"]),
+      col.accessor((row) => [row.account?.email, row.account?.username].filter(Boolean).join(" "), {
+        id: "email",
+        header: "Email",
+        meta: { search: { placeholder: "Cari email..." }, minWidth: "min-w-56" },
+        cell: ({ row }) => {
+          const account = row.original.account;
+          if (!account?.email && !account?.username) return <span className="text-fg-tertiary">-</span>;
+          return (
+            <div>
+              <p className="whitespace-nowrap text-fg-primary">{account.email ?? "-"}</p>
+              {account.username && <p className="typo-body-s text-fg-tertiary">username {account.username}</p>}
             </div>
-          ),
+          );
         },
-      ),
+      }),
+      ...identity(["position", "subUnit", "placementObject"]),
       col.accessor((row) => shortEmploymentStatus(row.employee.employment_status), {
         id: "employment",
         header: "Status",
@@ -204,58 +192,11 @@ function createTableConfig(onCreate: ((row: MobileAccountRow) => void) | null) {
           </Badge>
         ),
       }),
-      // Accessor berupa daftar: baris lolos filter kalau SALAH SATU kemampuannya dicentang.
-      col.accessor((row) => {
-        const labels = capabilityBadges(row).map((badge) => badge.label);
-        return labels.length > 0 ? labels : ["Tidak ada fitur absen"];
-      }, {
-        id: "capabilities",
-        header: "Kemampuan",
-        meta: {
-          filter: { options: toFilterOptions(["Absen sendiri", "Absen bawahan", "Persetujuan", "Tidak ada fitur absen"]) },
-        },
-        cell: ({ row }) => {
-          const badges = capabilityBadges(row.original);
-          if (badges.length === 0) return <span className="typo-body-s text-fg-tertiary">Tidak ada fitur absen</span>;
-          return (
-            <div className="flex flex-wrap gap-1">
-              {badges.map((badge) => (
-                <Badge key={badge.label} variant={badge.tone} dot={false}>
-                  {badge.label}
-                </Badge>
-              ))}
-            </div>
-          );
-        },
-      }),
       col.accessor((row) => row.device?.name ?? row.last_unbound?.device_name ?? "", {
         id: "device",
         header: "Perangkat Terikat",
-        cell: ({ row }) => {
-          const { device, last_unbound: unbound, pending_events: pending } = row.original;
-          if (device) {
-            return (
-              <div className="typo-body-s">
-                <p className="text-fg-primary">{device.name}</p>
-                <p className="text-fg-tertiary">terikat {formatDate(device.bound_at.slice(0, 10))}</p>
-                {pending && pending.count > 0 && (
-                  <p className="text-fg-warning" title={`dilaporkan ${formatDateTime(pending.reported_at)}`}>
-                    {pending.count} absen tertunda
-                  </p>
-                )}
-              </div>
-            );
-          }
-          if (unbound) {
-            return (
-              <div className="typo-body-s">
-                <p className="text-fg-primary">{unbound.device_name}</p>
-                <p className="text-fg-tertiary">dilepas {formatDate(unbound.unbound_at.slice(0, 10))}</p>
-              </div>
-            );
-          }
-          return <span className="typo-body-s text-fg-tertiary">{row.original.account ? "Belum login" : "-"}</span>;
-        },
+        meta: { minWidth: "min-w-44" },
+        cell: ({ row }) => <DeviceCell row={row.original} />,
       }),
       col.accessor((row) => MOBILE_ACCOUNT_STATUS_LABEL[accountStatusOf(row)], {
         id: "accountStatus",
@@ -287,4 +228,36 @@ function createTableConfig(onCreate: ((row: MobileAccountRow) => void) | null) {
       }),
     ]),
   });
+}
+
+/**
+ * Sel PERANGKAT TERIKAT:
+ *   Samsung Galaxy A15          (terikat)          Samsung Galaxy A15   (dilepas)
+ *   terikat 4 November 2026                        dilepas 21 November 2026
+ *   2 absen tertunda
+ */
+function DeviceCell({ row }: { row: MobileAccountRow }) {
+  const { device, last_unbound: unbound, pending_events: pending } = row;
+  if (device) {
+    return (
+      <div className="typo-body-s">
+        <p className="whitespace-nowrap text-fg-primary">{device.name}</p>
+        <p className="whitespace-nowrap text-fg-tertiary">terikat {formatDate(device.bound_at.slice(0, 10))}</p>
+        {pending && pending.count > 0 && (
+          <p className="text-fg-warning" title={`dilaporkan ${formatDateTime(pending.reported_at)}`}>
+            {pending.count} absen tertunda
+          </p>
+        )}
+      </div>
+    );
+  }
+  if (unbound) {
+    return (
+      <div className="typo-body-s">
+        <p className="whitespace-nowrap text-fg-primary">{unbound.device_name}</p>
+        <p className="whitespace-nowrap text-fg-tertiary">dilepas {formatDate(unbound.unbound_at.slice(0, 10))}</p>
+      </div>
+    );
+  }
+  return <span className="typo-body-s text-fg-tertiary">{row.account ? "Belum login" : "-"}</span>;
 }

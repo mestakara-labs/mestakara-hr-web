@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Copy, Download, FileText, HandCoins, Lock, LockOpen, Scissors, Users, Wallet, X } from "lucide-react";
 import { Alert, AlertDescription } from "@mestakara/ui/alert";
 import { Badge } from "@mestakara/ui/badge";
@@ -47,7 +47,8 @@ import { PayrollTable } from "./PayrollTable";
  *   3. Ekspor (kategori Casual / Daily Worker; Daftar Upah, Payroll, atau SPKL; kelompok terpilih; Excel atau PDF)
  *      -> Kunci Periode (angka & penanda tangan dibekukan)
  */
-export function DaftarUpahPage() {
+/** `tabs` = bilah tab Daftar Upah | Slip di Aplikasi (desain v2), tampil di bawah judul. */
+export function DaftarUpahPage({ tabs }: { tabs?: ReactNode }) {
   const [period, setPeriod] = useState<DataPeriod>(() => currentPeriod());
   const [groupBy, setGroupBy] = useState<PayrollGroupBy>("payroll_group");
   const periodParam = toPeriodParam(period);
@@ -104,6 +105,7 @@ export function DaftarUpahPage() {
           </Button>
         }
       />
+      {tabs}
 
       <Card>
         <CardContent className="flex flex-col gap-5">
@@ -235,6 +237,7 @@ export function DaftarUpahPage() {
               )}
 
               <PayrollTable
+                loading={refreshing}
                 rows={visibleRows}
                 selection={{ selectedIds, onChange: setSelectedIds }}
                 groupNameOf={groupNameOf}

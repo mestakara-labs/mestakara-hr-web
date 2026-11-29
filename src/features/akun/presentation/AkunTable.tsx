@@ -11,7 +11,7 @@ import {
   rowNumberColumn,
   toFilterOptions,
 } from "@/components/shared/data-table";
-import { USER_ROLE } from "@/features/auth";
+import { isSuperadminRole, roleLabel, USER_ROLE } from "@/features/auth";
 import { formatDateTime } from "@/lib/date";
 
 import type { UserAccountResource } from "../domain/user-account";
@@ -52,10 +52,15 @@ function createAkunTableConfig(onDelete: (account: UserAccountResource) => void)
 
       col.accessor("role", {
         header: "Peran",
-        meta: { filter: { options: toFilterOptions([USER_ROLE.adminSdm, USER_ROLE.adminSubUnit]) }, nowrap: true },
+        meta: {
+          filter: {
+            options: [USER_ROLE.adminSdm, USER_ROLE.adminSubUnit].map((role) => ({ value: role, label: roleLabel(role) })),
+          },
+          nowrap: true,
+        },
         cell: ({ getValue }) => (
-          <Badge variant={getValue() === USER_ROLE.adminSdm ? "brand" : "info"} dot={false}>
-            {getValue()}
+          <Badge variant={isSuperadminRole(getValue()) ? "brand" : "info"} dot={false}>
+            {roleLabel(getValue())}
           </Badge>
         ),
       }),
@@ -82,7 +87,7 @@ function createAkunTableConfig(onDelete: (account: UserAccountResource) => void)
 
       actionsColumn<UserAccountResource>({
         label: (account) => `Aksi untuk akun ${account.name}`,
-        editHref: (account) => `/dashboard/akun/${account.id}/edit`,
+        editHref: (account) => `/dashboard/manajemen-role/${account.id}/edit`,
         onDelete,
       }),
     ]),

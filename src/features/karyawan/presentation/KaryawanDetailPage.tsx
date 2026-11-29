@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BriefcaseBusiness, CakeSlice, CalendarClock, ChevronLeft, Hourglass, Pencil } from "lucide-react";
+import { BriefcaseBusiness, CakeSlice, CalendarClock, CalendarSearch, ChevronLeft, Hourglass, Pencil } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@mestakara/ui/avatar";
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
@@ -9,6 +9,10 @@ import { Card, CardContent } from "@mestakara/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mestakara/ui/tabs";
 
 import { NumberCard } from "@/components/shared/NumberCard";
+import { ABILITY } from "@/features/auth";
+import { useAuth } from "@/features/auth/ui";
+import { PayrollHistorySections } from "@/features/daftar-upah/ui";
+import { EmployeeAttendanceHistory, employeeAttendanceHref } from "@/features/rekap-hadir/ui";
 import { PageError, PageLoading } from "@/components/shared/PageState";
 import { BrmLevelBadge } from "@/features/jabatan/ui";
 import { EmployeeContactButtons } from "@/features/organisasi/ui";
@@ -39,12 +43,18 @@ const LIST_URL = "/dashboard/karyawan";
  *   [←] (Foto) Nama Karyawan  [Tetap]                                  [✎ Edit]
  *       NIK 20230028 · Pelaksana House Keeping     [Telepon][Email][WhatsApp]
  *   [Jabatan Sekarang] [Usia] [Masa Kerja] [Pensiun]      (lihat SummaryCards)
- *   [Biodata] [Riwayat Status] [Riwayat Pendidikan 4] [Data Batih 2] [Histori Jabatan 2] [Rekening & Cost Center]
+ *   [Biodata] [Status Kerja] [Pendidikan 4] [Data Batih 2] [Histori Jabatan 2] [Histori Absensi] [Histori Upah]
+ *   [Rekening & Cost Center] [Akun Mobile]                                           (urutan tab desain v2 Bagian K)
+ *
+ * Histori Absensi (hak rekap-hadir.lihat) = kalender + daftar kehadiran dari Rekap Daftar Hadir (EmployeeAttendanceHistory).
+ * Histori Upah (hak upah.kelola) = tren + daftar upah per periode dari Daftar Upah (PayrollHistorySections).
+ * Isi tab baru dimuat saat tabnya dibuka (TabsContent hanya merender tab aktif).
  *
  * Data karyawan dari karyawanModule.repository.get(id); histori jabatan dari
  * jabatanKaryawanModule.repository.list({ employee_id: id }).
  */
 export function KaryawanDetailPage({ id }: { id: string }) {
+  const { can } = useAuth();
   const employeeRequest = useLoad(() => karyawanModule.repository.get(id), [id]);
   const historyRequest = useLoad(() => jabatanKaryawanModule.repository.list({ employee_id: id }), [id]);
 
@@ -66,9 +76,9 @@ export function KaryawanDetailPage({ id }: { id: string }) {
           <Tabs defaultValue="biodata">
             <TabsList variant="line" className="w-full justify-start overflow-x-auto">
               <TabsTrigger value="biodata">Biodata</TabsTrigger>
-              <TabsTrigger value="status">Riwayat Status Kepegawaian</TabsTrigger>
+              <TabsTrigger value="status">Status Kerja</TabsTrigger>
               <TabsTrigger value="pendidikan">
-                <TabLabel label="Riwayat Pendidikan" count={employee.educations.length} />
+                <TabLabel label="Pendidikan" count={employee.educations.length} />
               </TabsTrigger>
               <TabsTrigger value="batih">
                 <TabLabel label="Data Batih" count={employee.family_members.length} />
@@ -76,6 +86,8 @@ export function KaryawanDetailPage({ id }: { id: string }) {
               <TabsTrigger value="jabatan">
                 <TabLabel label="Histori Jabatan" count={assignments.length} />
               </TabsTrigger>
+              {can(ABILITY.attendanceRecapView) && <TabsTrigger value="absensi">Histori Absensi</TabsTrigger>}
+              {can(ABILITY.wageManage) && <TabsTrigger value="upah">Histori Upah</TabsTrigger>}
               <TabsTrigger value="rekening">Rekening & Cost Center</TabsTrigger>
               <TabsTrigger value="akun-mobile">Akun Mobile</TabsTrigger>
             </TabsList>
@@ -101,6 +113,27 @@ export function KaryawanDetailPage({ id }: { id: string }) {
                 <PositionHistoryTab assignments={assignments} />
               )}
             </TabsContent>
+            {can(ABILITY.attendanceRecapView) && (
+              <TabsContent value="absensi" className="pt-5">
+                <EmployeeAttendanceHistory
+                  employeeId={employee.id}
+                  backHref={`/dashboard/karyawan/${employee.id}`}
+                  recordsAction={
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={employeeAttendanceHref(employee.id)}>
+                        <CalendarSearch />
+                        Lihat di Rekap Daftar Hadir
+                      </Link>
+                    </Button>
+                  }
+                />
+              </TabsContent>
+            )}
+            {can(ABILITY.wageManage) && (
+              <TabsContent value="upah" className="pt-5">
+                <PayrollHistorySections employeeId={employee.id} />
+              </TabsContent>
+            )}
             <TabsContent value="rekening" className="pt-5">
               <BankCostCenterTab employee={employee} onChanged={employeeRequest.reload} />
             </TabsContent>

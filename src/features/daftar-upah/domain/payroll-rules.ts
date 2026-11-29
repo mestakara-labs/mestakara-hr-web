@@ -95,7 +95,7 @@ export function readinessItems(readiness: PayrollReadiness): ReadinessItem[] {
     {
       ok: readiness.attendance_uploaded,
       text: readiness.attendance_uploaded ? "Daftar hadir sudah diunggah" : "Daftar hadir periode ini belum diunggah",
-      href: "/dashboard/upah/absensi?tab=daftar-hadir",
+      href: "/dashboard/unggah-absensi",
     },
     count(readiness.without_scheme, "punya skema upah", "/dashboard/upah/skema"),
     count(readiness.without_bank_account, "punya rekening bank", "/dashboard/upah/skema"),
@@ -108,7 +108,7 @@ export function readinessItems(readiness: PayrollReadiness): ReadinessItem[] {
         readiness.dw_not_matched === 0
           ? "Semua Lembur DW sudah sesuai target"
           : `${readiness.dw_not_matched} karyawan Lembur DW-nya belum sesuai target`,
-      href: "/dashboard/upah/absensi?tab=lembur-dw",
+      href: "/dashboard/unggah-lembur?tab=lembur-dw",
     },
     {
       ok: readiness.k_over_cap === 0,
@@ -116,7 +116,7 @@ export function readinessItems(readiness: PayrollReadiness): ReadinessItem[] {
         readiness.k_over_cap === 0
           ? "Tidak ada K yang melebihi batas hari"
           : `${readiness.k_over_cap} karyawan K-nya melebihi batas hari (yang dibayar hanya sampai batas)`,
-      href: "/dashboard/upah/absensi?tab=daftar-hadir",
+      href: "/dashboard/unggah-absensi",
     },
   ];
 }

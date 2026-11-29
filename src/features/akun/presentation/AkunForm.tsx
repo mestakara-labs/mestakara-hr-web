@@ -27,7 +27,7 @@ import {
   type AkunFormValues,
 } from "./akun-form-values";
 
-const LIST_URL = "/dashboard/akun";
+const LIST_URL = "/dashboard/manajemen-role";
 
 /**
  * Form tambah / ubah akun login:
@@ -87,7 +87,7 @@ export function AkunForm({ account }: { account?: UserAccountResource }) {
   return (
     <FormPageLayout
       title={isEdit ? "Edit Akun" : "Tambah Akun"}
-      description="Akun login untuk Admin SDM atau Admin Sub Unit. Satu karyawan paling banyak satu akun."
+      description="Akun login untuk Superadmin atau Admin Sub Unit. Satu karyawan paling banyak satu akun."
       backHref={LIST_URL}
       formError={formError}
       saving={saving}

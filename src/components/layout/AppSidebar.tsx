@@ -11,9 +11,13 @@ import {
 
 import { canOpen } from "@/config/access";
 import { navigationConfig, visibleNavigation } from "@/config/navigation";
+import { useUnreviewedFlaggedCount } from "@/features/absen-bertanda/ui";
+import { approvalLemburModule, PENDING_HR_COUNT_QUERY as PENDING_OVERTIME_QUERY } from "@/features/approval-lembur";
 import { ABILITY } from "@/features/auth";
 import { useAuth } from "@/features/auth/ui";
 import { usePendingTransferCount } from "@/features/mutasi/ui";
+import { pengajuanModule, PENDING_HR_COUNT_QUERY as PENDING_REQUEST_QUERY } from "@/features/pengajuan";
+import { useMenuCount } from "@/hooks/useMenuCount";
 import { findActiveMenu } from "@/lib/active-menu";
 
 import { NavGroupMenu } from "./NavGroupMenu";
@@ -45,7 +49,26 @@ export function AppSidebar() {
   // Badge angka di menu: { url menu: angka }. Diambil ulang setiap pindah halaman.
   // Hanya untuk yang boleh membuka Mutasi (yang lain akan ditolak server).
   const pendingTransfers = usePendingTransferCount(pathname, can(ABILITY.transferManage));
-  const badges: Record<string, number> = { "/dashboard/mutasi": pendingTransfers };
+  // Antrean absen bertanda bulan ini yang belum ditinjau, di menu "Rekap Daftar Hadir".
+  const unreviewedFlagged = useUnreviewedFlaggedCount(pathname, can(ABILITY.flaggedAttendanceReview));
+  // Pengajuan izin/cuti dan lembur yang Menunggu Verifikasi admin (semua tanggal).
+  const pendingRequests = useMenuCount(
+    () => pengajuanModule.repository.list(PENDING_REQUEST_QUERY).then((page) => page.meta.total),
+    pathname,
+    can(ABILITY.requestVerify),
+  );
+  const pendingOvertime = useMenuCount(
+    () => approvalLemburModule.repository.list(PENDING_OVERTIME_QUERY).then((page) => page.meta.total),
+    pathname,
+    can(ABILITY.overtimeApproval),
+  );
+  // Hanya data yang perlu DITINDAKLANJUTI; label fitur ("Baru", "Tahap 2") tidak lagi dipasang di menu.
+  const badges: Record<string, number> = {
+    "/dashboard/approval-izin-cuti": pendingRequests,
+    "/dashboard/approval-lembur": pendingOvertime,
+    "/dashboard/mutasi": pendingTransfers,
+    "/dashboard/rekap-daftar-hadir": unreviewedFlagged,
+  };
 
   return (
     <Sidebar collapsible="icon">

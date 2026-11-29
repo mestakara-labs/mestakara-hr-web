@@ -48,7 +48,7 @@ export function MobileAccountTab({ employee }: { employee: EmployeeProfileResour
       {can(ABILITY.mobileAccountView) && (
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" asChild>
-            <Link href={account ? `/dashboard/akun-mobile/${account.id}` : "/dashboard/akun-mobile"}>
+            <Link href={account ? `/dashboard/akun-perangkat/${account.id}` : "/dashboard/akun-perangkat"}>
               <ExternalLink />
               {account ? "Buka di Akun & Perangkat" : "Buat lewat Akun & Perangkat"}
             </Link>

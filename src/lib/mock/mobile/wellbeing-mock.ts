@@ -21,6 +21,7 @@ import { addDays, toDateText } from "@/lib/date";
 
 import type { AuditActor } from "../audit-log-mock";
 import { getMockUsers } from "../auth-mock";
+import { toEmployeeIdentity } from "../employee-identity-mock";
 import { failure, success, type MockResult } from "../mock-response";
 import { getStore } from "../organization-store";
 import { getScheduleStore } from "../schedule-store";
@@ -68,7 +69,7 @@ function getNotes(): NoteRecord[] {
         time: anonymous ? null : `${String(hour).padStart(2, "0")}.${String((index * 7) % 60).padStart(2, "0")}`,
       },
       event_type: hour < 12 ? "clock_in" : "clock_out",
-      employee: anonymous || !employee ? null : { id: employee.id, name: employee.name, work_group_name: group?.name ?? null },
+      employee: anonymous || !employee ? null : toEmployeeIdentity(employee.id, date),
       mood,
       text: TEXTS[index % TEXTS.length],
       tags,
@@ -79,7 +80,7 @@ function getNotes(): NoteRecord[] {
       sub_unit_name: null,
       follow_up_owner: null,
       follow_up_note: null,
-      access_logs: status === "new" ? [] : [{ user_name: "Admin SDM", action: "opened", created_at: `${date}T09:12:00+07:00` }],
+      access_logs: status === "new" ? [] : [{ user_name: "Superadmin", action: "opened", created_at: `${date}T09:12:00+07:00` }],
     });
   }
   globalForMock.mockWellbeingNotes = notes;
@@ -102,11 +103,13 @@ function toNote(record: NoteRecord): WellbeingNote {
     is_anonymous: record.is_anonymous,
     status: record.status,
     due_at: record.due_at,
+    // Subunit selalu dikirim, juga untuk curhat anonim (untuk rekap; Bagian E2).
+    sub_unit_name: subUnitName(record.sub_unit_id),
   };
 }
 
 function toDetail(record: NoteRecord): WellbeingNoteDetail {
-  return { ...toNote(record), sub_unit_name: subUnitName(record.sub_unit_id), follow_up_owner: record.follow_up_owner, follow_up_note: record.follow_up_note, access_logs: record.access_logs };
+  return { ...toNote(record), follow_up_owner: record.follow_up_owner, follow_up_note: record.follow_up_note, access_logs: record.access_logs };
 }
 
 function emptyCounts(): MoodCounts {
@@ -163,12 +166,13 @@ export function mockWellbeingSummary(query: Partial<WellbeingQuery>): MockResult
 
 export function mockListNotes(query: Partial<WellbeingNoteQuery>): MockResult<WellbeingNotePage> {
   const search = (query.search ?? "").toLowerCase();
+  const { status = [], mood = [], tag = [], anonymous = [] } = query;
   const rows = getNotes()
     .filter((note) => (!query.from || note.received.date >= query.from) && (!query.to || note.received.date <= query.to))
-    .filter((note) => !query.status || note.status === query.status)
-    .filter((note) => !query.mood || note.mood === query.mood)
-    .filter((note) => !query.tag || note.tags.includes(query.tag))
-    .filter((note) => !query.anonymous || String(note.is_anonymous) === query.anonymous)
+    .filter((note) => status.length === 0 || status.includes(note.status))
+    .filter((note) => mood.length === 0 || (note.mood !== null && mood.includes(note.mood)))
+    .filter((note) => tag.length === 0 || note.tags.some((item) => tag.includes(item)))
+    .filter((note) => anonymous.length === 0 || anonymous.includes(note.is_anonymous ? "1" : "0"))
     .filter((note) => !query.sub_unit_id || note.sub_unit_id === query.sub_unit_id)
     .filter((note) => !search || note.text.toLowerCase().includes(search))
     .sort((a, b) => b.received.date.localeCompare(a.received.date) || b.id.localeCompare(a.id));
@@ -211,5 +215,5 @@ export function mockUpdateNote(id: string, payload: WellbeingNoteUpdate, actor: 
 
 /** Nama akun penanggung jawab (akun web contoh di auth-mock). */
 function ownerName(id: string): string {
-  return getMockUsers().find((user) => String(user.id) === id)?.name ?? "Admin SDM";
+  return getMockUsers().find((user) => String(user.id) === id)?.name ?? "Superadmin";
 }

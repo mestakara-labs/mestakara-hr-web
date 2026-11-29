@@ -276,7 +276,7 @@ export function initialValues(
 }
 
 /**
- * Isian -> FormData (multipart) yang dikirim ke /api/transfers:
+ * Isian -> FormData (multipart) yang dikirim ke /api/employee-transfers:
  *   - isian teks biasa + `items` sebagai teks JSON
  *   - `action`: "draft" atau "submit"
  *   - signed_file (file baru), atau penanda keep_signed_file = file lama dipertahankan

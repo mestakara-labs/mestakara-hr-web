@@ -47,6 +47,8 @@ const col = createDataTableColumnHelper<ActivationRow>();
  *   No | Dibuat | Karyawan (jumlah) | Dasar Penambahan (filter) | Dokumen | Status (filter) | Aksi
  */
 const penambahanTableConfig = defineTableConfig<ActivationRow>({
+  // Kolom Karyawan (beserta kolom di depannya) dibekukan saat tabel digeser.
+  freezeColumn: "employees",
   getRowId: (row) => row.activation.id,
   emptyMessage: "Belum ada usulan penambahan karyawan.",
   tableClassName: "min-w-240",

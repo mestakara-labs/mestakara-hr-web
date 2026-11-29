@@ -1,19 +1,19 @@
 /**
  * DATA CONTOH (MOCK) MUTASI & PENEMPATAN — pengganti backend selama AUTH_MOCK=true.
  *
- * Dipanggil oleh route handler src/app/api/transfers/**:
+ * Dipanggil oleh route handler src/app/api/employee-transfers/**:
  *
- *   GET    /transfers                         daftar usulan
- *   POST   /transfers                         buat usulan (multipart)
- *   POST   /transfers/preview                 perkiraan perubahan atasan (sebelum disimpan)
- *   GET    /transfers/{id}                    detail usulan
- *   PUT    /transfers/{id}                    ubah usulan Draf / Menunggu Dokumen (multipart)
- *   DELETE /transfers/{id}                    hapus usulan Draf
- *   POST   /transfers/{id}/activate           unggah scan SK bertanda tangan -> Berlaku
- *   POST   /transfers/{id}/cancel             batalkan usulan
- *   POST   /transfers/{id}/basis-document     simpan dokumen dasar (Draf / Menunggu Dokumen)
- *   POST   /transfers/{id}/items/{item}/excerpt   unggah scan petikan SK satu karyawan
- *   GET    /transfers/{id}/documents          unduh dokumen (SK, petikan, scan)
+ *   GET    /employee-transfers                         daftar usulan
+ *   POST   /employee-transfers                         buat usulan (multipart)
+ *   POST   /employee-transfers/preview                 perkiraan perubahan atasan (sebelum disimpan)
+ *   GET    /employee-transfers/{id}                    detail usulan
+ *   PUT    /employee-transfers/{id}                    ubah usulan Draf / Menunggu Dokumen (multipart)
+ *   DELETE /employee-transfers/{id}                    hapus usulan Draf
+ *   POST   /employee-transfers/{id}/activate           unggah scan SK bertanda tangan -> Berlaku
+ *   POST   /employee-transfers/{id}/cancel             batalkan usulan
+ *   POST   /employee-transfers/{id}/basis-document     simpan dokumen dasar (Draf / Menunggu Dokumen)
+ *   POST   /employee-transfers/{id}/items/{item}/excerpt   unggah scan petikan SK satu karyawan
+ *   GET    /employee-transfers/{id}/documents          unduh dokumen (SK, petikan, scan)
  *
  * Form dikirim sebagai `multipart/form-data` (karena ada file):
  *   - isian teks: type, effective_date, ... (lihat TransferPayload)
@@ -74,13 +74,13 @@ type SentFile = File | "lama" | null;
 // Membaca
 // ---------------------------------------------------------------------------
 
-/** Pengganti backend `GET /transfers`. Terbaru di atas. */
+/** Pengganti backend `GET /employee-transfers`. Terbaru di atas. */
 export function mockListTransfers(): MockResult<TransferResource[]> {
   const transfers = [...getStore().transfers].sort((a, b) => b.created_at.localeCompare(a.created_at));
   return success("Daftar usulan mutasi", transfers.map(toTransferResource));
 }
 
-/** Pengganti backend `GET /transfers/{id}`. */
+/** Pengganti backend `GET /employee-transfers/{id}`. */
 export function mockGetTransfer(id: string): MockResult<TransferResource | null> {
   const transfer = findTransfer(id);
   if (!transfer) return failure(404, "Usulan mutasi tidak ditemukan.");
@@ -88,7 +88,7 @@ export function mockGetTransfer(id: string): MockResult<TransferResource | null>
   return success("Detail usulan mutasi", toTransferResource(transfer));
 }
 
-/** Pengganti backend `POST /transfers/preview`: perkiraan perubahan atasan untuk isian yang belum disimpan. */
+/** Pengganti backend `POST /employee-transfers/preview`: perkiraan perubahan atasan untuk isian yang belum disimpan. */
 export function mockPreviewTransfer(payload: { items: TransferItemPayload[] }): MockResult<TransferPreviewResource> {
   const items = (payload.items ?? []).map((item) => ({
     id: item.id,
@@ -105,7 +105,7 @@ export function mockPreviewTransfer(payload: { items: TransferItemPayload[] }): 
 // Menyimpan
 // ---------------------------------------------------------------------------
 
-/** Pengganti backend `POST /transfers`. */
+/** Pengganti backend `POST /employee-transfers`. */
 export async function mockCreateTransfer(
   form: FormData,
   userName: string,
@@ -142,7 +142,7 @@ export async function mockCreateTransfer(
   return success(saveMessage(transfer), toTransferResource(transfer), 201);
 }
 
-/** Pengganti backend `PUT /transfers/{id}`. Hanya untuk usulan Draf & Menunggu Dokumen. */
+/** Pengganti backend `PUT /employee-transfers/{id}`. Hanya untuk usulan Draf & Menunggu Dokumen. */
 export async function mockUpdateTransfer(
   id: string,
   form: FormData,
@@ -184,7 +184,7 @@ export async function mockUpdateTransfer(
   return success(saveMessage(transfer), toTransferResource(transfer));
 }
 
-/** Pengganti backend `DELETE /transfers/{id}`. Hanya usulan Draf yang boleh dihapus. */
+/** Pengganti backend `DELETE /employee-transfers/{id}`. Hanya usulan Draf yang boleh dihapus. */
 export function mockDeleteTransfer(id: string): MockResult<null> {
   const store = getStore();
   const transfer = findTransfer(id);
@@ -198,7 +198,7 @@ export function mockDeleteTransfer(id: string): MockResult<null> {
 }
 
 /**
- * Pengganti backend `POST /transfers/{id}/activate`: unggah scan SK kolektif yang
+ * Pengganti backend `POST /employee-transfers/{id}/activate`: unggah scan SK kolektif yang
  * sudah ditandatangani -> usulan BERLAKU. Hanya untuk usulan Menunggu Dokumen.
  * Isian usulan diperiksa ulang, karena data bisa berubah sejak usulan disimpan.
  */
@@ -232,7 +232,7 @@ export async function mockActivateTransfer(
 }
 
 /**
- * Pengganti backend `POST /transfers/{id}/basis-document`: simpan DOKUMEN DASAR usulan
+ * Pengganti backend `POST /employee-transfers/{id}/basis-document`: simpan DOKUMEN DASAR usulan
  * dari halaman detail. Hanya untuk usulan Draf & Menunggu Dokumen.
  * Isiannya sama dengan form (basis_document_*), termasuk keep_basis_document_file.
  */
@@ -262,7 +262,7 @@ export async function mockSaveBasisDocument(id: string, form: FormData): Promise
 }
 
 /**
- * Pengganti backend `POST /transfers/{id}/cancel`.
+ * Pengganti backend `POST /employee-transfers/{id}/cancel`.
  *   - Menunggu Dokumen -> Dibatalkan (alasan opsional)
  *   - Berlaku          -> Dibatalkan, semua perubahannya dikembalikan (alasan WAJIB)
  *   - Draf             -> ditolak (hapus saja)
@@ -300,7 +300,7 @@ export function mockCancelTransfer(
 }
 
 /**
- * Pengganti backend `POST /transfers/{id}/items/{itemId}/excerpt`: unggah scan PETIKAN SK
+ * Pengganti backend `POST /employee-transfers/{id}/items/{itemId}/excerpt`: unggah scan PETIKAN SK
  * satu karyawan. Kalau usulan sudah berlaku, file dokumen dasar penugasan barunya ikut diganti.
  */
 export async function mockUploadExcerpt(
@@ -337,7 +337,7 @@ export async function mockUploadExcerpt(
 }
 
 /**
- * Pengganti backend `GET /transfers/{id}/documents`.
+ * Pengganti backend `GET /employee-transfers/{id}/documents`.
  *   type=sk                   SK kolektif hasil template (format pdf / doc)
  *   type=petikan&item={id}    petikan SK satu karyawan hasil template (format pdf / doc)
  *   type=scan                 scan SK kolektif bertanda tangan

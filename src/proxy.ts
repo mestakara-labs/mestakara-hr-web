@@ -13,7 +13,7 @@ import { SESSION_COOKIE } from "@/lib/session-cookie";
  */
 export function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE)?.value;
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   const isLoginPage = pathname.startsWith("/login");
   const isProtectedPage = pathname.startsWith("/dashboard");
@@ -23,9 +23,9 @@ export function proxy(request: NextRequest) {
   }
 
   if (isProtectedPage && !token) {
-    // Simpan halaman tujuan supaya setelah login user kembali ke sana.
+    // Simpan halaman tujuan (beserta query-nya) supaya setelah login user kembali ke sana.
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", pathname);
+    loginUrl.searchParams.set("callbackUrl", pathname + search);
 
     return NextResponse.redirect(loginUrl);
   }

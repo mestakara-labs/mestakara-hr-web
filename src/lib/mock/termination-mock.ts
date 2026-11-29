@@ -1,17 +1,17 @@
 /**
  * DATA CONTOH (MOCK) USULAN PENONAKTIFAN KARYAWAN — pengganti backend selama AUTH_MOCK=true.
  *
- * Dipanggil oleh route handler src/app/api/employee-terminations/**:
+ * Dipanggil oleh route handler src/app/api/employee-deactivations/**:
  *
- *   GET    /employee-terminations                   daftar usulan
- *   POST   /employee-terminations                   buat usulan (multipart)
- *   POST   /employee-terminations/preview           Pratinjau Dampak (JSON, tanpa menyimpan)
- *   GET    /employee-terminations/{id}              detail usulan
- *   PUT    /employee-terminations/{id}              ubah usulan Draf (multipart)
- *   DELETE /employee-terminations/{id}              hapus usulan Draf
- *   POST   /employee-terminations/{id}/documents    ganti dokumen (usulan Berlaku)
- *   POST   /employee-terminations/{id}/cancel       batalkan usulan Berlaku (alasan wajib)
- *   GET    /employee-terminations/{id}/files        buka file dokumen (?item= untuk per orang)
+ *   GET    /employee-deactivations                   daftar usulan
+ *   POST   /employee-deactivations                   buat usulan (multipart)
+ *   POST   /employee-deactivations/preview           Pratinjau Dampak (JSON, tanpa menyimpan)
+ *   GET    /employee-deactivations/{id}              detail usulan
+ *   PUT    /employee-deactivations/{id}              ubah usulan Draf (multipart)
+ *   DELETE /employee-deactivations/{id}              hapus usulan Draf
+ *   POST   /employee-deactivations/{id}/documents    ganti dokumen (usulan Berlaku)
+ *   POST   /employee-deactivations/{id}/cancel       batalkan usulan Berlaku (alasan wajib)
+ *   GET    /employee-deactivations/{id}/files        buka file dokumen (?item= untuk per orang)
  *
  * Form dikirim sebagai `multipart/form-data` dengan bentuk yang sama seperti Penambahan:
  *   - isian teks: document_scope, notes, document_* + signer_* (dokumen kolektif)
@@ -73,13 +73,13 @@ const FAR_FUTURE = "9999-12-31";
 // Membaca
 // ---------------------------------------------------------------------------
 
-/** Pengganti backend `GET /employee-terminations`. Terbaru di atas. */
+/** Pengganti backend `GET /employee-deactivations`. Terbaru di atas. */
 export function mockListTerminations(): MockResult<TerminationResource[]> {
   const terminations = [...getStore().terminations].sort((a, b) => b.created_at.localeCompare(a.created_at));
   return success("Daftar usulan penonaktifan karyawan", terminations.map(toTerminationResource));
 }
 
-/** Pengganti backend `GET /employee-terminations/{id}`. */
+/** Pengganti backend `GET /employee-deactivations/{id}`. */
 export function mockGetTermination(id: string): MockResult<TerminationResource | null> {
   const termination = findTermination(id);
   if (!termination) return failure(404, "Usulan penonaktifan tidak ditemukan.");
@@ -87,7 +87,7 @@ export function mockGetTermination(id: string): MockResult<TerminationResource |
   return success("Detail usulan penonaktifan", toTerminationResource(termination));
 }
 
-/** Pengganti backend `POST /employee-terminations/preview`: PRATINJAU DAMPAK, tanpa menyimpan. */
+/** Pengganti backend `POST /employee-deactivations/preview`: PRATINJAU DAMPAK, tanpa menyimpan. */
 export function mockPreviewTermination(payload: Partial<TerminationPreviewPayload>): MockResult<TerminationPreviewResource> {
   const items = (payload.items ?? []).map((item) => ({
     id: String(item.id ?? ""),
@@ -101,7 +101,7 @@ export function mockPreviewTermination(payload: Partial<TerminationPreviewPayloa
 // Menyimpan
 // ---------------------------------------------------------------------------
 
-/** Pengganti backend `POST /employee-terminations`. */
+/** Pengganti backend `POST /employee-deactivations`. */
 export async function mockCreateTermination(
   form: FormData,
   userName: string,
@@ -135,7 +135,7 @@ export async function mockCreateTermination(
   return success(saveMessage(termination), toTerminationResource(termination), 201);
 }
 
-/** Pengganti backend `PUT /employee-terminations/{id}`. Hanya usulan Draf. */
+/** Pengganti backend `PUT /employee-deactivations/{id}`. Hanya usulan Draf. */
 export async function mockUpdateTermination(
   id: string,
   form: FormData,
@@ -159,7 +159,7 @@ export async function mockUpdateTermination(
   return success(saveMessage(termination), toTerminationResource(termination));
 }
 
-/** Pengganti backend `DELETE /employee-terminations/{id}`. Hanya Draf. */
+/** Pengganti backend `DELETE /employee-deactivations/{id}`. Hanya Draf. */
 export function mockDeleteTermination(id: string): MockResult<null> {
   const store = getStore();
   const termination = findTermination(id);
@@ -173,7 +173,7 @@ export function mockDeleteTermination(id: string): MockResult<null> {
 }
 
 /**
- * Pengganti backend `POST /employee-terminations/{id}/documents`: ganti SATU dokumen usulan
+ * Pengganti backend `POST /employee-deactivations/{id}/documents`: ganti SATU dokumen usulan
  * yang sudah Berlaku. `item_id` kosong = dokumen kolektif; diisi = dokumen per orang.
  */
 export async function mockSaveTerminationDocument(
@@ -204,7 +204,7 @@ export async function mockSaveTerminationDocument(
 }
 
 /**
- * Pengganti backend `POST /employee-terminations/{id}/cancel`: batalkan usulan BERLAKU.
+ * Pengganti backend `POST /employee-deactivations/{id}/cancel`: batalkan usulan BERLAKU.
  * Jabatan, keanggotaan regu, dan atasan bawahan dikembalikan. Alasan wajib.
  */
 export function mockCancelTermination(
@@ -233,7 +233,7 @@ export function mockCancelTermination(
   return success("Usulan penonaktifan berhasil dibatalkan. Karyawannya kembali Aktif.", toTerminationResource(termination));
 }
 
-/** Pengganti backend `GET /employee-terminations/{id}/files?item=`. null = file tidak ada. */
+/** Pengganti backend `GET /employee-deactivations/{id}/files?item=`. null = file tidak ada. */
 export function mockGetTerminationFile(id: string, itemId: string | null): GeneratedDocument | null {
   const termination = findTermination(id);
   if (!termination) return null;

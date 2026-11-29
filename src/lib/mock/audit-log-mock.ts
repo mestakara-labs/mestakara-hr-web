@@ -32,7 +32,7 @@ const SEED_LOGS: AuditLogResource[] = [
   },
   {
     id: "log-contoh-2",
-    user: { id: "1", name: "Admin SDM", role: USER_ROLE.adminSdm, sub_unit_name: null },
+    user: { id: "1", name: "Superadmin", role: USER_ROLE.adminSdm, sub_unit_name: null },
     action: "dikunci",
     entity_type: "periode-upah",
     entity_type_label: "Periode Upah",

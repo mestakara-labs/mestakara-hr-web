@@ -51,6 +51,8 @@ const col = createDataTableColumnHelper<TerminationRow>();
  *   No | Dibuat | Karyawan (jumlah) | Jenis (filter) | TMT Nonaktif | Dokumen | Status (filter) | Aksi
  */
 const penonaktifanTableConfig = defineTableConfig<TerminationRow>({
+  // Kolom Karyawan (beserta kolom di depannya) dibekukan saat tabel digeser.
+  freezeColumn: "employees",
   getRowId: (row) => row.termination.id,
   emptyMessage: "Belum ada usulan penonaktifan karyawan.",
   tableClassName: "min-w-240",

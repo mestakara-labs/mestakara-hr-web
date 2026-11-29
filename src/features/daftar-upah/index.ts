@@ -6,5 +6,7 @@
  */
 export * from "./domain/payroll-rules";
 export * from "./domain/payroll";
+export * from "./domain/payroll-history";
 export type { PayrollQuery, PayrollRepository } from "./domain/payroll-repository";
+export type { PayrollHistoryRepository } from "./domain/payroll-history-repository";
 export { createDaftarUpahModule, daftarUpahModule } from "./daftar-upah.factory";

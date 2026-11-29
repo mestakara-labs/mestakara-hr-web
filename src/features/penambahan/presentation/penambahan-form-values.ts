@@ -223,7 +223,7 @@ export function countMissingDocuments(values: PenambahanFormValues): number {
 // ---------------------------------------------------------------------------
 
 /**
- * Isian wizard -> FormData (multipart) untuk /api/employee-activations:
+ * Isian wizard -> FormData (multipart) untuk /api/employee-additions:
  *   - isian teks + items (JSON)
  *   - action: "draft" / "submit"
  *   - file baru: document_file (kolektif), document_file_<id item> (per orang); keep_* = file lama dipertahankan

@@ -16,6 +16,9 @@ export interface LocationRecord {
   notes: string | null;
   /** Sudah pernah dipakai absen (tidak boleh dihapus) */
   used: boolean;
+  /** Kapan & oleh siapa terakhir diubah (kosong = data awal) */
+  updated_at?: string;
+  updated_by?: string;
 }
 
 interface LocationStore {

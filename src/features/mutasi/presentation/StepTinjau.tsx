@@ -6,6 +6,7 @@ import { Alert, AlertDescription } from "@mestakara/ui/alert";
 import { FieldLegend, FieldSet } from "@mestakara/ui/field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
 
+import { useFrozenTable } from "@/components/shared/data-table";
 import { withStatus } from "@/features/jabatan-karyawan/ui";
 import { formatDate } from "@/lib/date";
 import { formatJobGrade } from "@/features/jabatan";
@@ -31,6 +32,8 @@ interface StepTinjauProps {
  *   Perubahan atasan       bawahan yang atasannya dialihkan otomatis
  */
 export function StepTinjau({ values, data, preview }: StepTinjauProps) {
+  // Kolom nama karyawan (dan No) dibekukan saat tabel digeser.
+  const frozen = useFrozenTable(["employee"], "employee");
   const nameOf = (employeeId: string) => data.employees.find((item) => item.id === employeeId)?.name ?? "-";
   const fromGrade = (assignmentId: string) => data.assignments.find((item) => item.id === assignmentId)?.position.job_grade;
   const assignmentLabel = (assignmentId: string) => {
@@ -104,7 +107,7 @@ export function StepTinjau({ values, data, preview }: StepTinjauProps) {
           <Table className="min-w-200">
             <TableHeader>
               <TableRow>
-                <TableHead>Karyawan</TableHead>
+                <TableHead {...frozen.head("employee", "min-w-56")}>Karyawan</TableHead>
                 <TableHead>Dari</TableHead>
                 <TableHead>Ke</TableHead>
                 <TableHead>Job Grade</TableHead>
@@ -120,7 +123,7 @@ export function StepTinjau({ values, data, preview }: StepTinjauProps) {
 
                 return (
                   <TableRow key={item.id}>
-                    <TableCell className="font-medium text-fg-heading">{nameOf(item.employee_id)}</TableCell>
+                    <TableCell {...frozen.cell("employee", "font-medium text-fg-heading")}>{nameOf(item.employee_id)}</TableCell>
                     <TableCell className="text-fg-secondary">
                       {item.from_assignment_id ? assignmentLabel(item.from_assignment_id) : "Belum memiliki jabatan"}
                     </TableCell>

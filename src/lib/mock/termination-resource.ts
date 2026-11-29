@@ -13,7 +13,7 @@ import { toAppliedImpact, toPlannedImpacts } from "./termination-apply";
 /** Alamat file dokumen usulan: kolektif (tanpa item) atau per orang. */
 export function terminationFileUrl(terminationId: string, itemId: string | null): string {
   const query = itemId ? `?item=${encodeURIComponent(itemId)}` : "";
-  return `/api/employee-terminations/${terminationId}/files${query}`;
+  return `/api/employee-deactivations/${terminationId}/files${query}`;
 }
 
 export function toTerminationResource(termination: TerminationRecord): TerminationResource {

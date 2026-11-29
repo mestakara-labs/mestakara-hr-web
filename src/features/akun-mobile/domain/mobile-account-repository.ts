@@ -22,6 +22,11 @@ export interface MobileAccountRepository {
   summary(): Promise<MobileAccountSummary>;
   /** Detail satu akun berdasarkan id akun (user). */
   get(userId: string): Promise<MobileAccountDetail>;
+  /**
+   * Unduh daftar Akun & Perangkat sebagai Excel (disusun backend). Hasilnya nama file yang tersimpan;
+   * `fallbackFileName` dipakai bila backend tidak mengirim nama file.
+   */
+  exportExcel(fallbackFileName: string): Promise<string>;
 
   create(payload: CreateMobileAccountPayload): Promise<ApiResponse<MobileAccountRow>>;
   /** Buat akun untuk banyak karyawan sekaligus; kata sandi awal acak dibuat server. */

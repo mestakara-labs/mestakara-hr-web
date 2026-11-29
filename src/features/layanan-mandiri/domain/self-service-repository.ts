@@ -32,8 +32,10 @@ export interface SelfServiceRepository {
   listPayslips(period: string): Promise<PayslipRow[]>;
   payslipSummary(period: string): Promise<PayslipSummary>;
   payslipPreview(period: string, employeeId: string): Promise<PayslipPreview>;
-  /** Kirim ulang notifikasi ke karyawan yang belum membuka slip. */
-  notifyPayslips(period: string): Promise<ApiResponse<{ notified: number }>>;
+  /** Kirim ulang notifikasi ke karyawan yang belum membuka slip; `employeeIds` = hanya karyawan itu (ikon lonceng per baris). */
+  notifyPayslips(period: string, employeeIds?: string[]): Promise<ApiResponse<{ notified: number }>>;
+  /** Unduh PDF slip satu karyawan (web admin); hasilnya nama file yang tersimpan. */
+  downloadPayslipPdf(period: string, employeeId: string, fallbackFileName: string): Promise<string>;
   /** Terbitkan slip manual (bila terbit otomatis dimatikan); periode harus sudah dikunci. */
   publishPayslips(period: string): Promise<ApiResponse<unknown>>;
 }

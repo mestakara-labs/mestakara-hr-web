@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
 import { FileText, MoreVertical, Wallet } from "lucide-react";
 import { Button } from "@mestakara/ui/button";
 import {
@@ -74,13 +75,10 @@ function createPayrollTableConfig({ groupNameOf, onShowDetail, onEditDeductions 
         meta: { search: { placeholder: "Cari nama / no. reg..." }, width: "min-w-56" },
         cell: ({ row }) => (
           <>
-            <button
-              type="button"
-              onClick={() => onShowDetail(row.original)}
-              className="text-left font-medium text-fg-heading hover:underline"
-            >
+            {/* Klik nama = Detail Upah Karyawan (desain v2); Rincian Upah periode ini tetap lewat menu aksi. */}
+            <Link href={`/dashboard/upah/daftar-upah/${row.original.employee_id}`} className="text-left font-medium text-fg-link hover:underline">
               {row.original.name}
-            </button>
+            </Link>
             <p className="typo-body-s text-fg-tertiary">{row.original.registration_number ?? "tanpa No. Registrasi"}</p>
           </>
         ),
@@ -206,17 +204,19 @@ function createPayrollTableConfig({ groupNameOf, onShowDetail, onEditDeductions 
 }
 
 interface PayrollTableProps extends TableActions {
+  /** true selama data periode baru dimuat (badan tabel diburamkan) */
+  loading?: boolean;
   rows: PayrollRow[];
   selection: RowSelection;
 }
 
 /** Tabel rincian Daftar Upah. Cari, filter, urut, dan halaman diurus oleh DataTable. */
-export function PayrollTable({ rows, selection, groupNameOf, onShowDetail, onEditDeductions }: PayrollTableProps) {
+export function PayrollTable({ rows, selection, groupNameOf, onShowDetail, onEditDeductions, loading }: PayrollTableProps) {
   // Konfigurasi dibuat ulang hanya kalau aksinya berubah (dibungkus useCallback oleh halaman).
   const config = useMemo(
     () => createPayrollTableConfig({ groupNameOf, onShowDetail, onEditDeductions }),
     [groupNameOf, onShowDetail, onEditDeductions],
   );
 
-  return <DataTable config={config} data={rows} selection={selection} />;
+  return <DataTable config={config} data={rows} selection={selection} loading={loading} />;
 }

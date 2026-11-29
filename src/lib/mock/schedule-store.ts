@@ -104,7 +104,7 @@ function addSeedSchedules(store: ScheduleStore) {
         generated_at: "2026-09-20T02:00:00.000Z",
         generated_by: "Sistem (otomatis)",
         published_at: seed.published_at,
-        published_by: seed.published_at ? "Admin SDM" : null,
+        published_by: seed.published_at ? "Superadmin" : null,
         locked_at: null,
         locked_by: null,
       };

@@ -7,6 +7,8 @@
 
 // --- Jenis Izin & Cuti ------------------------------------------------------------
 
+import type { EmployeeIdentity } from "@/types/api/employee-identity";
+
 export type LeaveGroup = "permit" | "leave";
 export type LeaveUnit = "day" | "workday" | "hour";
 export type AttachmentRule = "none" | "optional" | "required" | "required_over_days";
@@ -68,12 +70,17 @@ export interface LeaveRecapRow {
 export type PayslipStatus = "published" | "opened" | "downloaded" | "no_account";
 
 export interface PayslipRow {
-  employee: { id: string; name: string; work_group_name: string | null };
+  /** Identitas seragam desain v2 (Bagian A); bentuk lama ditambal di repository */
+  employee: EmployeeIdentity;
   /** null kalau akun tidak punya akses angka upah */
   net_pay: number | null;
   bank: { name: string; account_masked: string } | null;
   status: PayslipStatus;
   opened_at: string | null;
+  /** Bagian I (boleh belum dikirim backend) */
+  payroll_group_name?: string | null;
+  published_at?: string | null;
+  downloaded_at?: string | null;
 }
 
 export interface PayslipSummary {

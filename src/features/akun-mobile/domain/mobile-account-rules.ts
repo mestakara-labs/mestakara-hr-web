@@ -24,37 +24,11 @@ export function accountStatusOf(row: MobileAccountRow): MobileAccountStatus | "n
   return row.account?.status ?? "none";
 }
 
-/** Saringan cepat di atas tabel. */
-export const QUICK_FILTERS = [
-  { value: "all", label: "Semua" },
-  { value: "casual_without_account", label: "Casual tanpa akun" },
-  { value: "never_logged_in", label: "Belum login" },
-  { value: "has_pending_events", label: "Ada absen tertunda" },
-  { value: "inactive", label: "Akun nonaktif" },
-] as const;
-
-export type QuickFilter = (typeof QUICK_FILTERS)[number]["value"];
-
 export const CASUAL_STATUS = "Karyawan Casual";
 
-export function matchesQuickFilter(row: MobileAccountRow, filter: QuickFilter): boolean {
-  switch (filter) {
-    case "casual_without_account":
-      return row.account === null && row.employee.employment_status === CASUAL_STATUS;
-    case "never_logged_in":
-      return row.account?.status === "never_logged_in";
-    case "has_pending_events":
-      return (row.pending_events?.count ?? 0) > 0;
-    case "inactive":
-      return row.account?.status === "inactive";
-    default:
-      return true;
-  }
-}
-
-/** Status kepegawaian ringkas untuk badge: "Karyawan Casual" -> "Casual". */
-export function shortEmploymentStatus(status: string): string {
-  return status.replace(/^Karyawan\s+/, "");
+/** Status kepegawaian ringkas untuk badge: "Karyawan Casual" -> "Casual". Kosong -> "-". */
+export function shortEmploymentStatus(status: string | null, emptyLabel = "-"): string {
+  return status ? status.replace(/^Karyawan\s+/, "") : emptyLabel;
 }
 
 /** Alasan melepas ikatan HP (kode = yang dikirim ke server). "other" wajib disertai teks. */
@@ -90,15 +64,6 @@ export function generatePassword(): string {
   const word = PASSWORD_WORDS[numbers[0] % PASSWORD_WORDS.length];
   const digits = String(numbers[1] % 10000).padStart(4, "0");
   return `${word}#${digits}`;
-}
-
-/** Teks kemampuan untuk badge di tabel. */
-export function capabilityBadges(row: MobileAccountRow): { label: string; tone: "success" | "info" | "premium" }[] {
-  const badges: { label: string; tone: "success" | "info" | "premium" }[] = [];
-  if (row.capabilities.clock_self) badges.push({ label: "Absen sendiri", tone: "success" });
-  if (row.capabilities.clock_subordinates) badges.push({ label: "Absen bawahan", tone: "info" });
-  if (row.capabilities.approve) badges.push({ label: "Persetujuan", tone: "premium" });
-  return badges;
 }
 
 /** Pengenal login utama untuk ditampilkan, mis. "NIK 2026010112". */

@@ -16,6 +16,8 @@
  *   Karyawan Daily Worker  Daftar Hadir TANPA kode DW (tanpa batas hari kerja) + Lembur Reguler; tidak ada Lembur DW
  * Istilah: "Daily Worker" = kategori karyawan; "DW" = kode hari ke-21 dst / Lembur DW milik Casual.
  */
+import { roleLabel } from "@/features/auth";
+
 import type {
   AttendanceImportRow,
   AttendanceImportType,
@@ -177,7 +179,7 @@ export function blockingRowCount(rows: AttendanceImportRow[]): number {
   return rows.filter((row) => row.status === "salah" && !isSkippedOutsideRow(row)).length;
 }
 
-/** Penyimpan terakhir sebagai teks: "Rina (Admin Sub Unit · Gunung Mas)" / "Budi (Admin SDM)". */
+/** Penyimpan terakhir sebagai teks: "Rina (Admin Sub Unit · Gunung Mas)" / "Budi (Superadmin)". */
 export function describeEditor(editor: LastEditor): string {
-  return `${editor.name} (${[editor.role, editor.sub_unit_name].filter(Boolean).join(" · ")})`;
+  return `${editor.name} (${[roleLabel(editor.role), editor.sub_unit_name].filter(Boolean).join(" · ")})`;
 }

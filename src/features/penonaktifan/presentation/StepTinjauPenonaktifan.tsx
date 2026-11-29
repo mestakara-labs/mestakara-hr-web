@@ -2,6 +2,7 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
 
+import { useFrozenTable } from "@/components/shared/data-table";
 import type { StatusDocumentFormValues } from "@/features/penambahan/ui";
 import { DOCUMENT_SCOPE } from "@/features/penambahan";
 import { formatDate } from "@/lib/date";
@@ -40,6 +41,8 @@ interface StepTinjauPenonaktifanProps {
  *   No | Karyawan | Jenis | TMT Nonaktif | Keterangan | Dokumen (per orang) | Dampak
  */
 export function StepTinjauPenonaktifan({ values, data, preview }: StepTinjauPenonaktifanProps) {
+  // Kolom nama karyawan (dan No) dibekukan saat tabel digeser.
+  const frozen = useFrozenTable(["no", "employee"], "employee");
   const isCollective = values.document_scope === DOCUMENT_SCOPE.collective;
 
   return (
@@ -58,8 +61,8 @@ export function StepTinjauPenonaktifan({ values, data, preview }: StepTinjauPeno
         <Table className="min-w-240">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-12">No</TableHead>
-              <TableHead>Karyawan</TableHead>
+              <TableHead {...frozen.head("no", "w-12")}>No</TableHead>
+              <TableHead {...frozen.head("employee", "min-w-56")}>Karyawan</TableHead>
               <TableHead>Job Grade</TableHead>
               <TableHead>Jenis</TableHead>
               <TableHead>TMT Nonaktif</TableHead>
@@ -75,8 +78,8 @@ export function StepTinjauPenonaktifan({ values, data, preview }: StepTinjauPeno
 
               return (
                 <TableRow key={item.id}>
-                  <TableCell className="text-fg-tertiary">{index + 1}</TableCell>
-                  <TableCell>
+                  <TableCell {...frozen.cell("no", "text-fg-tertiary")}>{index + 1}</TableCell>
+                  <TableCell {...frozen.cell("employee")}>
                     <p className="font-medium text-fg-heading">{employee?.name ?? "-"}</p>
                     <p className="typo-body-s text-fg-tertiary">{employee?.position?.title ?? "Belum ditempatkan"}</p>
                   </TableCell>

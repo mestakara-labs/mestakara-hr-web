@@ -147,7 +147,7 @@ export function BulkCreateDialog({
                       <span className="min-w-0 flex-1">
                         <span className="block typo-label-m text-fg-heading">{row.employee.name}</span>
                         <span className="block typo-body-s text-fg-tertiary">
-                          {[shortEmploymentStatus(row.employee.employment_status), row.employee.position_title, row.employee.sub_unit_name]
+                          {[shortEmploymentStatus(row.employee.employment_status), row.employee.position_title, row.employee.sub_unit?.name]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>

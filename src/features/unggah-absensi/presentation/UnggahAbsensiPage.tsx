@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Lock } from "lucide-react";
+import { Flag, Lock } from "lucide-react";
 import { Alert, AlertDescription } from "@mestakara/ui/alert";
 import { Badge } from "@mestakara/ui/badge";
+import { Button } from "@mestakara/ui/button";
 import { Card, CardContent } from "@mestakara/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mestakara/ui/tabs";
 
@@ -15,6 +17,7 @@ import { ABILITY } from "@/features/auth";
 import { useAuth } from "@/features/auth/ui";
 import { daftarUpahModule } from "@/features/daftar-upah";
 import { PeriodFilter } from "@/features/karyawan/ui";
+import { useUnreviewedFlaggedCount } from "@/features/absen-bertanda/ui";
 import { useLoad } from "@/hooks/useLoad";
 
 import { unggahAbsensiModule } from "../unggah-absensi.factory";
@@ -35,8 +38,26 @@ import { ImportHistorySheet } from "./ImportHistorySheet";
 import { ImportSectionCard } from "./ImportSectionCard";
 import { LemburTab } from "./LemburTab";
 
+/** Isi halaman: Unggah Absensi (daftar hadir saja) atau Unggah Lembur (Lembur Reguler & Lembur DW). Desain v2 Bagian J. */
+export type UnggahMode = "attendance" | "overtime";
+
+const MODE_TEXT: Record<UnggahMode, { title: string; description: string }> = {
+  attendance: {
+    title: "Unggah Absensi",
+    description: "Daftar hadir karyawan Casual dan Daily Worker per periode, dari file Excel dan aplikasi mobile. Dasar perhitungan Daftar Upah.",
+  },
+  overtime: {
+    title: "Unggah Lembur",
+    description:
+      "Lembur reguler karyawan Casual dan lembur Daily Worker per periode, dari file Excel dan aplikasi mobile. Dasar perhitungan Daftar Upah.",
+  },
+};
+
 /**
- * Halaman UNGGAH ABSENSI, dipisah per kategori karyawan:
+ * Halaman UNGGAH ABSENSI / UNGGAH LEMBUR (desain v2: dulu satu halaman, kini dua), dipisah per kategori karyawan.
+ *   mode "attendance" = hanya Daftar Hadir (tanpa tab kecil); mode "overtime" = tab Lembur Reguler · Lembur DW.
+ *   Tombol "Rekap Daftar Hadir (N)" di kanan atas = antrean absen bertanda yang belum ditinjau.
+ * Susunan lama (sebelum desain v2):
  *
  *   📅 Periode [Oktober ▾][2026 ▾]                                  Status periode: [Draf]
  *   [        Karyawan Casual ✓        ][     Karyawan Daily Worker ● Belum     ]   ← tab besar (?kategori=)
@@ -57,12 +78,15 @@ import { LemburTab } from "./LemburTab";
  *      ber-ability upah.kelola (Admin SDM); Admin Sub Unit tidak melihat kartu biaya (server menolaknya 403).
  * Periode yang sudah dikunci (Tahap Daftar Upah) tidak bisa diunggah / dikoreksi lagi.
  */
-export function UnggahAbsensiPage() {
+export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const category = findCategoryBySlug(searchParams.get("kategori"));
+  const baseCategory = findCategoryBySlug(searchParams.get("kategori"));
+  // Unggah Absensi hanya daftar hadir; Unggah Lembur hanya jenis lembur.
+  const category = { ...baseCategory, imports: baseCategory.imports.filter((item) => (mode === "attendance") === (item.type === "daftar_hadir")) };
   const activeConfig = findImportByTab(category, searchParams.get("tab"));
+  const flaggedCount = useUnreviewedFlaggedCount();
 
   const [period, setPeriod] = useState<DataPeriod>(() => currentPeriod());
   const periodParam = toPeriodParam(period);
@@ -167,8 +191,16 @@ export function UnggahAbsensiPage() {
   return (
     <>
       <PageHeader
-        title="Unggah Absensi"
-        description="Daftar hadir dan lembur karyawan Casual & Daily Worker per periode, dari file Excel. Dasar perhitungan Daftar Upah."
+        title={MODE_TEXT[mode].title}
+        description={MODE_TEXT[mode].description}
+        action={
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/rekap-daftar-hadir">
+              <Flag />
+              Rekap Daftar Hadir{flaggedCount ? ` (${flaggedCount})` : ""}
+            </Link>
+          </Button>
+        }
       />
 
       <Card>
@@ -212,17 +244,23 @@ export function UnggahAbsensiPage() {
                 <TabsTrigger key={item.value} value={item.slug} className="h-auto! min-h-[30px] flex-1 py-1 whitespace-normal">
 
                   {item.label}
-                  <CategoryStatus status={statusOf(item.value)} />
+                  <CategoryStatus status={statusOf(item.value)} mode={mode} />
                 </TabsTrigger>
               ))}
             </TabsList>
           </Tabs>
 
           {!category.hasDwOvertime && (
-            <FieldNote>Karyawan Daily Worker tidak mendapat Lembur DW, dan kode DW tidak dipakai di daftar hadir.</FieldNote>
+            <FieldNote>
+              {mode === "overtime" ? "Karyawan Daily Worker tidak mendapat Lembur DW." : "Kode DW tidak dipakai di daftar hadir karyawan Daily Worker."}
+            </FieldNote>
           )}
 
-          {/* Tab kecil: Casual = Daftar Hadir · Lembur Reguler · Lembur DW; Daily Worker = Daftar Hadir · Lembur Reguler */}
+          {/* Unggah Absensi: satu jenis saja, tanpa tab kecil. */}
+          {category.imports.length === 1 && <div className="flex flex-col gap-5">{renderImport(category.imports[0])}</div>}
+
+          {/* Tab kecil Unggah Lembur: Casual = Lembur Reguler · Lembur DW; Daily Worker = Lembur Reguler */}
+          {category.imports.length > 1 && (
           <Tabs value={activeConfig.tab} onValueChange={(tab) => changeTab(category.slug, tab)}>
             <TabsList variant="line" className="w-full justify-start overflow-x-auto">
               {category.imports.map((config) => (
@@ -239,6 +277,7 @@ export function UnggahAbsensiPage() {
               </TabsContent>
             ))}
           </Tabs>
+          )}
         </CardContent>
       </Card>
 
@@ -281,16 +320,18 @@ function TabStatus({ config, section }: { config: AttendanceImportConfig; sectio
 }
 
 /**
- * Tanda kecil di tab besar (kategori):  ⚠ ada konflik di salah satu unggahan · ✓ daftar hadir sudah ada · ● belum.
+ * Tanda kecil di tab besar (kategori):  ⚠ ada konflik di salah satu unggahan halaman ini · ✓ sudah ada data · ● belum.
  * Tidak tampil selama status belum dimuat.
  */
-function CategoryStatus({ status }: { status: AttendanceImportStatus | null }) {
+function CategoryStatus({ status, mode }: { status: AttendanceImportStatus | null; mode: UnggahMode }) {
   if (!status) return null;
 
-  const conflicts = status.sections.reduce((sum, section) => sum + (section.active_batch?.conflict_count ?? 0), 0);
-  const attendance = status.sections.find((section) => section.import_type === "daftar_hadir");
+  // Hanya jenis unggahan halaman ini (daftar hadir ATAU lembur) yang dihitung.
+  const sections = status.sections.filter((section) => (mode === "attendance") === (section.import_type === "daftar_hadir"));
+  const conflicts = sections.reduce((sum, section) => sum + (section.active_batch?.conflict_count ?? 0), 0);
+  const filled = sections.some((section) => section.entry_count > 0);
   if (conflicts > 0) return <span className="ml-1.5 typo-body-s text-fg-warning">⚠ {conflicts} konflik</span>;
-  if (!attendance || attendance.entry_count === 0) return <span className="ml-1.5 typo-body-s text-fg-tertiary">● Belum</span>;
+  if (!filled) return <span className="ml-1.5 typo-body-s text-fg-tertiary">● Belum</span>;
 
   return <span className="ml-1.5 typo-body-s text-fg-success">✓</span>;
 }

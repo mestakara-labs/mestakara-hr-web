@@ -31,7 +31,7 @@ export function BiodataFields({
 }) {
   const nikRequired = isNikRequired(values.employment_status);
   const importantDisabled = disabled || lockImportant;
-  const lockedNote = "hanya Admin SDM yang dapat mengubah data ini.";
+  const lockedNote = "hanya Superadmin yang dapat mengubah data ini.";
 
   return (
     <FieldSet>

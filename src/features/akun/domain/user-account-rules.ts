@@ -12,7 +12,7 @@ import { USER_ROLE } from "@/features/auth";
 
 /** Pilihan peran di form. */
 export const ROLE_OPTIONS = [
-  { value: USER_ROLE.adminSdm, label: "Admin SDM (semua sub unit)" },
+  { value: USER_ROLE.adminSdm, label: "Superadmin (semua subunit)" },
   { value: USER_ROLE.adminSubUnit, label: "Admin Sub Unit" },
 ];
 

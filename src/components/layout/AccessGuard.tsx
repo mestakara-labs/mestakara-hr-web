@@ -27,7 +27,7 @@ export function AccessGuard({ children }: { children: ReactNode }) {
       <ShieldX className="size-10 text-fg-tertiary" aria-hidden />
       <h1 className="typo-h3 text-fg-heading">Tidak punya akses</h1>
       <p className="max-w-md typo-body-m text-fg-secondary">
-        Akun Anda tidak memiliki izin untuk membuka halaman ini. Hubungi Admin SDM Kantor Induk kalau Anda memerlukannya.
+        Akun Anda tidak memiliki izin untuk membuka halaman ini. Hubungi Superadmin Kantor Induk kalau Anda memerlukannya.
       </p>
       <Button asChild variant="outline">
         <Link href="/dashboard">Kembali ke Dasbor</Link>

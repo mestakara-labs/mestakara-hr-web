@@ -75,7 +75,7 @@ export interface TerminationItemResource {
   notes: string | null;
 }
 
-/** Satu usulan penonaktifan, seperti yang dikirim GET /api/employee-terminations. */
+/** Satu usulan penonaktifan, seperti yang dikirim GET /api/employee-deactivations. */
 export interface TerminationResource {
   id: string;
   /** "Draf", "Berlaku", atau "Dibatalkan" */
@@ -123,7 +123,7 @@ export interface TerminationPayload extends StatusDocumentPayload {
   items: TerminationItemPayload[];
 }
 
-/** Isian Pratinjau Dampak: POST /api/employee-terminations/preview */
+/** Isian Pratinjau Dampak: POST /api/employee-deactivations/preview */
 export interface TerminationPreviewPayload {
   items: { id: string; employee_id: string; effective_date: string }[];
 }
@@ -131,7 +131,7 @@ export interface TerminationPreviewPayload {
 /** Hasil Pratinjau Dampak: dampak per id item. */
 export type TerminationPreviewResource = Record<string, TerminationImpact>;
 
-/** Pilihan file dokumen dasar: GET /api/employee-terminations/{id}/files?item=... (tanpa item = dokumen kolektif). */
+/** Pilihan file dokumen dasar: GET /api/employee-deactivations/{id}/files?item=... (tanpa item = dokumen kolektif). */
 export interface TerminationFileParams {
   /** Id item karyawan, untuk dokumen per orang. */
   item?: string;

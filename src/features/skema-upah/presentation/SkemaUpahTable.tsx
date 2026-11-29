@@ -192,14 +192,16 @@ function createSkemaUpahTableConfig({ onEdit, onShowHistory }: TableActions) {
 }
 
 interface SkemaUpahTableProps extends TableActions {
+  /** true selama data periode baru dimuat (badan tabel diburamkan) */
+  loading?: boolean;
   rows: WageEmployeeResource[];
   selection: RowSelection;
 }
 
 /** Tabel Skema Upah Karyawan. Cari, filter, urut, halaman, dan centang baris diurus oleh DataTable. */
-export function SkemaUpahTable({ rows, selection, onEdit, onShowHistory }: SkemaUpahTableProps) {
+export function SkemaUpahTable({ rows, selection, onEdit, onShowHistory, loading }: SkemaUpahTableProps) {
   // Konfigurasi dibuat sekali saja (bukan di setiap render) supaya tabel tidak di-reset.
   const config = useMemo(() => createSkemaUpahTableConfig({ onEdit, onShowHistory }), [onEdit, onShowHistory]);
 
-  return <DataTable config={config} data={rows} selection={selection} />;
+  return <DataTable config={config} data={rows} selection={selection} loading={loading} />;
 }

@@ -30,7 +30,7 @@ export function initialValues(account?: UserAccountResource): AkunFormValues {
   };
 }
 
-/** Bagian isian yang dikirim ke POST / PUT /users (tanpa status aktif). */
+/** Bagian isian yang dikirim ke POST / PUT /admin-accounts (tanpa status aktif). */
 export function toPayload(values: AkunFormValues): UserAccountPayload {
   const { employee_id, name, email, role, sub_unit_id, password } = values;
   return { employee_id, name, email, role, sub_unit_id, password };

@@ -130,6 +130,7 @@ export function KaryawanListPage() {
                 referenceDate={referenceDate}
                 onDelete={can(ABILITY.employeeEditImportant) ? hapus.ask : undefined}
                 onFiltersChange={setTableFilters}
+                loading={refreshing}
               />
             </CardContent>
           </Card>

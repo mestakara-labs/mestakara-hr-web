@@ -79,10 +79,10 @@ export function ReguLokasiCard({ group, editHref }: { group: WorkGroupResource; 
               </ul>
               {stats.data && (
                 <InfoPanel>
-                  <InfoRow label="Absen bulan ini">{stats.data.events_count.toLocaleString("id-ID")} absen</InfoRow>
+                  <InfoRow label="Absen bulan ini">{(stats.data.events_count ?? 0).toLocaleString("id-ID")} absen</InfoRow>
                   <InfoRow label="Di luar area">
                     {stats.data.outside_area_count} absen (
-                    {stats.data.outside_area_rate.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%)
+                    {(stats.data.outside_area_rate ?? 0).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%)
                   </InfoRow>
                   <InfoRow label="Anggota Casual">
                     {stats.data.casual_members} dari {stats.data.members_total} orang

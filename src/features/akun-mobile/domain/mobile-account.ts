@@ -5,6 +5,7 @@
  * pindah HP lewat "Lepas Ikatan HP". Kemampuan dihitung server dari status kepegawaian & relasi jabatan
  * saat login (tidak disimpan sebagai peran).
  */
+import type { EmployeeIdentity } from "@/types/api/employee-identity";
 
 /**
  * Status akun:
@@ -29,15 +30,8 @@ export interface MobileAccountCapabilities {
 
 /** Satu baris daftar Akun & Perangkat. */
 export interface MobileAccountRow {
-  employee: {
-    id: string;
-    name: string;
-    nik: string | null;
-    registration_number: string | null;
-    employment_status: string;
-    position_title: string | null;
-    sub_unit_name: string | null;
-  };
+  /** Identitas karyawan yang seragam di semua tabel desain v2 (prompt backend desain v2, Bagian A) */
+  employee: EmployeeIdentity;
   /** null = karyawan belum punya akun */
   account: {
     id: string;
@@ -57,6 +51,13 @@ export interface MobileAccountRow {
   pending_events: { count: number; reported_at: string } | null;
 }
 
+/**
+ * Ringkasan untuk empat kartu di atas tabel (desain v2):
+ *   Akun Aktif | Casual Siap Absen | Perangkat Terikat | Perlu Bantuan Admin
+ *
+ * Isian bertanda `?` baru ada setelah backend mengikuti prompt desain v2 (Bagian I). Selama belum ada,
+ * kartunya menampilkan "-" dan keterangan "belum tersedia dari server", bukan angka 0 yang menyesatkan.
+ */
 export interface MobileAccountSummary {
   active_accounts: number;
   active_employees: number;
@@ -64,6 +65,41 @@ export interface MobileAccountSummary {
   bound_devices: number;
   never_logged_in: number;
   pending_events: { count: number; devices: number };
+  /**
+   * Akun berstatus "active" (aktif DAN HP terikat) per status kepegawaian, mis. [{ label: "Karyawan Casual", count: 301 }]
+   * (terbanyak dulu). `label` null = karyawan tanpa status kepegawaian. Selisih dengan `active_accounts` = belum login /
+   * menunggu HP baru.
+   */
+  active_by_status?: { label: string | null; count: number }[];
+  inactive_accounts?: number;
+  /** Karyawan Casual aktif: siap absen = punya akun aktif DAN HP terikat */
+  casual?: {
+    total: number;
+    ready: number;
+    never_logged_in: number;
+    without_account: number;
+    /** Anggota regu yang regunya belum punya lokasi absen aktif (tidak bisa absen di dalam area) */
+    in_groups_without_location: number;
+  };
+  /** HP terikat per versi Android & versi aplikasi */
+  devices?: {
+    android_14_plus: number;
+    android_11_13: number;
+    android_10_below: number;
+    /** Versi aplikasi di bawah `min_app_version` */
+    outdated_app: number;
+    min_app_version: string;
+    /** Lepas ikatan HP (ganti HP) sejak tanggal 1 bulan ini */
+    changed_this_month: number;
+  };
+  /** Akun yang butuh tindakan admin (satu akun dihitung sekali di `total`) */
+  needs_help?: {
+    total: number;
+    /** Akun dibuat lebih dari 7 hari lalu tetapi belum pernah login */
+    not_logged_in_7_days: number;
+    awaiting_device: number;
+    pending_events: number;
+  };
 }
 
 /** Satu baris riwayat akun & perangkat. */
@@ -95,12 +131,6 @@ export interface MobileAccountDetail extends Omit<MobileAccountRow, "account" | 
   /** refresh_expires_at null = belum ada token aktif */
   tokens: { refresh_expires_at: string | null } | null;
   history: MobileAccountHistoryItem[];
-  month_summary: {
-    present_days: number;
-    late_minutes: number;
-    outside_area_count: number;
-    subordinate_events_recorded: number;
-  };
   /** Jumlah lokasi regu aktif yang dikirim ke HP */
   cached_locations_count: number;
 }

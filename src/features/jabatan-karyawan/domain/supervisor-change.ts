@@ -7,7 +7,7 @@
  */
 import type { AssignmentSupervisor } from "./assignment";
 
-/** Satu catatan perubahan atasan, seperti yang dikirim GET /api/position-assignments/{id}/supervisor-history. */
+/** Satu catatan perubahan atasan, seperti yang dikirim GET /api/employee-positions/{id}/supervisor-history. */
 export interface SupervisorChangeResource {
   id: string;
   /** Id penugasan yang atasannya diubah */
@@ -27,7 +27,7 @@ export interface SupervisorChangeResource {
 }
 
 /**
- * Isian Ubah Atasan yang dikirim ke POST /api/position-assignments/supervisors.
+ * Isian Ubah Atasan yang dikirim ke POST /api/employee-positions/supervisors.
  * Satu permintaan bisa mengubah atasan BEBERAPA penugasan sekaligus.
  */
 export interface SupervisorChangePayload {

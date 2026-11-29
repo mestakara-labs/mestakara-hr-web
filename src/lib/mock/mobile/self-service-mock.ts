@@ -2,7 +2,7 @@
  * Pengganti backend LAYANAN MANDIRI selama AUTH_MOCK=true:
  *
  *   GET/POST /leave-types, PUT/DELETE /leave-types/{id}
- *   GET/PUT  /self-service-settings
+ *   GET/PUT  /request-settings
  *   GET      /leave-recap?year=
  *   GET      /payslips?period=, /payslips/summary?period=, /payslips/{period}/{employee}; POST /payslips/{period}/notify
  */
@@ -21,6 +21,7 @@ import { recordAuditLog, type AuditActor } from "../audit-log-mock";
 import { failure, success, type MockResult } from "../mock-response";
 import { createId, getStore } from "../organization-store";
 import { getScheduleStore } from "../schedule-store";
+import { toEmployeeIdentity } from "../employee-identity-mock";
 import { mobileAccountOf } from "./account-mock";
 
 interface SelfServiceStore {
@@ -173,7 +174,22 @@ function payslipRows(period: string): PayslipRow[] {
     const account = mobileAccountOf(employee!.id);
     const status = !account ? "no_account" : index % 4 === 0 ? "published" : index % 4 === 1 ? "downloaded" : "opened";
     return {
-      employee: { id: employee!.id, name: employee!.name, work_group_name: group?.name ?? null },
+      employee: toEmployeeIdentity(employee!.id, `${period}-28`) ?? {
+        id: employee!.id,
+        name: employee!.name,
+        photo_url: null,
+        nik: employee!.nik,
+        registration_number: employee!.registration_number,
+        employment_status: null,
+        position_title: null,
+        division_name: null,
+        sub_unit: null,
+        placement_object_name: null,
+        work_group_name: group?.name ?? null,
+      },
+      payroll_group_name: group?.name ?? null,
+      published_at: `${period}-28T10:05:00+07:00`,
+      downloaded_at: status === "downloaded" ? `${period}-28T19:40:00+07:00` : null,
       net_pay: 4_200_000 + ((index * 137_500) % 1_900_000),
       bank: { name: index % 3 === 0 ? "Mandiri" : "BRI", account_masked: `•••• ${String(1000 + ((index * 733) % 9000))}` },
       status,
@@ -225,9 +241,10 @@ export function mockPayslipPreview(period: string, employeeId: string): MockResu
   });
 }
 
-export function mockNotifyPayslips(period: string): MockResult<{ notified: number } | null> {
+export function mockNotifyPayslips(period: string, employeeIds: string[] = []): MockResult<{ notified: number } | null> {
   if (!isPublished(period)) return failure(422, "Slip periode ini belum terbit.");
-  return success("Notifikasi dikirim", { notified: payslipRows(period).filter((row) => row.status === "published").length });
+  const rows = payslipRows(period).filter((row) => (employeeIds.length ? employeeIds.includes(row.employee.id) : row.status === "published"));
+  return success("Notifikasi dikirim", { notified: rows.filter((row) => row.status !== "no_account").length });
 }
 
 export function mockPublishPayslips(period: string): MockResult<null> {

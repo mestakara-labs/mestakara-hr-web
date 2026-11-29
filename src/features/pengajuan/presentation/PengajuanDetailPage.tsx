@@ -2,36 +2,39 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ChevronLeft, CircleCheck, CircleX, ExternalLink, FileText, X } from "lucide-react";
+import { Check, ChevronLeft, ExternalLink, FileText, X } from "lucide-react";
 import { Alert, AlertDescription } from "@mestakara/ui/alert";
 import { Avatar, AvatarFallback } from "@mestakara/ui/avatar";
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@mestakara/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
-import { cn } from "cn";
 
+import { ApprovalTimeline } from "@/components/shared/ApprovalTimeline";
 import { InfoPanel, InfoRow } from "@/components/shared/InfoPanel";
-import { LocationMap } from "@/components/shared/map";
+import { MapPreview } from "@/components/shared/map/MapPreview";
 import { PageError, PageLoading } from "@/components/shared/PageState";
 import { formatRupiah } from "@/features/skema-upah";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { getInitials } from "@/lib/initials";
 
-import type { SelfServiceRequestDetail, TimelineStep } from "../domain/self-service-request";
+import type { SelfServiceRequestDetail } from "../domain/self-service-request";
 import { canVerify, requestStatusOption, requestTypeOption } from "../domain/self-service-request-rules";
 import { pengajuanModule } from "../pengajuan.factory";
 import { RejectDialog, VerifyDialog } from "./DecisionDialogs";
 import { PENGAJUAN_URL } from "./VerifikasiPengajuanPage";
 
 /**
- * Halaman DETAIL PENGAJUAN (desain figcraft "Verifikasi Pengajuan – Detail Cuti / Dinas Luar / Lembur"):
+ * Halaman DETAIL PENGAJUAN (desain v2 "Approval Izin/Cuti – Detail Cuti / Detail Dinas Luar"):
  *
- *   [←] Cuti Tahunan · Siti Rahmawati  [Menunggu Verifikasi SDM]          [Tolak] [Verifikasi & Setujui]
- *   ┌ Pengaju ┐                                  ┌ Alur Persetujuan ┐
- *   ┌ Rincian Pengajuan + lampiran ┐             ┌ Akumulasi Izin & Cuti Tahun Ini / Rekap Lembur ┐
- *   ┌ Ketersediaan Tim / Lokasi GPS ┐
+ *   [←] Cuti Tahunan · Siti Rahmawati  [Menunggu Verifikasi]               [✕ Tolak] [✓ Verifikasi & Setujui]
+ *   ┌ Pengaju ┐ (izin/cuti)                       ┌ Alur Persetujuan ┐
+ *   ┌ Lokasi GPS + [Perbesar Peta] ┐ (dinas luar)
+ *   ┌ Rincian Pengajuan / Keterangan Kegiatan + lampiran ┐
+ *   ┌ Ketersediaan Tim pada Tanggal yang Sama ┐ (izin/cuti)
+ *
+ * Kartu "Akumulasi Izin & Cuti" dibuang (desain v2). Rekap Lembur hanya untuk pengajuan lembur lama.
  */
 export function PengajuanDetailPage({ id }: { id: string }) {
   const { data: request, loading, error, reload } = useLoad(() => pengajuanModule.repository.get(id), [id]);
@@ -57,10 +60,12 @@ export function PengajuanDetailPage({ id }: { id: string }) {
               <h1 className="typo-h3 text-fg-heading">
                 {request.summary.split(" · ")[0]} · {request.employee.name}
               </h1>
-              <Badge variant={type.tone} dot={false}>
-                {type.label}
-              </Badge>
               <Badge variant={status.tone}>{status.label}</Badge>
+              {request.type === "field_duty" && (
+                <Badge variant="warning" dot={false}>
+                  {type.label}
+                </Badge>
+              )}
             </div>
             <p className="mt-1 typo-body-m text-fg-secondary">
               Diajukan dari aplikasi {formatDateTime(request.submitted_at)} · No. {request.number}
@@ -69,7 +74,7 @@ export function PengajuanDetailPage({ id }: { id: string }) {
         </div>
         {canVerify(request.status) && (
           <div className="flex gap-2">
-            <Button variant="outline" className="text-fg-danger" onClick={() => setDialog("reject")}>
+            <Button variant="outline" className="border-danger text-fg-danger" onClick={() => setDialog("reject")}>
               <X />
               Tolak
             </Button>
@@ -83,6 +88,9 @@ export function PengajuanDetailPage({ id }: { id: string }) {
 
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-5">
+          {request.field_duty_location && <FieldDutyMapCard detail={request} />}
+
+          {request.type !== "field_duty" && (
           <Card>
             <CardHeader>
               <CardTitle>Pengaju</CardTitle>
@@ -95,7 +103,7 @@ export function PengajuanDetailPage({ id }: { id: string }) {
                 <p className="typo-h3 text-fg-heading">{request.employee.name}</p>
                 <p className="typo-body-s text-fg-secondary">
                   {[
-                    request.employee_detail.nik && `NIK ${request.employee_detail.nik}`,
+                    (request.employee_detail.nik ?? request.employee.nik) && `NIK ${request.employee_detail.nik ?? request.employee.nik}`,
                     request.employee.position_title,
                     request.employee.work_group_name,
                     request.employee_detail.sub_unit_name,
@@ -109,6 +117,7 @@ export function PengajuanDetailPage({ id }: { id: string }) {
               </Badge>
             </CardContent>
           </Card>
+          )}
 
           <Card>
             <CardHeader>
@@ -121,12 +130,15 @@ export function PengajuanDetailPage({ id }: { id: string }) {
                     {row.value}
                   </InfoRow>
                 ))}
-                {request.description && (
-                  <InfoRow label={request.type === "field_duty" ? "Agenda" : request.type === "overtime" ? "Keterangan" : "Alasan"}>
-                    {request.description}
-                  </InfoRow>
-                )}
               </InfoPanel>
+              {request.description && (
+                <div className="rounded-xl bg-subtle px-4 py-3">
+                  <p className="typo-body-s text-fg-tertiary">
+                    {request.type === "field_duty" ? "Agenda" : request.type === "overtime" ? "Keterangan" : "Alasan"}
+                  </p>
+                  <p className="typo-body-m text-fg-primary">{request.description}</p>
+                </div>
+              )}
               {request.attachments.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <p className="typo-label-m text-fg-secondary">Lampiran</p>
@@ -157,24 +169,6 @@ export function PengajuanDetailPage({ id }: { id: string }) {
               ))}
             </CardContent>
           </Card>
-
-          {request.field_duty_location && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Lokasi GPS saat Absen</CardTitle>
-                <CardDescription>Tanpa pengecekan area. GPS tetap disimpan sebagai bukti.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                <LocationMap
-                  className="h-64"
-                  pins={[{ id: "gps", latitude: request.field_duty_location.latitude, longitude: request.field_duty_location.longitude, tone: "info" }]}
-                />
-                <p className="typo-body-s text-fg-secondary">
-                  {request.field_duty_location.address ?? "-"} · akurasi {request.field_duty_location.accuracy_m} m
-                </p>
-              </CardContent>
-            </Card>
-          )}
 
           {request.team_availability && (
             <Card>
@@ -218,10 +212,9 @@ export function PengajuanDetailPage({ id }: { id: string }) {
               <CardTitle>Alur Persetujuan</CardTitle>
             </CardHeader>
             <CardContent>
-              <Timeline steps={request.timeline} />
+              <ApprovalTimeline steps={request.timeline} />
             </CardContent>
           </Card>
-          {request.leave_accumulation && <LeaveAccumulationCard detail={request} />}
           {request.overtime_recap && (
             <Card>
               <CardHeader>
@@ -267,68 +260,37 @@ export function PengajuanDetailPage({ id }: { id: string }) {
   );
 }
 
-/** Akumulasi izin & cuti tahun ini (Casual tidak punya saldo cuti, jadi tanpa "sisa"). */
-function LeaveAccumulationCard({ detail }: { detail: SelfServiceRequestDetail }) {
-  const accumulation = detail.leave_accumulation!;
+/** Peta titik GPS absen dinas luar + tombol Perbesar Peta (pop up "Peta Detail Dinas Luar"). */
+function FieldDutyMapCard({ detail }: { detail: SelfServiceRequestDetail }) {
+  const location = detail.field_duty_location!;
+  const point = { latitude: location.latitude, longitude: location.longitude };
+  const caption = `${location.address ?? "Alamat tidak tersedia"} · akurasi ${location.accuracy_m} m`;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Akumulasi Izin & Cuti Tahun Ini</CardTitle>
-        <CardDescription>{accumulation.year} · termasuk pengajuan ini (+{accumulation.this_request_days} hari)</CardDescription>
+        <CardTitle>Lokasi GPS Saat Absen</CardTitle>
+        <CardDescription>Tanpa pengecekan area. GPS tetap disimpan sebagai bukti.</CardDescription>
       </CardHeader>
-      <CardContent>
-        <InfoPanel>
-          {accumulation.items.length === 0 ? (
-            <InfoRow label="Belum ada">-</InfoRow>
-          ) : (
-            accumulation.items.map((item) => (
-              <InfoRow key={item.name} label={item.name}>
-                {item.days} hari{item.hours ? ` · ${item.hours} jam` : ""}
-              </InfoRow>
-            ))
-          )}
-        </InfoPanel>
-        <p className="mt-2 typo-body-s text-fg-tertiary">
-          Karyawan Casual tidak punya saldo cuti; angka ini hanya akumulasi karena upah dibayar per hari kerja.
-        </p>
+      <CardContent className="flex flex-col gap-3">
+        <MapPreview
+          className="h-64"
+          pins={[{ id: "gps", ...point, tone: "info" }]}
+          defaultCenter={point}
+          ariaLabel="Peta lokasi absen dinas luar"
+          expand={{
+            title: `Lokasi Dinas Luar · ${detail.employee.name}`,
+            description: caption,
+            legend: [{ tone: "info", label: "Titik GPS saat absen (tanpa cek area)" }],
+            facts: [
+              { label: "Koordinat", value: `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}` },
+              { label: "Akurasi", value: `${location.accuracy_m} m` },
+              { label: "Alamat", value: location.address ?? "-" },
+            ],
+            googleMapsPoint: point,
+          }}
+        />
+        <p className="typo-body-s text-fg-secondary">{caption}</p>
       </CardContent>
     </Card>
-  );
-}
-
-/** Garis waktu alur persetujuan: ✓ selesai, ⏱ menunggu, ○ belum, ✕ ditolak. */
-function Timeline({ steps }: { steps: TimelineStep[] }) {
-  return (
-    <ol className="flex flex-col">
-      {steps.map((step, index) => {
-        const last = index === steps.length - 1;
-        return (
-          <li key={`${step.step}-${index}`} className="flex gap-3">
-            <div className="flex flex-col items-center">
-              <span
-                className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full",
-                  step.state === "done" && "bg-brand text-fg-on-brand",
-                  step.state === "now" && "bg-orange-500 text-white",
-                  step.state === "rejected" && "bg-danger text-white",
-                  step.state === "todo" && "bg-muted text-fg-tertiary",
-                )}
-                aria-hidden
-              >
-                {step.state === "done" ? <CircleCheck className="size-3.5" /> : step.state === "rejected" ? <CircleX className="size-3.5" /> : <span className="size-1.5 rounded-full bg-current" />}
-              </span>
-              {!last && <span className={cn("w-0.5 flex-1", step.state === "done" ? "bg-brand" : "bg-border")} />}
-            </div>
-            <div className={cn("min-w-0 pb-4", last && "pb-0")}>
-              <p className="typo-label-m text-fg-heading">{step.step}</p>
-              <p className="typo-body-s text-fg-secondary">
-                {[step.actor_name, step.at && formatDateTime(step.at)].filter(Boolean).join(" · ") || (step.state === "now" ? "Menunggu Anda" : "")}
-              </p>
-              {step.note && <p className="typo-body-s text-fg-tertiary">“{step.note}”</p>}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
   );
 }

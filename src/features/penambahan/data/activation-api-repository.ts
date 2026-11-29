@@ -1,6 +1,6 @@
 /**
  * ISI KONTRAK ActivationRepository: mengambil & mengirim data usulan penambahan lewat
- * route handler /api/employee-activations (yang meneruskannya ke mock atau Laravel).
+ * route handler /api/employee-additions (yang meneruskannya ke mock atau Laravel).
  *
  * `http` disuntikkan dari luar (lihat penambahan.factory.ts), supaya saat dites
  * bisa diganti dengan klien palsu tanpa server.
@@ -13,7 +13,7 @@ import { withQuery, type HttpClient } from "@/lib/http-client";
 import type { ActivationRepository } from "../domain/activation-repository";
 import type { ActivationResource } from "../domain/employee-activation";
 
-const BASE_PATH = "/api/employee-activations";
+const BASE_PATH = "/api/employee-additions";
 
 export function createActivationApiRepository(http: HttpClient): ActivationRepository {
   return {

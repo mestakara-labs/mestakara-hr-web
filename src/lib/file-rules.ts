@@ -22,6 +22,9 @@ export const DOCUMENT_RULE: FileRule = {
   maxSizeMB: 5,
 };
 
+/** Lampiran bukti absen manual: JPG, PNG, atau PDF, maksimal 2 MB (prompt backend desain v2, Bagian E3). */
+export const MANUAL_PROOF_RULE: FileRule = { label: "Lampiran Bukti", extensions: ["jpg", "jpeg", "png", "pdf"], maxSizeMB: 2 };
+
 /** File ijazah: PDF, JPG, atau PNG, maksimal 5 MB. */
 export const CERTIFICATE_RULE: FileRule = { ...DOCUMENT_RULE, label: "File Ijazah" };
 

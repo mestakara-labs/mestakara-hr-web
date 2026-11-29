@@ -17,6 +17,7 @@ import { toast } from "@mestakara/ui/sonner";
 import { Spinner } from "@mestakara/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
 
+import { useFrozenTable } from "@/components/shared/data-table";
 import { formatDate, formatDayName } from "@/lib/date";
 import { DW_TARGET_STATUSES, formatDifference } from "../domain/dw-overtime-rules";
 import { ApiError } from "@/lib/http-client";
@@ -206,6 +207,8 @@ function PreviewSummary({ preview }: { preview: DwRecommendationPreview }) {
  *       Kamis, 1 Oktober 2026  17:00–18:30  1 jam 30 menit  Rp 34.300
  */
 function RecommendationTable({ employees }: { employees: DwRecommendationEmployee[] }) {
+  // Kolom Nama dibekukan saat tabel digeser.
+  const frozen = useFrozenTable(["employee"], "employee");
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
@@ -213,7 +216,7 @@ function RecommendationTable({ employees }: { employees: DwRecommendationEmploye
       <Table className="min-w-200">
         <TableHeader>
           <TableRow>
-            <TableHead>Nama</TableHead>
+            <TableHead {...frozen.head("employee", "min-w-56")}>Nama</TableHead>
             <TableHead className="text-right">Target</TableHead>
             <TableHead className="text-right">Upah Hasil</TableHead>
             <TableHead className="text-right">Selisih</TableHead>
@@ -230,7 +233,7 @@ function RecommendationTable({ employees }: { employees: DwRecommendationEmploye
             return (
               <Fragment key={employee.employee_id}>
                 <TableRow className="cursor-pointer" onClick={() => setOpenId(isOpen ? null : employee.employee_id)}>
-                  <TableCell>
+                  <TableCell {...frozen.cell("employee")}>
                     <span className="flex items-start gap-1.5">
                       {isOpen ? <ChevronDown className="mt-0.5 size-4 shrink-0" /> : <ChevronRight className="mt-0.5 size-4 shrink-0" />}
                       <span>
@@ -266,7 +269,7 @@ function RecommendationTable({ employees }: { employees: DwRecommendationEmploye
                 {isOpen &&
                   employee.entries.map((entry) => (
                     <TableRow key={entry.date} className="bg-subtle">
-                      <TableCell className="pl-10 whitespace-nowrap">
+                      <TableCell {...frozen.cell("employee", "pl-10 whitespace-nowrap")}>
                         {formatDayName(entry.date)}, {formatDate(entry.date)}
                       </TableCell>
                       <TableCell colSpan={2} className="whitespace-nowrap">

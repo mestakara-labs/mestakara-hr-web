@@ -9,8 +9,8 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { InfoColumns, InfoList, InfoNote, InfoPanel, InfoRow } from "@/components/shared/InfoPanel";
 import { PageError, PageLoading } from "@/components/shared/PageState";
 import { useLoad } from "@/hooks/useLoad";
-import { formatDate, formatDayName } from "@/lib/date";
-import { ROTATION_MODE } from "../domain/schedule-rules";
+import { formatDate, formatDayName, toDateText } from "@/lib/date";
+import { ROTATION_MODE, shiftOnDate } from "../domain/schedule-rules";
 import { hariLiburModule } from "@/features/hari-libur";
 import { shiftModule } from "@/features/shift";
 import type { GroupMemberResource } from "../domain/work-group";
@@ -18,7 +18,7 @@ import { polaKerjaModule } from "@/features/pola-kerja";
 import { reguKerjaModule } from "../regu-kerja.factory";
 
 import { EndMemberDialog } from "./EndMemberDialog";
-import { MembersTable } from "./MembersTable";
+import { MembersTable, type TodayShift } from "./MembersTable";
 import { ReguLokasiCard } from "./ReguLokasiCard";
 import { RotationPreview } from "./RotationPreview";
 
@@ -49,6 +49,19 @@ export function ReguKerjaDetailPage({ id }: { id: string }) {
   if (failed || !group || !pattern || !shifts.data || !holidays.data) {
     return <PageError message={failed?.error ?? "Regu kerja tidak ditemukan."} />;
   }
+
+  // Shift hari ini per anggota (kolom Shift Hari Ini), dihitung dari pola & rotasi regu seperti pratinjau rotasi.
+  const today = toDateText(new Date());
+  const shiftToday = (member: GroupMemberResource): TodayShift => {
+    const result = shiftOnDate(
+      { rotation_mode: group.rotation_mode, rotate_every_days: group.rotate_every_days, anchor_date: group.anchor_date },
+      pattern,
+      { id: member.id, employee_id: member.employee.id, start_slot_id: member.start_slot.id, start_date: member.start_date, end_date: member.end_date },
+      today,
+    );
+    if (!result) return null;
+    return shifts.data?.find((shift) => shift.id === result.shiftId) ?? "off";
+  };
 
   // Kunci pratinjau: berubah setiap kali anggota berubah, supaya proyeksinya dihitung ulang.
   const previewKey = group.members.map((member) => `${member.id}:${member.end_date}`).join("|");
@@ -114,8 +127,8 @@ export function ReguKerjaDetailPage({ id }: { id: string }) {
         <CardHeader>
           <CardTitle>Anggota</CardTitle>
           <CardDescription>
-            Slot awal = slot saat bergabung. Untuk mengganti orang: akhiri keanggotaan yang lama, lalu lewat Kelola
-            Anggota tambahkan pengganti di slot yang kosong.
+            Shift hari ini ({formatDayName(today)}, {formatDate(today)}) mengikuti pola dan rotasi regu. Untuk mengganti orang:
+            akhiri keanggotaan yang lama, lalu tambahkan pengganti lewat Kelola Anggota.
           </CardDescription>
           <CardAction>
             <Button size="sm" asChild>
@@ -127,7 +140,7 @@ export function ReguKerjaDetailPage({ id }: { id: string }) {
           </CardAction>
         </CardHeader>
         <CardContent>
-          <MembersTable members={group.members} onEnd={setEndingMember} />
+          <MembersTable members={group.members} shiftToday={shiftToday} onEnd={setEndingMember} />
         </CardContent>
       </Card>
 

@@ -2,8 +2,8 @@
  * DATA CONTOH (MOCK) ATUR ATASAN — pengganti backend selama AUTH_MOCK=true.
  *
  * Dipanggil oleh route handler:
- *   - POST /api/position-assignments/supervisors              (ubah atasan, satu atau banyak sekaligus)
- *   - GET  /api/position-assignments/{id}/supervisor-history  (riwayat atasan satu penugasan)
+ *   - POST /api/employee-positions/supervisors              (ubah atasan, satu atau banyak sekaligus)
+ *   - GET  /api/employee-positions/{id}/supervisor-history  (riwayat atasan satu penugasan)
  *
  * Mengubah atasan TIDAK butuh SK, tapi setiap perubahan dicatat di riwayat atasan.
  * Aturan calon atasan sama dengan di browser (lihat canBeSupervisor di assignment-rules.ts).
@@ -20,7 +20,7 @@ import { createId, getStore, toAssignmentResource, toSupervisorChangeResource } 
 const MANUAL_SOURCE = "Manual";
 
 /**
- * Pengganti backend `POST /position-assignments/supervisors`.
+ * Pengganti backend `POST /employee-positions/supervisors`.
  * Penugasan yang atasannya memang sudah sama dilewati (tidak dicatat di riwayat).
  *
  * @param changedBy  nama pengguna yang sedang login
@@ -53,7 +53,7 @@ export function mockChangeSupervisors(
   return success(`Atasan ${changed.length} karyawan berhasil diubah.`, changed.map(toAssignmentResource));
 }
 
-/** Pengganti backend `GET /position-assignments/{id}/supervisor-history`. Terbaru di atas. */
+/** Pengganti backend `GET /employee-positions/{id}/supervisor-history`. Terbaru di atas. */
 export function mockGetSupervisorHistory(assignmentId: string): MockResult<SupervisorChangeResource[] | null> {
   const { assignments, supervisorChanges } = getStore();
   if (!assignments.some((item) => item.id === assignmentId)) return failure(404, "Penugasan jabatan tidak ditemukan.");

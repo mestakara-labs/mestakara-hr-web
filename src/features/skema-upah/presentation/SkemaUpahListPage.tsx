@@ -147,6 +147,7 @@ export function SkemaUpahListPage() {
               )}
 
               <SkemaUpahTable
+                loading={refreshing}
                 rows={rows}
                 selection={{ selectedIds, onChange: setSelectedIds }}
                 onEdit={openEdit}

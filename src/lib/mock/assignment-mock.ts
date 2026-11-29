@@ -1,7 +1,7 @@
 /**
  * DATA CONTOH (MOCK) JABATAN KARYAWAN (penugasan jabatan) — pengganti backend selama AUTH_MOCK=true.
  *
- * Dipanggil oleh route handler src/app/api/position-assignments/**. Setiap fungsi
+ * Dipanggil oleh route handler src/app/api/employee-positions/**. Setiap fungsi
  * mengembalikan `{ status, body }` (lihat mock-response.ts).
  *
  * Di sini hanya ada fungsi MEMBACA. Penugasan dibuat, diakhiri, dan dibatalkan
@@ -16,7 +16,7 @@ import { getStore, toAssignmentResource } from "./organization-store";
 import { createSamplePdf } from "./sample-pdf";
 
 /**
- * Pengganti backend `GET /position-assignments`. Terbaru (TMT mulai paling akhir) di atas.
+ * Pengganti backend `GET /employee-positions`. Terbaru (TMT mulai paling akhir) di atas.
  * `employeeId` diisi = hanya penugasan karyawan itu (aktif maupun riwayat).
  */
 export function mockListAssignments(employeeId: string | null = null): MockResult<AssignmentResource[]> {
@@ -27,7 +27,7 @@ export function mockListAssignments(employeeId: string | null = null): MockResul
   return success("Daftar penugasan jabatan", assignments.map(toAssignmentResource));
 }
 
-/** Pengganti backend `GET /position-assignments/{id}`. */
+/** Pengganti backend `GET /employee-positions/{id}`. */
 export function mockGetAssignment(id: string): MockResult<AssignmentResource | null> {
   const assignment = getStore().assignments.find((item) => item.id === id);
   if (!assignment) return failure(404, "Penugasan jabatan tidak ditemukan.");
@@ -43,7 +43,7 @@ export interface DecreeFileContent {
 }
 
 /**
- * Pengganti backend `GET /position-assignments/{id}/decree-file`: isi file dokumen dasar.
+ * Pengganti backend `GET /employee-positions/{id}/decree-file`: isi file dokumen dasar.
  * Dokumen contoh (tanpa file sungguhan) diganti dengan PDF contoh berisi nomor dokumennya.
  * null = penugasan tidak ditemukan, atau belum punya file dokumen.
  */

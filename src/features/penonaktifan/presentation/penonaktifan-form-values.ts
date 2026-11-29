@@ -209,7 +209,7 @@ export function stepOfError(field: string): number {
 // ---------------------------------------------------------------------------
 
 /**
- * Isian wizard -> FormData (multipart) untuk /api/employee-terminations:
+ * Isian wizard -> FormData (multipart) untuk /api/employee-deactivations:
  *   - isian teks + items (JSON)
  *   - action: "draft" / "submit"
  *   - file baru: document_file (kolektif), document_file_<id item> (per orang); keep_* = file lama dipertahankan

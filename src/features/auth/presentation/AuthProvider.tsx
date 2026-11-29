@@ -14,6 +14,8 @@ interface AuthContextValue {
   /** Dipanggil halaman login setelah login berhasil, supaya data user langsung tersedia. */
   setUser: (user: AuthUser) => void;
   logout: () => Promise<void>;
+  /** true setelah user menekan Keluar (bukan karena sesi habis): halaman login tidak perlu mengingat halaman terakhir. */
+  signedOut: boolean;
   /** Apakah user yang login boleh melakukan `ability`? Cth. `can(ABILITY.masterManage)` */
   can: (ability: Ability) => boolean;
 }
@@ -29,6 +31,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signedOut, setSignedOut] = useState(false);
 
   // Saat aplikasi pertama dibuka: tanyakan ke server siapa user yang login.
   useEffect(() => {
@@ -58,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function saveLoggedInUser(loggedInUser: AuthUser) {
     setUser(loggedInUser);
+    setSignedOut(false);
     setLoading(false);
   }
 
@@ -69,13 +73,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // user tetap dikeluarkan dari tampilan.
       console.error("Logout gagal dikirim ke server:", error);
     } finally {
+      setSignedOut(true);
       setUser(null);
     }
   }
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, setUser: saveLoggedInUser, logout, can: (ability) => userCan(user, ability) }}
+      value={{ user, loading, setUser: saveLoggedInUser, logout, signedOut, can: (ability) => userCan(user, ability) }}
     >
       {children}
     </AuthContext.Provider>

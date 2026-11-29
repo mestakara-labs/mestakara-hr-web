@@ -125,7 +125,7 @@ export function CreateAccountDialog({
               options={candidates.map((row) => ({
                 value: row.employee.id,
                 label: row.employee.name,
-                hint: [shortEmploymentStatus(row.employee.employment_status), row.employee.position_title, row.employee.sub_unit_name]
+                hint: [shortEmploymentStatus(row.employee.employment_status), row.employee.position_title, row.employee.sub_unit?.name]
                   .filter(Boolean)
                   .join(" · "),
               }))}

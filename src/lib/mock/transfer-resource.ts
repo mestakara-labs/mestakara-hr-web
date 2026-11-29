@@ -16,9 +16,9 @@ import { getStore, toObjectName, toSupervisorList } from "./organization-store";
 import { toSignerResource } from "./status-document-mock";
 import { itemIdOfRef, planSupervisorChanges, type PlanItem } from "./transfer-plan";
 
-/** Alamat file mock usulan mutasi (lihat route /api/transfers/{id}/documents). */
+/** Alamat file mock usulan mutasi (lihat route /api/employee-transfers/{id}/documents). */
 export function transferDocumentUrl(transferId: string, query: string): string {
-  return `/api/transfers/${transferId}/documents?${query}`;
+  return `/api/employee-transfers/${transferId}/documents?${query}`;
 }
 
 /** Usulan siap dikirim ke browser. */
@@ -144,7 +144,7 @@ function toTransferSupervisorChanges(transfer: TransferRecord): TransferSupervis
 
 /**
  * Perkiraan perubahan atasan untuk sekumpulan item (belum disimpan pun bisa).
- * Dipakai detail usulan yang belum berlaku, dan POST /api/transfers/preview.
+ * Dipakai detail usulan yang belum berlaku, dan POST /api/employee-transfers/preview.
  */
 export function previewSupervisorChanges(items: (PlanItem & Pick<TransferItemRecord, "employee_id">)[]) {
   const { assignments } = getStore();

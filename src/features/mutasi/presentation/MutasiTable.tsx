@@ -26,6 +26,8 @@ const col = createDataTableColumnHelper<TransferResource>();
  *      | Status (filter) | Dibuat (urut) | Aksi
  */
 const transferTableConfig = defineTableConfig<TransferResource>({
+  // Kolom Karyawan (beserta kolom di depannya) dibekukan saat tabel digeser.
+  freezeColumn: "employees",
   getRowId: (transfer) => transfer.id,
   emptyMessage: "Belum ada usulan mutasi yang cocok dengan pencarian atau filter.",
   tableClassName: "min-w-240",

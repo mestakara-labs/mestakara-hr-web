@@ -10,6 +10,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { toast } from "@mestakara/ui/sonner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
 
+import { useFrozenTable } from "@/components/shared/data-table";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { InfoPanel, InfoRow } from "@/components/shared/InfoPanel";
@@ -51,6 +52,8 @@ type UploadTarget = { kind: "sk" } | { kind: "petikan"; item: TransferItemResour
  *   Perubahan atasan otomatis
  */
 export function MutasiDetailPage({ id }: { id: string }) {
+  // Kolom nama karyawan (dan No) dibekukan saat tabel digeser.
+  const frozen = useFrozenTable(["employee"], "employee");
   const router = useRouter();
   const { data: transfer, loading, error, reload } = useLoad(() => mutasiModule.repository.get(id), [id]);
 
@@ -226,7 +229,7 @@ export function MutasiDetailPage({ id }: { id: string }) {
             <Table className="min-w-240">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Karyawan</TableHead>
+                  <TableHead {...frozen.head("employee", "min-w-56")}>Karyawan</TableHead>
                   <TableHead>Dari</TableHead>
                   <TableHead>Ke</TableHead>
                   <TableHead>Job Grade</TableHead>
@@ -238,7 +241,7 @@ export function MutasiDetailPage({ id }: { id: string }) {
               <TableBody>
                 {transfer.items.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell>
+                    <TableCell {...frozen.cell("employee")}>
                       <p className="font-medium text-fg-heading">{item.employee.name}</p>
                       <p className="typo-body-s text-fg-tertiary">NIK {item.employee.nik ?? "-"}</p>
                     </TableCell>

@@ -17,7 +17,7 @@ import { hasStoredDocument, toDocumentResource } from "./status-document-mock";
 /** Alamat file dokumen usulan: kolektif (tanpa item) atau per orang. */
 export function activationFileUrl(activationId: string, itemId: string | null): string {
   const query = itemId ? `?item=${encodeURIComponent(itemId)}` : "";
-  return `/api/employee-activations/${activationId}/files${query}`;
+  return `/api/employee-additions/${activationId}/files${query}`;
 }
 
 export function toActivationResource(activation: ActivationRecord): ActivationResource {

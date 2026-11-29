@@ -1,5 +1,5 @@
 /**
- * ISI KONTRAK UserAccountRepository lewat route handler /api/users (diteruskan ke mock atau Laravel).
+ * ISI KONTRAK UserAccountRepository lewat route handler /api/admin-accounts (diteruskan ke mock atau Laravel).
  *
  *   const repository = createUserAccountApiRepository(httpClient);
  *   const accounts = await repository.list();
@@ -9,7 +9,7 @@ import type { HttpClient } from "@/lib/http-client";
 import type { UserAccountResource } from "../domain/user-account";
 import type { UserAccountRepository } from "../domain/user-account-repository";
 
-const BASE_PATH = "/api/users";
+const BASE_PATH = "/api/admin-accounts";
 
 export function createUserAccountApiRepository(http: HttpClient): UserAccountRepository {
   return {

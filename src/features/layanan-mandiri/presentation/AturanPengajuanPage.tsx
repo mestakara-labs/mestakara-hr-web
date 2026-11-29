@@ -156,7 +156,7 @@ function SettingsForm({ initial, onSaved }: { initial: SelfServiceSettings; onSa
         </div>
       </Section>
 
-      <Section title="Persetujuan" description="Atasan dicari dari relasi jabatan (seluruh keturunan, naik satu level bila penugasan atasan berakhir), lalu diverifikasi Admin SDM.">
+      <Section title="Persetujuan" description="Atasan dicari dari relasi jabatan (seluruh keturunan, naik satu level bila penugasan atasan berakhir), lalu diverifikasi Superadmin.">
         <div className="max-w-md">
           <NumberField
             id="supervisor_reminder_days"

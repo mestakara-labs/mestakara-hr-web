@@ -33,11 +33,11 @@ export function AkunListPage() {
   return (
     <>
       <PageHeader
-        title="Manajemen Akun"
-        description="Akun login Admin SDM dan Admin Sub Unit. Admin Sub Unit hanya mengelola data sub unitnya."
+        title="Manajemen Role"
+        description="Akun login Superadmin dan Admin Sub Unit. Admin Sub Unit hanya mengelola data sub unitnya."
         action={
           <Button asChild>
-            <Link href="/dashboard/akun/create">
+            <Link href="/dashboard/manajemen-role/create">
               <Plus />
               Tambah Akun
             </Link>

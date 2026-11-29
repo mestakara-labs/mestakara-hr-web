@@ -4,6 +4,8 @@
  *
  * Dipisah dari file tampilan (PengaturanLemburForm.tsx) supaya file tampilan tetap pendek.
  */
+import { toHourMinute } from "@/lib/time";
+
 import type { OvertimeSettingResource, OvertimeSettingValues } from "../domain/overtime-setting";
 
 /** Isian angka dalam bentuk teks. */
@@ -42,7 +44,7 @@ export function toForm(setting: OvertimeSettingResource): PengaturanLemburFormVa
 
   return {
     ...numbers,
-    dw_default_start_time: setting.dw_default_start_time,
+    dw_default_start_time: toHourMinute(setting.dw_default_start_time),
     // Uraian bawaan belum pernah diisi admin -> null dari server.
     dw_default_description: setting.dw_default_description ?? "",
   };
@@ -54,7 +56,7 @@ export function toPayload(values: PengaturanLemburFormValues): OvertimeSettingVa
 
   return {
     ...numbers,
-    dw_default_start_time: values.dw_default_start_time,
+    dw_default_start_time: toHourMinute(values.dw_default_start_time),
     dw_default_description: values.dw_default_description.trim(),
   };
 }

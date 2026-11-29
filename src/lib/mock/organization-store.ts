@@ -291,7 +291,7 @@ export function toAssignmentResource(assignment: AssignmentRecord): AssignmentRe
     decree_number: assignment.decree_number,
     decree_date: assignment.decree_date,
     decree_file: assignment.decree_file,
-    decree_file_url: assignment.decree_file ? `/api/position-assignments/${assignment.id}/decree-file` : null,
+    decree_file_url: assignment.decree_file ? `/api/employee-positions/${assignment.id}/decree-file` : null,
     notes: assignment.notes,
   };
 }

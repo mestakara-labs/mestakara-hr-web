@@ -86,7 +86,7 @@ export interface TransferItemResource {
   new_assignment_id: string | null;
 }
 
-/** Satu usulan mutasi, seperti yang dikirim GET /api/transfers. */
+/** Satu usulan mutasi, seperti yang dikirim GET /api/employee-transfers. */
 export interface TransferResource {
   id: string;
   /** "Penempatan Awal", "Rotasi", "Promosi", "Demosi", atau "Penugasan Sementara" */
@@ -194,7 +194,7 @@ export interface TransferPayload extends BasisDocumentText, SignerValues {
   items: TransferItemPayload[];
 }
 
-/** Hasil POST /api/transfers/preview: perkiraan perubahan atasan sebelum disimpan. */
+/** Hasil POST /api/employee-transfers/preview: perkiraan perubahan atasan sebelum disimpan. */
 export interface TransferPreviewResource {
   supervisor_changes: TransferSupervisorChange[];
   /**
@@ -205,7 +205,7 @@ export interface TransferPreviewResource {
 }
 
 /**
- * Isian POST /api/transfers/preview: hanya bagian karyawan yang berpengaruh
+ * Isian POST /api/employee-transfers/preview: hanya bagian karyawan yang berpengaruh
  * pada perkiraan perubahan atasan.
  */
 export interface TransferPreviewPayload {
@@ -213,7 +213,7 @@ export interface TransferPreviewPayload {
 }
 
 /**
- * Pilihan file dokumen usulan: GET /api/transfers/{id}/documents?type=...&item=...&format=...
+ * Pilihan file dokumen usulan: GET /api/employee-transfers/{id}/documents?type=...&item=...&format=...
  *
  *   { type: "sk", format: "pdf" }                  SK kolektif
  *   { type: "petikan", item: "{id}", format: "doc" } petikan SK satu karyawan

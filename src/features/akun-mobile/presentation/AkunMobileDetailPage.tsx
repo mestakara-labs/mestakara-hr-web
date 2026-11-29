@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Ban, ChevronLeft, CircleCheck, CircleX, KeyRound, Pencil, ShieldCheck, Smartphone, Unlink, UserCheck, UserX } from "lucide-react";
+import { Ban, ChevronLeft, KeyRound, Pencil, Smartphone, Unlink, UserCheck, UserX } from "lucide-react";
 import { Badge } from "@mestakara/ui/badge";
 import { Button } from "@mestakara/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@mestakara/ui/card";
@@ -19,7 +19,6 @@ import { formatDate, formatDateTime } from "@/lib/date";
 import { ApiError } from "@/lib/http-client";
 
 import { akunMobileModule } from "../akun-mobile.factory";
-import type { MobileAccountDetail } from "../domain/mobile-account";
 import {
   MOBILE_ACCOUNT_STATUS_LABEL,
   MOBILE_ACCOUNT_STATUS_TONE,
@@ -34,9 +33,11 @@ type OpenDialog = "none" | "reset" | "unbind" | "revoke" | "username" | "toggle-
  * Halaman DETAIL AKUN (desain figcraft "Akun & Perangkat – Detail Akun"):
  *
  *   [←] Nama karyawan  [Casual] [Aktif]                     [Reset Kata Sandi] [Nonaktifkan Akun]
- *   ┌ Pengenal Login ─────────────── [Ubah] ┐  ┌ Kemampuan di Aplikasi ┐
- *   ┌ Perangkat Terikat ── [Cabut Token] [Lepas Ikatan HP] ┐  ┌ Ringkasan Absen Bulan Ini ┐
- *   ┌ Riwayat Akun & Perangkat ┐
+ *   ┌ Pengenal Login ─────── [Ubah] ┐  ┌ Perangkat Terikat ── [Cabut Token] [Lepas Ikatan HP] ┐
+ *   └───────────────────────────────┘  └──────────────────────────────────────────────────────┘
+ *   ┌ Riwayat Akun & Perangkat (selebar halaman) ─────────────────────────────────────────────┐
+ *
+ * Desain v2: kartu "Kemampuan di Aplikasi" dan "Ringkasan Absen Bulan Ini" dihapus; dua kartu atas berdampingan.
  *
  * Reset sandi / lepas HP / cabut token: Admin SDM & Admin Sub Unit (akun-mobile.bantu).
  * Ubah username & aktif/nonaktif: Admin SDM (akun-mobile.kelola).
@@ -91,7 +92,7 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
               <Badge variant={MOBILE_ACCOUNT_STATUS_TONE[status]}>{MOBILE_ACCOUNT_STATUS_LABEL[status]}</Badge>
             </div>
             <p className="mt-1 typo-body-m text-fg-secondary">
-              {[detail.employee.nik && `NIK ${detail.employee.nik}`, detail.employee.position_title, detail.employee.sub_unit_name]
+              {[detail.employee.nik && `NIK ${detail.employee.nik}`, detail.employee.position_title, detail.employee.sub_unit?.name]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
@@ -119,62 +120,63 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
         </div>
       </div>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[1fr_24rem]">
-        <div className="flex flex-col gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Pengenal Login</CardTitle>
-              <CardDescription>
-                Boleh login dengan salah satu pengenal ini + kata sandi. Semua harus unik di antara semua akun.
-              </CardDescription>
-              {canManage && (
-                <CardAction>
-                  <Button variant="outline" size="sm" onClick={() => setDialog("username")}>
-                    <Pencil />
-                    Ubah
-                  </Button>
-                </CardAction>
-              )}
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2">
-              <InfoPanel>
-                <InfoRow label="Email">{detail.account.email}</InfoRow>
-                <InfoRow label="NIK">{detail.employee.nik}</InfoRow>
-                <InfoRow label="No. Registrasi">{detail.employee.registration_number}</InfoRow>
-                <InfoRow label="Username">{detail.account.username}</InfoRow>
-              </InfoPanel>
-              <p className="typo-body-s text-fg-tertiary">
-                Email, NIK, dan No. Registrasi terisi otomatis dari Data Karyawan dan ikut berubah bila data karyawan diubah.
-              </p>
-            </CardContent>
-          </Card>
+      <div className="grid items-stretch gap-5 xl:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Pengenal Login</CardTitle>
+            <CardDescription>
+              Boleh login dengan salah satu pengenal ini + kata sandi. Semua harus unik di antara semua akun.
+            </CardDescription>
+            {canManage && (
+              <CardAction>
+                <Button variant="outline" size="sm" onClick={() => setDialog("username")}>
+                  <Pencil />
+                  Ubah
+                </Button>
+              </CardAction>
+            )}
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            <InfoPanel>
+              <InfoRow label="Email">{detail.account.email}</InfoRow>
+              <InfoRow label="NIK">{detail.employee.nik}</InfoRow>
+              <InfoRow label="No. Registrasi">{detail.employee.registration_number}</InfoRow>
+              <InfoRow label="Username">{detail.account.username}</InfoRow>
+            </InfoPanel>
+            <p className="typo-body-s text-fg-tertiary">
+              Email, NIK, dan No. Registrasi terisi otomatis dari Data Karyawan dan ikut berubah bila data karyawan diubah.
+            </p>
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Perangkat Terikat</CardTitle>
-              <CardDescription>Satu akun hanya aktif di satu HP. Login dari HP lain ditolak.</CardDescription>
-              {canAssist && detail.device && (
-                <CardAction className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setDialog("revoke")}>
-                    <Ban />
-                    Cabut Token
-                  </Button>
-                  <Button variant="outline" size="sm" className="text-fg-danger" onClick={() => setDialog("unbind")}>
-                    <Unlink />
-                    Lepas Ikatan HP
-                  </Button>
-                </CardAction>
-              )}
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              {detail.device ? (
-                <div className="flex flex-wrap items-center gap-4 rounded-xl bg-subtle p-4">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-surface text-fg-brand">
-                    <Smartphone className="size-5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="typo-h3 text-fg-heading">{detail.device.name}</p>
-                    <p className="typo-body-s text-fg-secondary">
+        <Card>
+          <CardHeader>
+            <CardTitle>Perangkat Terikat</CardTitle>
+            <CardDescription>Satu akun hanya aktif di satu HP. Login dari HP lain ditolak.</CardDescription>
+            {canAssist && detail.device && (
+              <CardAction className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => setDialog("revoke")}>
+                  <Ban />
+                  Cabut Token
+                </Button>
+                <Button variant="outline" size="sm" className="text-fg-danger" onClick={() => setDialog("unbind")}>
+                  <Unlink />
+                  Lepas Ikatan HP
+                </Button>
+              </CardAction>
+            )}
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {detail.device ? (
+              // Kartu setengah lebar (desain v2): nama & spesifikasi di atas, dua tanggal berdampingan di bawahnya.
+              <div className="flex items-start gap-4 rounded-xl bg-subtle p-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface text-fg-brand">
+                  <Smartphone className="size-5" />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col gap-3">
+                  <div>
+                    <p className="typo-label-l break-words text-fg-heading">{detail.device.name}</p>
+                    <p className="typo-body-s break-words text-fg-secondary">
                       {[
                         [detail.device.platform, detail.device.os_version].filter(Boolean).join(" "),
                         `device_id ${detail.device.device_id}`,
@@ -184,100 +186,77 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
                         .join(" · ")}
                     </p>
                   </div>
-                  <div className="typo-body-s">
-                    <p className="text-fg-tertiary">Terikat sejak</p>
-                    <p className="text-fg-primary">{formatDateTime(detail.device.bound_at)}</p>
-                  </div>
-                  <div className="typo-body-s">
-                    <p className="text-fg-tertiary">Sinkron terakhir</p>
-                    <p className="text-fg-primary">{detail.device.last_seen_at ? formatDateTime(detail.device.last_seen_at) : "-"}</p>
+                  <div className="grid gap-3 typo-body-s sm:grid-cols-2">
+                    <div>
+                      <p className="text-fg-tertiary">Terikat sejak</p>
+                      <p className="text-fg-link">{formatDateTime(detail.device.bound_at)}</p>
+                    </div>
+                    <div>
+                      <p className="text-fg-tertiary">Sinkron terakhir</p>
+                      <p className="text-fg-link">{detail.device.last_seen_at ? formatDateTime(detail.device.last_seen_at) : "-"}</p>
+                    </div>
                   </div>
                 </div>
-              ) : (
-                <p className="rounded-lg border border-dashed border-border p-4 text-center typo-body-s text-fg-tertiary">
-                  {status === "awaiting_device" && detail.last_unbound
-                    ? `Ikatan ${detail.last_unbound.device_name} dilepas ${formatDateTime(detail.last_unbound.unbound_at)}. Menunggu login dari HP baru.`
-                    : "Belum ada HP terikat. Akun terikat otomatis ke HP pertama yang dipakai login."}
-                </p>
-              )}
-              <InfoPanel>
-                <InfoRow label="Refresh token">
-                  {detail.tokens?.refresh_expires_at
-                    ? `Aktif · kedaluwarsa ${formatDate(detail.tokens.refresh_expires_at.slice(0, 10))}`
-                    : "Tidak ada token aktif"}
-                </InfoRow>
-                <InfoRow label="Access token">1 jam (otomatis diperbarui)</InfoRow>
-                <InfoRow label="Absen tertunda di HP">
-                  {detail.pending_events
-                    ? `${detail.pending_events.count} · dilaporkan HP ${formatDateTime(detail.pending_events.reported_at)}`
-                    : "Belum ada laporan dari HP"}
-                </InfoRow>
-                <InfoRow label="Lokasi kerja dikirim ke HP">{detail.cached_locations_count} lokasi</InfoRow>
-              </InfoPanel>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Riwayat Akun & Perangkat</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {detail.history.length === 0 ? (
-                <p className="py-4 text-center typo-body-s text-fg-tertiary">Belum ada riwayat.</p>
-              ) : (
-                <Table className="min-w-160">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Waktu</TableHead>
-                      <TableHead>Aktivitas</TableHead>
-                      <TableHead>Perangkat</TableHead>
-                      <TableHead>Oleh</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {detail.history.map((item, index) => (
-                      <TableRow key={`${item.created_at}-${index}`}>
-                        <TableCell className="whitespace-nowrap">{formatDateTime(item.created_at)}</TableCell>
-                        <TableCell>
-                          {item.label}
-                          {item.note && <span className="block typo-body-s text-fg-tertiary">{item.note}</span>}
-                        </TableCell>
-                        <TableCell>{item.device_name ?? "-"}</TableCell>
-                        <TableCell>{item.actor_name ?? "Sistem"}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="flex flex-col gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Kemampuan di Aplikasi</CardTitle>
-              <CardDescription>Dihitung dari data saat login (tidak disimpan sebagai peran).</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <CapabilityList detail={detail} />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Ringkasan Absen Bulan Ini</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <InfoPanel>
-                <InfoRow label="Hari hadir">{detail.month_summary.present_days} hari</InfoRow>
-                <InfoRow label="Menit telat">{detail.month_summary.late_minutes} menit</InfoRow>
-                <InfoRow label="Di luar area">{detail.month_summary.outside_area_count} absen</InfoRow>
-                <InfoRow label="Absen bawahan dicatat">{detail.month_summary.subordinate_events_recorded} absen</InfoRow>
-              </InfoPanel>
-            </CardContent>
-          </Card>
-        </div>
+              </div>
+            ) : (
+              <p className="rounded-lg border border-dashed border-border p-4 text-center typo-body-s text-fg-tertiary">
+                {status === "awaiting_device" && detail.last_unbound
+                  ? `Ikatan ${detail.last_unbound.device_name} dilepas ${formatDateTime(detail.last_unbound.unbound_at)}. Menunggu login dari HP baru.`
+                  : "Belum ada HP terikat. Akun terikat otomatis ke HP pertama yang dipakai login."}
+              </p>
+            )}
+            <InfoPanel>
+              <InfoRow label="Refresh token">
+                {detail.tokens?.refresh_expires_at
+                  ? `Aktif · kedaluwarsa ${formatDate(detail.tokens.refresh_expires_at.slice(0, 10))}`
+                  : "Tidak ada token aktif"}
+              </InfoRow>
+              <InfoRow label="Access token">1 jam (otomatis diperbarui)</InfoRow>
+              <InfoRow label="Absen tertunda di HP">
+                {detail.pending_events
+                  ? `${detail.pending_events.count} · dilaporkan HP ${formatDateTime(detail.pending_events.reported_at)}`
+                  : "Belum ada laporan dari HP"}
+              </InfoRow>
+              <InfoRow label="Lokasi kerja dikirim ke HP">{detail.cached_locations_count} lokasi</InfoRow>
+            </InfoPanel>
+          </CardContent>
+        </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Riwayat Akun & Perangkat</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {detail.history.length === 0 ? (
+            <p className="py-4 text-center typo-body-s text-fg-tertiary">Belum ada riwayat.</p>
+          ) : (
+            <Table className="min-w-160">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Waktu</TableHead>
+                  <TableHead>Aktivitas</TableHead>
+                  <TableHead>Perangkat</TableHead>
+                  <TableHead>Oleh</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {detail.history.map((item, index) => (
+                  <TableRow key={`${item.created_at}-${index}`}>
+                    <TableCell className="whitespace-nowrap">{formatDateTime(item.created_at)}</TableCell>
+                    <TableCell>
+                      {item.label}
+                      {item.note && <span className="block typo-body-s text-fg-tertiary">{item.note}</span>}
+                    </TableCell>
+                    <TableCell>{item.device_name ?? "-"}</TableCell>
+                    <TableCell>{item.actor_name ?? "Sistem"}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
       {dialog === "reset" && (
         <ResetPasswordDialog
@@ -346,45 +325,5 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
         onCancel={() => setDialog("none")}
       />
     </div>
-  );
-}
-
-/** Daftar kemampuan dengan tanda centang / silang. */
-function CapabilityList({ detail }: { detail: MobileAccountDetail }) {
-  const { capabilities } = detail;
-  const items = [
-    { label: "Absen untuk diri sendiri", note: "Status Karyawan Casual", on: capabilities.clock_self },
-    {
-      label: "Absen untuk bawahan",
-      note: capabilities.subordinate_count > 0 ? `${capabilities.subordinate_count} bawahan Casual aktif (seluruh keturunan)` : "Tidak punya bawahan Casual",
-      on: capabilities.clock_subordinates,
-    },
-    { label: "Mood & curhat", note: "Sama dengan absen sendiri", on: capabilities.clock_self },
-    { label: "Persetujuan pengajuan", note: "Tahap 2 · punya bawahan aktif", on: capabilities.approve },
-    { label: "Layanan mandiri", note: "Tahap 2 · upah, lembur, izin & cuti", on: capabilities.self_service },
-  ];
-
-  return (
-    <ul className="flex flex-col gap-3">
-      {items.map((item) => (
-        <li key={item.label} className="flex items-start gap-2.5">
-          {item.on ? (
-            <CircleCheck className="mt-0.5 size-4.5 shrink-0 text-fg-brand" />
-          ) : (
-            <CircleX className="mt-0.5 size-4.5 shrink-0 text-fg-tertiary" />
-          )}
-          <div>
-            <p className={item.on ? "typo-label-m text-fg-heading" : "typo-label-m text-fg-tertiary"}>{item.label}</p>
-            <p className="typo-body-s text-fg-tertiary">{item.note}</p>
-          </div>
-        </li>
-      ))}
-      {!capabilities.clock_self && !capabilities.clock_subordinates && (
-        <li className="flex items-start gap-2.5 rounded-lg bg-subtle p-3 typo-body-s text-fg-secondary">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-          Akun ini bisa login, tetapi tidak memiliki fitur absen. Karyawan Tetap & PKWT absen di aplikasi absen khusus.
-        </li>
-      )}
-    </ul>
   );
 }

@@ -77,7 +77,7 @@ export interface ActivationItemResource {
   notes: string | null;
 }
 
-/** Satu usulan penambahan, seperti yang dikirim GET /api/employee-activations. */
+/** Satu usulan penambahan, seperti yang dikirim GET /api/employee-additions. */
 export interface ActivationResource {
   id: string;
   /** "Draf", "Berlaku", atau "Dibatalkan" */
@@ -164,7 +164,7 @@ export interface EmployeeStatusEvent {
   document: StatusDocumentResource | null;
 }
 
-/** Pilihan file dokumen dasar: GET /api/employee-activations/{id}/files?item=... (tanpa item = dokumen kolektif). */
+/** Pilihan file dokumen dasar: GET /api/employee-additions/{id}/files?item=... (tanpa item = dokumen kolektif). */
 export interface ActivationFileParams {
   /** Id item karyawan, untuk dokumen per orang. */
   item?: string;

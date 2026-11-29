@@ -1,6 +1,6 @@
 /**
  * ISI KONTRAK TransferRepository: mengambil & mengirim data usulan mutasi lewat
- * route handler /api/transfers (yang meneruskannya ke mock atau Laravel).
+ * route handler /api/employee-transfers (yang meneruskannya ke mock atau Laravel).
  *
  * `http` disuntikkan dari luar (lihat mutasi.factory.ts), supaya saat dites
  * bisa diganti dengan klien palsu tanpa server.
@@ -13,7 +13,7 @@ import { withQuery, type HttpClient } from "@/lib/http-client";
 import type { TransferPreviewResource, TransferResource } from "../domain/transfer";
 import type { TransferRepository } from "../domain/transfer-repository";
 
-const BASE_PATH = "/api/transfers";
+const BASE_PATH = "/api/employee-transfers";
 
 export function createTransferApiRepository(http: HttpClient): TransferRepository {
   return {

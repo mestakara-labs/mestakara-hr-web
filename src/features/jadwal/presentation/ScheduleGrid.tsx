@@ -69,7 +69,7 @@ export function ScheduleGrid({ dates, rows, shifts, holidays, vacanciesByDate }:
       <table className="border-collapse typo-body-s">
         <thead>
           <tr>
-            <th className="sticky left-0 z-10 min-w-48 border-b border-border bg-surface px-3 py-2 text-left font-medium text-fg-secondary">
+            <th className="md:sticky left-0 z-10 min-w-48 border-b border-border bg-surface px-3 py-2 text-left font-medium text-fg-secondary">
               Karyawan
             </th>
             {dates.map((date) => {
@@ -98,7 +98,7 @@ export function ScheduleGrid({ dates, rows, shifts, holidays, vacanciesByDate }:
         <tbody>
           {rows.map((row) => (
             <tr key={row.key}>
-              <td className="sticky left-0 z-10 border-b border-border bg-surface px-3 py-2">
+              <td className="md:sticky left-0 z-10 border-b border-border bg-surface px-3 py-2">
                 <p className="font-medium whitespace-nowrap text-fg-heading">{row.title}</p>
                 {row.subtitle && <div className="text-xs text-fg-tertiary">{row.subtitle}</div>}
               </td>
@@ -115,7 +115,7 @@ export function ScheduleGrid({ dates, rows, shifts, holidays, vacanciesByDate }:
 
           {showVacancies && (
             <tr>
-              <td className="sticky left-0 z-10 bg-surface px-3 py-2 font-medium text-fg-danger">Shift kosong</td>
+              <td className="md:sticky left-0 z-10 bg-surface px-3 py-2 font-medium text-fg-danger">Shift kosong</td>
               {dates.map((date) => (
                 <td
                   key={date}
@@ -136,19 +136,19 @@ export function ScheduleGrid({ dates, rows, shifts, holidays, vacanciesByDate }:
   );
 }
 
-/** Isi satu sel: badge shift (atau L / –), kode slot kecil, dan tanda ubahan manual. */
+/**
+ * Isi satu sel: badge shift (atau L / –) dan tanda ubahan manual. Desain v2 (B.5): sel hanya berisi inisial shift;
+ * kode slot tidak ditulis lagi (masih ada di tooltip sel bila dikirim).
+ */
 function CellContent({ cell, shift }: { cell: ScheduleGridCell; shift: ShiftResource | undefined }) {
   const content = (
-    <span className="relative flex flex-col items-center gap-0.5 px-1 py-1.5">
+    <span className="relative flex flex-col items-center gap-0.5 px-1 py-1.5" title={cell.slotCode && !cell.inactive ? `Slot ${cell.slotCode}` : undefined}>
       {cell.inactive ? (
         <span className="text-fg-tertiary">–</span>
       ) : shift ? (
         <ShiftBadge shift={shift} />
       ) : (
         <span className="text-fg-tertiary">L</span>
-      )}
-      {cell.slotCode && !cell.inactive && (
-        <span className="text-[11px] leading-none text-fg-tertiary">{cell.slotCode.toLowerCase()}</span>
       )}
       {cell.isManual && (
         <span className="absolute top-1 right-1 size-1.5 rounded-full bg-warning" title="Diubah manual" />

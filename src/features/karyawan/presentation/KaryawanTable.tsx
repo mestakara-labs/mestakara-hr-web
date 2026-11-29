@@ -290,6 +290,8 @@ function createKaryawanTableConfig(onDelete: ((employee: EmployeeProfileResource
 }
 
 interface KaryawanTableProps {
+  /** true selama data periode baru dimuat (badan tabel diburamkan) */
+  loading?: boolean;
   employees: EmployeeProfileResource[];
   /** Tanggal acuan Periode Data, "YYYY-MM-DD" */
   referenceDate: string;
@@ -306,10 +308,10 @@ export function selectedActiveStatuses(filters: ColumnFiltersState): string[] {
 }
 
 /** Tabel data karyawan. Cari, filter, urut, dan halaman diurus oleh DataTable. */
-export function KaryawanTable({ employees, referenceDate, onDelete, onFiltersChange }: KaryawanTableProps) {
+export function KaryawanTable({ employees, referenceDate, onDelete, onFiltersChange, loading }: KaryawanTableProps) {
   // Konfigurasi dibuat ulang hanya kalau tanggal acuan berubah (bukan di setiap render).
   // Urutan, filter, dan halaman tabel tetap tersimpan walaupun konfigurasinya dibuat ulang.
   const config = useMemo(() => createKaryawanTableConfig(onDelete, referenceDate), [onDelete, referenceDate]);
 
-  return <DataTable config={config} data={employees} onColumnFiltersChange={onFiltersChange} />;
+  return <DataTable config={config} data={employees} onColumnFiltersChange={onFiltersChange} loading={loading} />;
 }

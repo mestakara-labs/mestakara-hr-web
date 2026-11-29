@@ -8,7 +8,8 @@
 /** Satu anggota regu (aktif maupun riwayat). */
 export interface GroupMemberResource {
   id: string;
-  employee: { id: string; name: string; nik: string | null; photo_url: string | null };
+  /** `employment_status` (mis. "Karyawan Casual") untuk kolom Status Kepegawaian (desain v2 Bagian L; boleh belum dikirim) */
+  employee: { id: string; name: string; nik: string | null; photo_url: string | null; employment_status?: string | null };
   /** Slot saat anggota bergabung */
   start_slot: { id: string; code: string; name: string };
   start_date: string;

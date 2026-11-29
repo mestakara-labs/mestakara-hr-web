@@ -111,7 +111,7 @@ export async function forward(request: NextRequest, endpoint: string) {
  * supaya browser bisa langsung menampilkannya.
  *
  *   export async function GET(request: NextRequest) {
- *     return forwardFile(request, "/position-assignments/12/decree-file");
+ *     return forwardFile(request, "/employee-positions/12/decree-file");
  *   }
  */
 export async function forwardFile(request: NextRequest, endpoint: string) {

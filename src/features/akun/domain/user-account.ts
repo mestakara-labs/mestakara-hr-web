@@ -5,7 +5,7 @@
  * Satu karyawan paling banyak punya satu akun. Kata sandi tidak pernah dikirim ke browser.
  */
 
-/** Satu akun, seperti yang dikirim GET /api/users. */
+/** Satu akun, seperti yang dikirim GET /api/admin-accounts. */
 export interface UserAccountResource {
   id: string;
   /** Karyawan pemilik akun. null = akun awal (seeder) yang belum ditautkan. */

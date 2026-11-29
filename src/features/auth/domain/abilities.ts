@@ -9,15 +9,31 @@
  * Kontrak lengkap: docs/prompt-backend-rbac-objek-tunggal.md (Bagian B).
  */
 
-/** Peran akun login. */
+/** Peran akun login (nilai `role` dari backend). */
 export const USER_ROLE = {
-  /** Super admin Kantor Induk: semua akses, semua sub unit. */
-  adminSdm: "Admin SDM",
+  /**
+   * Superadmin Kantor Induk: semua akses, semua sub unit. Backend mengganti nilainya dari "Admin SDM" menjadi
+   * "Superadmin" pada 23 Nov 2026 (prompt backend desain v2, Keputusan no. 1).
+   */
+  adminSdm: "Superadmin",
   /** Admin satu sub unit: absensi, lembur, jadwal, regu, dan data diri karyawan di sub unitnya. */
   adminSubUnit: "Admin Sub Unit",
 } as const;
 
 export type UserRole = (typeof USER_ROLE)[keyof typeof USER_ROLE];
+
+/** Nilai lama peran Superadmin, masih mungkin ada di data lama (mis. log audit lama atau backend yang belum dimigrasi). */
+const LEGACY_SUPERADMIN_ROLE = "Admin SDM";
+
+/** Nama peran untuk ditampilkan: nilai lama "Admin SDM" juga tampil "Superadmin"; peran lain apa adanya. */
+export function roleLabel(role: string): string {
+  return role === LEGACY_SUPERADMIN_ROLE ? USER_ROLE.adminSdm : role;
+}
+
+/** Apakah peran ini Superadmin? Menerima nilai baru "Superadmin" dan nilai lama "Admin SDM". */
+export function isSuperadminRole(role: string | null | undefined): boolean {
+  return role === USER_ROLE.adminSdm || role === LEGACY_SUPERADMIN_ROLE;
+}
 
 /** Semua kemampuan yang dikenal front end. */
 export const ABILITY = {
@@ -70,6 +86,19 @@ export const ABILITY = {
   requestVerify: "pengajuan.verifikasi",
   /** Jenis izin & cuti, aturan pengajuan, rekap izin & cuti, slip upah di aplikasi */
   selfServiceSettings: "layanan-mandiri.atur",
+
+  // --- Desain v2 (prompt backend desain v2, "Hak akses") ---
+
+  /** Rekap Daftar Hadir & Detail Absensi Karyawan (Admin Sub Unit: sub unitnya pada tanggal absen) */
+  attendanceRecapView: "rekap-hadir.lihat",
+  /** Tambah Absen Karyawan (absen manual per karyawan / per regu) dan membatalkannya */
+  manualAttendanceManage: "absen-manual.kelola",
+  /** Approval Lembur: lihat, setujui, tolak, setujui massal (khusus Superadmin) */
+  overtimeApproval: "lembur.approval",
+  /** Menyesuaikan jam lembur yang disetujui (khusus Superadmin) */
+  overtimeAdjust: "lembur.sesuaikan",
+  /** Rekap Lembur + ekspor */
+  overtimeRecap: "lembur.rekap",
 } as const;
 
 export type Ability = (typeof ABILITY)[keyof typeof ABILITY];

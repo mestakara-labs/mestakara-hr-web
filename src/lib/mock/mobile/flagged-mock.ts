@@ -131,7 +131,7 @@ function generate(period: string): FlaggedAttendance[] {
                 letter_number: "ST/AGW/112/XI/2026",
               }
             : null,
-          review: reviews().get(id) ?? { status: pattern.status, note: null, reviewed_by: pattern.status === "reviewed" ? "Admin SDM" : null, reviewed_at: null },
+          review: reviews().get(id) ?? { status: pattern.status, note: null, reviewed_by: pattern.status === "reviewed" ? "Superadmin" : null, reviewed_at: null },
         });
       }
     });
@@ -209,4 +209,18 @@ export function mockDirectCorrection(ids: string[], note: string, actor: AuditAc
   const now = new Date().toISOString();
   for (const id of ids) reviews().set(id, { status: "needs_correction", note: note || null, reviewed_by: actor.name, reviewed_at: now });
   return success(`${ids.length} absen diarahkan ke koreksi manual`, null);
+}
+
+/**
+ * Semua absen bertanda dalam rentang tanggal (gabungan per bulan), untuk ditempel ke baris Rekap Daftar Hadir
+ * (attendance-record-mock.ts) supaya tanda & status tinjauannya sama dengan halaman tinjauan.
+ */
+export function flaggedEventsInRange(dateFrom: string, dateTo: string): FlaggedAttendance[] {
+  const months: string[] = [];
+  for (let month = dateFrom.slice(0, 7); month <= dateTo.slice(0, 7); ) {
+    months.push(month);
+    const [year, number] = month.split("-").map(Number);
+    month = number === 12 ? `${year + 1}-01` : `${year}-${String(number + 1).padStart(2, "0")}`;
+  }
+  return months.flatMap(generate).filter((row) => row.date >= dateFrom && row.date <= dateTo);
 }

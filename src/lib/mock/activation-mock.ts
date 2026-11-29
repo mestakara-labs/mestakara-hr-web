@@ -1,16 +1,16 @@
 /**
  * DATA CONTOH (MOCK) USULAN PENAMBAHAN KARYAWAN — pengganti backend selama AUTH_MOCK=true.
  *
- * Dipanggil oleh route handler src/app/api/employee-activations/**:
+ * Dipanggil oleh route handler src/app/api/employee-additions/**:
  *
- *   GET    /employee-activations                   daftar usulan
- *   POST   /employee-activations                   buat usulan (multipart)
- *   GET    /employee-activations/{id}              detail usulan
- *   PUT    /employee-activations/{id}              ubah usulan Draf (multipart)
- *   DELETE /employee-activations/{id}              hapus usulan Draf
- *   POST   /employee-activations/{id}/documents    unggah / ganti dokumen (usulan Berlaku)
- *   POST   /employee-activations/{id}/cancel       batalkan usulan Berlaku (alasan wajib)
- *   GET    /employee-activations/{id}/files        buka file dokumen (?item= untuk per orang)
+ *   GET    /employee-additions                   daftar usulan
+ *   POST   /employee-additions                   buat usulan (multipart)
+ *   GET    /employee-additions/{id}              detail usulan
+ *   PUT    /employee-additions/{id}              ubah usulan Draf (multipart)
+ *   DELETE /employee-additions/{id}              hapus usulan Draf
+ *   POST   /employee-additions/{id}/documents    unggah / ganti dokumen (usulan Berlaku)
+ *   POST   /employee-additions/{id}/cancel       batalkan usulan Berlaku (alasan wajib)
+ *   GET    /employee-additions/{id}/files        buka file dokumen (?item= untuk per orang)
  *
  * Riwayat status kepegawaian per karyawan ada di status-history-mock.ts.
  *
@@ -72,13 +72,13 @@ type SaveAction = "draft" | "submit";
 // Membaca
 // ---------------------------------------------------------------------------
 
-/** Pengganti backend `GET /employee-activations`. Terbaru di atas. */
+/** Pengganti backend `GET /employee-additions`. Terbaru di atas. */
 export function mockListActivations(): MockResult<ActivationResource[]> {
   const activations = [...getStore().activations].sort((a, b) => b.created_at.localeCompare(a.created_at));
   return success("Daftar usulan penambahan karyawan", activations.map(toActivationResource));
 }
 
-/** Pengganti backend `GET /employee-activations/{id}`. */
+/** Pengganti backend `GET /employee-additions/{id}`. */
 export function mockGetActivation(id: string): MockResult<ActivationResource | null> {
   const activation = findActivation(id);
   if (!activation) return failure(404, "Usulan penambahan tidak ditemukan.");
@@ -90,7 +90,7 @@ export function mockGetActivation(id: string): MockResult<ActivationResource | n
 // Menyimpan
 // ---------------------------------------------------------------------------
 
-/** Pengganti backend `POST /employee-activations`. */
+/** Pengganti backend `POST /employee-additions`. */
 export async function mockCreateActivation(
   form: FormData,
   userName: string,
@@ -123,7 +123,7 @@ export async function mockCreateActivation(
   return success(saveMessage(activation), toActivationResource(activation), 201);
 }
 
-/** Pengganti backend `PUT /employee-activations/{id}`. Hanya usulan Draf. */
+/** Pengganti backend `PUT /employee-additions/{id}`. Hanya usulan Draf. */
 export async function mockUpdateActivation(
   id: string,
   form: FormData,
@@ -146,7 +146,7 @@ export async function mockUpdateActivation(
   return success(saveMessage(activation), toActivationResource(activation));
 }
 
-/** Pengganti backend `DELETE /employee-activations/{id}`. Hanya Draf; draf karyawannya tetap ada (Belum Aktif). */
+/** Pengganti backend `DELETE /employee-additions/{id}`. Hanya Draf; draf karyawannya tetap ada (Belum Aktif). */
 export function mockDeleteActivation(id: string): MockResult<null> {
   const store = getStore();
   const activation = findActivation(id);
@@ -160,7 +160,7 @@ export function mockDeleteActivation(id: string): MockResult<null> {
 }
 
 /**
- * Pengganti backend `POST /employee-activations/{id}/documents`: unggah / ganti SATU dokumen
+ * Pengganti backend `POST /employee-additions/{id}/documents`: unggah / ganti SATU dokumen
  * usulan yang sudah Berlaku. `item_id` kosong = dokumen kolektif; diisi = dokumen per orang.
  * Dokumen dasar penugasan yang dibuat usulan ini ikut diperbarui.
  */
@@ -207,7 +207,7 @@ export async function mockSaveActivationDocument(
 }
 
 /**
- * Pengganti backend `POST /employee-activations/{id}/cancel`: batalkan usulan BERLAKU.
+ * Pengganti backend `POST /employee-additions/{id}/cancel`: batalkan usulan BERLAKU.
  * Semua perubahannya dikembalikan (penugasan yang dibuat dihapus). Alasan wajib.
  */
 export function mockCancelActivation(
@@ -236,7 +236,7 @@ export function mockCancelActivation(
   return success("Usulan penambahan berhasil dibatalkan.", toActivationResource(activation));
 }
 
-/** Pengganti backend `GET /employee-activations/{id}/files?item=`. null = file tidak ada. */
+/** Pengganti backend `GET /employee-additions/{id}/files?item=`. null = file tidak ada. */
 export function mockGetActivationFile(id: string, itemId: string | null): GeneratedDocument | null {
   const activation = findActivation(id);
   if (!activation) return null;

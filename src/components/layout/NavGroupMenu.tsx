@@ -19,6 +19,10 @@ import {
 
 import type { NavGroup, NavItem } from "@/config/navigation";
 
+/** Angka di ujung menu (desain v2): bulatan oranye, tetap oranye saat menunya aktif. */
+const COUNT_BADGE_CLASS =
+  "bg-warning text-white peer-data-[active=true]/menu-button:bg-warning peer-data-[active=true]/menu-button:text-white";
+
 /**
  * Satu kelompok menu di sidebar, mis. "Menu Utama".
  * Setiap menu ditampilkan sebagai:
@@ -27,6 +31,7 @@ import type { NavGroup, NavItem } from "@/config/navigation";
  *
  * `badges` = angka kecil di ujung menu, mis. { "/dashboard/mutasi": 3 } (0 = tidak tampil).
  * Berlaku untuk menu langsung maupun sub-menu di dalam dropdown.
+ * Badge hanya untuk data yang perlu DITINDAKLANJUTI (antrean), bukan label fitur seperti "Baru".
  */
 export function NavGroupMenu({
   group,
@@ -66,7 +71,7 @@ function NavLink({ item, activeUrl, badge }: { item: NavItem; activeUrl: string 
           <span>{item.title}</span>
         </Link>
       </SidebarMenuButton>
-      {badge > 0 && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
+      {badge > 0 && <SidebarMenuBadge className={COUNT_BADGE_CLASS}>{badge}</SidebarMenuBadge>}
     </SidebarMenuItem>
   );
 }
@@ -117,7 +122,9 @@ function NavCollapsible({
           </SidebarMenuButton>
         </CollapsibleTrigger>
         {/* right-8: digeser ke kiri supaya tidak menutupi panah */}
-        {!open && totalBadge > 0 && <SidebarMenuBadge className="right-8">{totalBadge}</SidebarMenuBadge>}
+        {!open && totalBadge > 0 && (
+          <SidebarMenuBadge className={`right-8 ${COUNT_BADGE_CLASS}`}>{totalBadge}</SidebarMenuBadge>
+        )}
 
         <CollapsibleContent>
           <SidebarMenuSub>
@@ -132,7 +139,7 @@ function NavCollapsible({
                       <span>{subItem.title}</span>
                     </Link>
                   </SidebarMenuSubButton>
-                  {badge > 0 && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
+                  {badge > 0 && <SidebarMenuBadge className={COUNT_BADGE_CLASS}>{badge}</SidebarMenuBadge>}
                 </SidebarMenuSubItem>
               );
             })}

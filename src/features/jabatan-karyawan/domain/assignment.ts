@@ -23,7 +23,7 @@ export interface AssignmentSupervisor {
   assignment_status: string;
 }
 
-/** Satu penugasan jabatan, seperti yang dikirim GET /api/position-assignments. */
+/** Satu penugasan jabatan, seperti yang dikirim GET /api/employee-positions. */
 export interface AssignmentResource {
   id: string;
 
@@ -63,7 +63,7 @@ export interface AssignmentResource {
   decree_date: string | null;
   decree_file: UploadedFileInfo | null;
   /**
-   * Alamat untuk MEMBUKA file dokumen di tab baru, mis. "/api/position-assignments/12/decree-file".
+   * Alamat untuk MEMBUKA file dokumen di tab baru, mis. "/api/employee-positions/12/decree-file".
    * null kalau belum ada file.
    */
   decree_file_url: string | null;

@@ -5,6 +5,7 @@
  * kosong sementara. Baru diubah menjadi angka saat dikirim (toPayload).
  */
 import { isValidTime, SHIFT_DEFAULTS } from "../domain/shift-rules";
+import { toHourMinute } from "@/lib/time";
 import { requireText } from "@/lib/validation";
 import type { ShiftPayload, ShiftResource } from "../domain/shift";
 
@@ -26,8 +27,8 @@ export function initialValues(shift?: ShiftResource): ShiftFormValues {
   return {
     code: shift?.code ?? "",
     name: shift?.name ?? "",
-    start_time: shift?.start_time ?? "",
-    end_time: shift?.end_time ?? "",
+    start_time: toHourMinute(shift?.start_time),
+    end_time: toHourMinute(shift?.end_time),
     break_minutes: String(shift?.break_minutes ?? SHIFT_DEFAULTS.break_minutes),
     late_tolerance_minutes: String(shift?.late_tolerance_minutes ?? SHIFT_DEFAULTS.late_tolerance_minutes),
     checkin_window_before_minutes: String(
@@ -69,6 +70,8 @@ export function validateShiftForm(form: ShiftFormValues) {
 export function toPayload(form: ShiftFormValues): ShiftPayload {
   return {
     ...form,
+    start_time: toHourMinute(form.start_time),
+    end_time: toHourMinute(form.end_time),
     break_minutes: Number(form.break_minutes),
     late_tolerance_minutes: Number(form.late_tolerance_minutes),
     checkin_window_before_minutes: Number(form.checkin_window_before_minutes),

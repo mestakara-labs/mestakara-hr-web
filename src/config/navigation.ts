@@ -2,19 +2,21 @@ import {
   BriefcaseBusiness,
   CalendarCheck2,
   CalendarDays,
+  CalendarRange,
   ClipboardCheck,
+  Clock,
   ChartNoAxesCombined,
   ClipboardList,
   Database,
   Flag,
   LayoutDashboard,
+  MapPin,
   Network,
   ReceiptText,
   ScrollText,
   Signature,
   SlidersHorizontal,
   Smartphone,
-  Smile,
   SquareStack,
   UserCog,
   Users,
@@ -58,8 +60,15 @@ export interface NavGroup {
  * (data master, pengaturan) atau yang alurnya sama (usulan dengan SK) dikumpulkan dalam dropdown.
  * Memindah menu ke / dari dropdown TIDAK mengubah alamat halamannya.
  *
- * Hanya menu yang halamannya SUDAH ADA yang dicantumkan. Fitur baru (mis. Presensi) ditambahkan
+ * Badge di menu HANYA angka data yang perlu ditindaklanjuti (diatur di AppSidebar.tsx); tidak ada label fitur
+ * seperti "Baru" / "Tahap 2". Alamat halaman mengikuti nama menunya (mis. Rekap Daftar Hadir = /dashboard/rekap-daftar-hadir).
+ *
+ * Hanya menu yang halamannya SUDAH ADA yang dicantumkan. Fitur baru (mis. Approval Lembur) ditambahkan
  * di sini setelah halamannya dibuat.
+ *
+ * Susunan grup mengikuti desain v2 (design/hr-web-admin.figcraft.v2.figcraft, page 00 "Peta Halaman").
+ * "Mood & Curhat" dan "Slip Upah di Aplikasi" tidak lagi punya menu: isinya menjadi tab di
+ * Rekap Daftar Hadir dan Daftar Upah.
  */
 export const navigationConfig: NavGroup[] = [
   {
@@ -72,6 +81,16 @@ export const navigationConfig: NavGroup[] = [
       },
       // Grafik yang diatur sendiri lewat tombol-tombol (topik, metrik, periode, lihat per, filter).
       { title: "Analitik SDM", icon: ChartNoAxesCombined, url: "/dashboard/analitik" },
+    ],
+  },
+  {
+    // Persetujuan pengajuan dari aplikasi mobile (layanan mandiri tahap 2).
+    label: "Approval",
+    items: [
+      // Izin, cuti, dan dinas luar. Lembur punya menu sendiri karena langsung menambah biaya upah.
+      { title: "Approval Izin/Cuti", icon: ClipboardCheck, url: "/dashboard/approval-izin-cuti" },
+      // Lembur dari aplikasi mobile; admin boleh menyesuaikan jam karena langsung menambah biaya upah.
+      { title: "Approval Lembur", icon: Clock, url: "/dashboard/approval-lembur" },
     ],
   },
   {
@@ -89,8 +108,6 @@ export const navigationConfig: NavGroup[] = [
           { title: "Mutasi & Penempatan", url: "/dashboard/mutasi" },
         ],
       },
-      // Akun login aplikasi mobile karyawan + HP yang terikat (satu akun satu HP).
-      { title: "Akun & Perangkat", icon: Smartphone, url: "/dashboard/akun-mobile" },
     ],
   },
   {
@@ -106,37 +123,62 @@ export const navigationConfig: NavGroup[] = [
           { title: "Pola Kerja", url: "/dashboard/jadwal/pola" },
           { title: "Shift", url: "/dashboard/jadwal/shift" },
           { title: "Hari Libur", url: "/dashboard/jadwal/hari-libur" },
-          // Titik + radius absen mandiri aplikasi mobile; dipasangkan ke Regu Kerja.
-          { title: "Lokasi Absen", url: "/dashboard/jadwal/lokasi-absen" },
         ],
       },
     ],
   },
   {
-    // Data dari aplikasi Mestakara HR mobile (PRD Absensi Mobile v0.3).
+    // Penunjang aplikasi Mestakara HR mobile (PRD Absensi Mobile v0.3, tahap 1).
     label: "Absensi Mobile",
     items: [
-      { title: "Absen Bertanda", icon: Flag, url: "/dashboard/absensi-mobile/bertanda" },
-      { title: "Mood & Curhat", icon: Smile, url: "/dashboard/absensi-mobile/mood" },
-      { title: "Verifikasi Pengajuan", icon: ClipboardCheck, url: "/dashboard/absensi-mobile/pengajuan" },
+      // Akun login aplikasi mobile karyawan + HP yang terikat (satu akun satu HP).
+      { title: "Akun & Perangkat", icon: Smartphone, url: "/dashboard/akun-perangkat" },
+      // Titik + radius absen mandiri; dipasangkan ke Regu Kerja.
+      { title: "Lokasi Absen", icon: MapPin, url: "/dashboard/lokasi-absen" },
+    ],
+  },
+  {
+    // Data kehadiran yang masuk lewat file, dan aturan pengajuan dari aplikasi mobile.
+    label: "Kehadiran",
+    items: [
       {
-        // Pengaturan layanan mandiri tahap 2: jarang diubah.
-        title: "Layanan Mandiri",
+        title: "Unggah File",
+        icon: CalendarCheck2,
+        items: [
+          // Daftar Hadir karyawan Casual & Daily Worker.
+          { title: "Unggah Absensi", url: "/dashboard/unggah-absensi" },
+          // Lembur Reguler & Lembur DW, dipisah dari Unggah Absensi (desain v2).
+          { title: "Unggah Lembur", url: "/dashboard/unggah-lembur" },
+        ],
+      },
+      {
+        // Dulu "Layanan Mandiri": pengaturan pengajuan dari aplikasi mobile, jarang diubah.
+        title: "Pengaturan Pengajuan",
         icon: SquareStack,
         items: [
-          { title: "Jenis Izin & Cuti", url: "/dashboard/layanan-mandiri/jenis-izin-cuti" },
-          { title: "Rekap Izin & Cuti", url: "/dashboard/layanan-mandiri/rekap-izin-cuti" },
-          { title: "Aturan Pengajuan", url: "/dashboard/layanan-mandiri/aturan-pengajuan" },
-          { title: "Slip Upah di Aplikasi", url: "/dashboard/upah/slip-mobile" },
+          { title: "Jenis Izin & Cuti", url: "/dashboard/pengaturan-pengajuan/jenis-izin-cuti" },
+          { title: "Aturan Pengajuan", url: "/dashboard/pengaturan-pengajuan/aturan-pengajuan" },
         ],
       },
     ],
   },
   {
-    label: "Presensi & Upah",
+    label: "Rekap",
     items: [
-      // Daftar Hadir, Lembur Reguler, dan Lembur DW (tiga tab dalam satu halaman).
-      { title: "Unggah Absensi", icon: CalendarCheck2, url: "/dashboard/upah/absensi" },
+      // Dulu "Absen Bertanda". Angka di menu = antrean absen bertanda yang belum ditinjau.
+      { title: "Rekap Daftar Hadir", icon: Flag, url: "/dashboard/rekap-daftar-hadir" },
+      {
+        title: "Rekap Izin & Cuti",
+        icon: CalendarRange,
+        url: "/dashboard/rekap-izin-cuti",
+      },
+      // Lembur yang sudah disetujui per periode; menjadi komponen lembur di Daftar Upah.
+      { title: "Rekap Lembur", icon: Clock, url: "/dashboard/rekap-lembur" },
+    ],
+  },
+  {
+    label: "Upah",
+    items: [
       // Perhitungan upah per periode, kunci periode, ekspor Daftar Upah & SPKL.
       { title: "Daftar Upah", icon: ReceiptText, url: "/dashboard/upah/daftar-upah" },
       {
@@ -181,10 +223,10 @@ export const navigationConfig: NavGroup[] = [
     ],
   },
   {
-    // Khusus Admin SDM: siapa boleh masuk aplikasi, dan jejak perubahan datanya.
+    // Khusus Superadmin: siapa boleh masuk aplikasi (peran), dan jejak perubahan datanya.
     label: "Pengaturan Sistem",
     items: [
-      { title: "Manajemen Akun", icon: UserCog, url: "/dashboard/akun" },
+      { title: "Manajemen Role", icon: UserCog, url: "/dashboard/manajemen-role" },
       { title: "Log Audit", icon: ScrollText, url: "/dashboard/log-audit" },
     ],
   },

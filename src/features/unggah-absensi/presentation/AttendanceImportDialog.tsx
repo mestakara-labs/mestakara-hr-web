@@ -4,6 +4,7 @@ import { Alert, AlertDescription } from "@mestakara/ui/alert";
 import { Badge } from "@mestakara/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
 
+import { useFrozenTable } from "@/components/shared/data-table";
 import { ExcelImportDialog, formatColumnMessage } from "@/components/shared/ExcelImportDialog";
 import { formatDate } from "@/lib/date";
 
@@ -62,6 +63,8 @@ export function AttendanceImportDialog({ config, category, period, periodLabel, 
 
 /** Ringkasan + tabel baris yang perlu dilihat admin (salah dulu, lalu konflik, lalu peringatan). */
 function AttendancePreview({ preview }: { preview: AttendanceImportPreview }) {
+  // Kolom Baris, No. Registrasi, dan Nama dibekukan saat tabel digeser.
+  const frozen = useFrozenTable(["row", "registration", "employee"], "employee");
   const { summary } = preview;
   const blocking = blockingRowCount(preview.rows);
   const skipped = preview.rows.filter(isSkippedOutsideRow).length;
@@ -118,9 +121,9 @@ function AttendancePreview({ preview }: { preview: AttendanceImportPreview }) {
           <Table className="min-w-200">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-16">Baris</TableHead>
-                <TableHead>No. Registrasi</TableHead>
-                <TableHead>Nama</TableHead>
+                <TableHead {...frozen.head("row", "w-16")}>Baris</TableHead>
+                <TableHead {...frozen.head("registration")}>No. Registrasi</TableHead>
+                <TableHead {...frozen.head("employee", "min-w-48")}>Nama</TableHead>
                 <TableHead>Hasil</TableHead>
                 <TableHead>Keterangan</TableHead>
               </TableRow>
@@ -128,9 +131,9 @@ function AttendancePreview({ preview }: { preview: AttendanceImportPreview }) {
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.row}>
-                  <TableCell className="text-fg-tertiary">{row.row}</TableCell>
-                  <TableCell>{row.registration_number || "-"}</TableCell>
-                  <TableCell className="font-medium text-fg-primary">{row.name || "-"}</TableCell>
+                  <TableCell {...frozen.cell("row", "text-fg-tertiary")}>{row.row}</TableCell>
+                  <TableCell {...frozen.cell("registration")}>{row.registration_number || "-"}</TableCell>
+                  <TableCell {...frozen.cell("employee", "font-medium text-fg-primary")}>{row.name || "-"}</TableCell>
                   <TableCell>
                     <RowStatusBadge row={row} />
                   </TableCell>

@@ -40,6 +40,8 @@ interface JabatanTableConfigOptions {
  */
 function createJabatanTableConfig({ divisions, onDelete }: JabatanTableConfigOptions) {
   return defineTableConfig<PositionResource>({
+    // Kolom nama yang dibekukan saat tabel digeser.
+    freezeColumn: "title",
     getRowId: (position) => position.id,
     emptyMessage: "Tidak ada jabatan yang cocok dengan pencarian atau filter.",
     tableClassName: "min-w-200",

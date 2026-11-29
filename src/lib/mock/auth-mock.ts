@@ -44,6 +44,9 @@ const ROLE_ABILITIES: Record<string, Ability[]> = {
     ABILITY.mobileAccountView,
     ABILITY.mobileAccountAssist,
     ABILITY.flaggedAttendanceReview,
+    ABILITY.attendanceRecapView,
+    ABILITY.manualAttendanceManage,
+    ABILITY.overtimeRecap,
   ],
 };
 
@@ -72,7 +75,7 @@ const SEED_USERS: MockUser[] = [
     id: 1,
     employee_id: null,
     nik: "10928374",
-    name: "Admin SDM",
+    name: "Superadmin",
     email: "admin.sdm@agrowisata.test",
     position: "Administrator SDM",
     unit_name: "Unit Agrowisata",
@@ -163,7 +166,7 @@ export function mockLogin(
   if (!user.is_active) {
     return {
       status: 403,
-      body: { success: false, message: "Akun ini sudah dinonaktifkan. Hubungi Admin SDM.", data: null },
+      body: { success: false, message: "Akun ini sudah dinonaktifkan. Hubungi Superadmin.", data: null },
     };
   }
 

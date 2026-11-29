@@ -1,6 +1,6 @@
 /**
  * ISI KONTRAK AssignmentRepository: mengambil data penugasan jabatan & mengubah atasan lewat
- * route handler /api/position-assignments (yang meneruskannya ke mock atau Laravel).
+ * route handler /api/employee-positions (yang meneruskannya ke mock atau Laravel).
  *
  * `http` disuntikkan dari luar (lihat jabatan-karyawan.factory.ts), supaya saat dites
  * bisa diganti dengan klien palsu tanpa server.
@@ -15,7 +15,7 @@ import type { AssignmentResource } from "../domain/assignment";
 import type { AssignmentRepository } from "../domain/assignment-repository";
 import type { SupervisorChangeResource } from "../domain/supervisor-change";
 
-const BASE_PATH = "/api/position-assignments";
+const BASE_PATH = "/api/employee-positions";
 
 export function createAssignmentApiRepository(http: HttpClient): AssignmentRepository {
   return {

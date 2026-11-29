@@ -36,31 +36,31 @@ export function MobileSection() {
         <StatLink
           icon={Smartphone}
           title="Absen Mobile Bulan Ini"
-          value={data.events_this_month.toLocaleString("id-ID")}
+          value={(data.events_this_month ?? 0).toLocaleString("id-ID")}
           note={`${Math.round(data.self_clock_rate)}% dari ${data.casual_employees} karyawan Casual absen mandiri`}
-          href={can(ABILITY.attendanceLocationManage) ? "/dashboard/jadwal/lokasi-absen" : null}
+          href={can(ABILITY.attendanceLocationManage) ? "/dashboard/lokasi-absen" : null}
         />
         <StatLink
           icon={Flag}
           title="Absen Bertanda Belum Ditinjau"
           value={data.flagged_unreviewed}
           note="di luar area, offline, oleh atasan"
-          href={can(ABILITY.flaggedAttendanceReview) ? "/dashboard/absensi-mobile/bertanda" : null}
+          href={can(ABILITY.flaggedAttendanceReview) ? "/dashboard/rekap-daftar-hadir" : null}
         />
         <StatLink
           icon={UserX}
           title="Casual Tanpa Akun Mobile"
           value={data.casual_without_account}
           note="belum bisa absen mandiri"
-          href={can(ABILITY.mobileAccountView) ? "/dashboard/akun-mobile" : null}
+          href={can(ABILITY.mobileAccountView) ? "/dashboard/akun-perangkat" : null}
         />
         {data.pending_verifications !== null && (
           <StatLink
             icon={ClipboardCheck}
-            title="Menunggu Verifikasi SDM"
+            title="Menunggu Verifikasi"
             value={data.pending_verifications}
             note="izin, cuti, lembur, dinas luar"
-            href="/dashboard/absensi-mobile/pengajuan"
+            href="/dashboard/approval-izin-cuti"
           />
         )}
       </div>
@@ -86,7 +86,7 @@ export function MobileSection() {
               ))}
             </ul>
             {can(ABILITY.wellbeingView) && (
-              <Link href="/dashboard/absensi-mobile/mood" className="inline-flex items-center gap-1 typo-label-m text-fg-link hover:underline">
+              <Link href="/dashboard/rekap-daftar-hadir?tab=mood" className="inline-flex items-center gap-1 typo-label-m text-fg-link hover:underline">
                 Buka Mood & Curhat <ArrowRight className="size-4" />
               </Link>
             )}

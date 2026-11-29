@@ -25,7 +25,7 @@ interface RotationPreviewProps {
  * PRATINJAU ROTASI 4 MINGGU (proyeksi, tidak disimpan):
  *
  *   [‹]  5 Oktober 2026 – 1 November 2026  [›]
- *   ScheduleGrid: anggota × tanggal, kode shift + kode slot kecil, baris "Shift kosong"
+ *   ScheduleGrid: anggota × tanggal, inisial shift saja (desain v2 B.5), baris "Shift kosong"
  *
  * Mulai dari Senin minggu ini; tombol ‹ › menggeser 4 minggu.
  */
@@ -79,8 +79,7 @@ export function RotationPreview({ groupId, shifts, holidays }: RotationPreviewPr
         />
       )}
       <p className="text-xs text-fg-tertiary">
-        Catatan: huruf kecil di bawah kode shift = slot yang dipegang hari itu. &ldquo;–&rdquo; = belum/sudah tidak
-        menjadi anggota. Ini perkiraan dari pola & rotasi; jadwal resmi dibuat di menu Jadwal Kerja.
+        Catatan: &ldquo;–&rdquo; = belum/sudah tidak menjadi anggota. Ini perkiraan dari pola & rotasi; jadwal resmi dibuat di menu Jadwal Kerja.
       </p>
     </div>
   );

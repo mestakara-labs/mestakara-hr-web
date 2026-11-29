@@ -1,5 +1,5 @@
 /**
- * DATA CONTOH (MOCK) MANAJEMEN AKUN — pengganti backend `/users` selama AUTH_MOCK=true.
+ * DATA CONTOH (MOCK) MANAJEMEN AKUN — pengganti backend `/admin-accounts` selama AUTH_MOCK=true.
  *
  * Mengubah daftar akun yang SAMA dengan yang dipakai login (auth-mock.ts), dan mencatat
  * setiap perubahan ke log audit (audit-log-mock.ts). NIK akun disalin dari data karyawan;
@@ -38,18 +38,18 @@ function findUser(id: string): MockUser | undefined {
   return getMockUsers().find((item) => String(item.id) === id);
 }
 
-/** Pengganti backend `GET /users`. */
+/** Pengganti backend `GET /admin-accounts`. */
 export function mockListAccounts(): MockResult<UserAccountResource[]> {
   return success("Daftar akun", getMockUsers().map(toAccountResource));
 }
 
-/** Pengganti backend `GET /users/{id}`. */
+/** Pengganti backend `GET /admin-accounts/{id}`. */
 export function mockGetAccount(id: string): MockResult<UserAccountResource | null> {
   const user = findUser(id);
   return user ? success("Detail akun", toAccountResource(user)) : failure(404, "Akun tidak ditemukan.");
 }
 
-/** Pengganti backend `POST /users`. */
+/** Pengganti backend `POST /admin-accounts`. */
 export function mockCreateAccount(payload: UserAccountPayload, actor: AuditActor): MockResult<UserAccountResource | null> {
   const errors = validateAccount(payload, null);
   if (errors) return failure(422, "Isian akun belum benar.", errors);
@@ -70,7 +70,7 @@ export function mockCreateAccount(payload: UserAccountPayload, actor: AuditActor
   return success("Akun berhasil ditambahkan.", toAccountResource(user), 201);
 }
 
-/** Pengganti backend `PUT /users/{id}`. Kata sandi kosong = tidak diubah. */
+/** Pengganti backend `PUT /admin-accounts/{id}`. Kata sandi kosong = tidak diubah. */
 export function mockUpdateAccount(
   id: string,
   payload: UserAccountPayload,
@@ -100,7 +100,7 @@ export function mockUpdateAccount(
 }
 
 /**
- * Pengganti backend `POST /users/{id}/activate` & `/deactivate`. Akun sendiri dan Admin SDM aktif terakhir
+ * Pengganti backend `POST /admin-accounts/{id}/activate` & `/deactivate`. Akun sendiri dan Admin SDM aktif terakhir
  * tidak boleh dinonaktifkan (422).
  */
 export function mockSetAccountActive(
@@ -111,7 +111,7 @@ export function mockSetAccountActive(
   const user = findUser(id);
   if (!user) return failure(404, "Akun tidak ditemukan.");
   if (!active && String(user.id) === actor.id) return failure(422, "Akun sendiri tidak boleh dinonaktifkan.");
-  if (!active && isLastActiveAdminSdm(user)) return failure(422, "Admin SDM aktif terakhir tidak boleh dinonaktifkan.");
+  if (!active && isLastActiveAdminSdm(user)) return failure(422, "Superadmin aktif terakhir tidak boleh dinonaktifkan.");
 
   if (user.is_active !== active) {
     user.is_active = active;
@@ -127,12 +127,12 @@ export function mockSetAccountActive(
   return success(active ? "Akun berhasil diaktifkan." : "Akun berhasil dinonaktifkan.", toAccountResource(user));
 }
 
-/** Pengganti backend `DELETE /users/{id}`. Admin SDM aktif terakhir tidak boleh dihapus. */
+/** Pengganti backend `DELETE /admin-accounts/{id}`. Admin SDM aktif terakhir tidak boleh dihapus. */
 export function mockDeleteAccount(id: string, actor: AuditActor): MockResult<null> {
   const user = findUser(id);
   if (!user) return failure(404, "Akun tidak ditemukan.");
   if (String(user.id) === actor.id) return failure(422, "Akun sendiri tidak boleh dihapus.");
-  if (isLastActiveAdminSdm(user)) return failure(422, "Admin SDM aktif terakhir tidak boleh dihapus.");
+  if (isLastActiveAdminSdm(user)) return failure(422, "Superadmin aktif terakhir tidak boleh dihapus.");
 
   const users = getMockUsers();
   users.splice(users.indexOf(user), 1);
@@ -186,7 +186,7 @@ function validateAccount(payload: UserAccountPayload, current: MockUser | null):
   if (needsSubUnit(payload.role) && !getStore().subUnits.some((item) => item.id === payload.sub_unit_id)) {
     errors.sub_unit_id = ["Sub unit wajib dipilih untuk Admin Sub Unit"];
   } else if (!needsSubUnit(payload.role) && payload.sub_unit_id) {
-    errors.sub_unit_id = ["Admin SDM tidak terikat sub unit; kosongkan sub unit"];
+    errors.sub_unit_id = ["Superadmin tidak terikat subunit; kosongkan subunit"];
   }
 
   const passwordError = checkPassword(payload.password, current === null);
@@ -194,7 +194,7 @@ function validateAccount(payload: UserAccountPayload, current: MockUser | null):
 
   // Admin SDM aktif terakhir tidak boleh diturunkan perannya.
   if (current && isLastActiveAdminSdm(current) && payload.role !== USER_ROLE.adminSdm) {
-    errors.role = ["Ini Admin SDM aktif terakhir: perannya tidak boleh diganti"];
+    errors.role = ["Ini Superadmin aktif terakhir: perannya tidak boleh diganti"];
   }
 
   return Object.keys(errors).length > 0 ? errors : null;

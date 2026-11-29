@@ -160,8 +160,14 @@ export async function apiDownload(path: string, fallbackFileName: string): Promi
   const fileName = fileNameFromDisposition(response.headers.get("content-disposition")) ?? fallbackFileName;
   const blob = await response.blob();
 
-  // Server bisa gagal di tengah jalan dan mengirim isi kosong (mis. 204); jangan simpan file kosong.
-  if (blob.size === 0) throw new ApiError(response.status, "File kosong dari server. Silakan coba lagi atau hubungi admin.");
+  // Isi kosong (mis. 204): server gagal di tengah jalan, ATAU pengelola unduhan (mis. Internet Download Manager)
+  // mengambil alih unduhan sehingga browser tidak menerima isinya. Jangan simpan file kosong.
+  if (blob.size === 0) {
+    throw new ApiError(
+      response.status,
+      "File tidak diterima browser. Bila memakai pengelola unduhan (mis. Internet Download Manager), periksa unduhan di aplikasi itu; bila tidak, silakan coba lagi.",
+    );
+  }
 
   // Buat link sementara ke file itu, "klik" link-nya, lalu buang lagi.
   const url = URL.createObjectURL(blob);

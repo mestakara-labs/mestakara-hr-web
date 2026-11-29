@@ -6,6 +6,7 @@ import { Button } from "@mestakara/ui/button";
 import { FieldError } from "@mestakara/ui/field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
 
+import { useFrozenTable } from "@/components/shared/data-table";
 import { EmployeeActiveStatusBadge } from "@/features/karyawan/ui";
 import { getInitials } from "@/lib/initials";
 
@@ -36,6 +37,8 @@ interface StepDataKaryawanProps {
  * sebagai Draf dulu supaya tidak ada yang hilang. Lanjut hanya kalau semua data Lengkap.
  */
 export function StepDataKaryawan({ values, errors, disabled, data, onAddNew, onPick, onEdit, onRemove }: StepDataKaryawanProps) {
+  // Kolom nama karyawan (dan No) dibekukan saat tabel digeser.
+  const frozen = useFrozenTable(["no", "employee"], "employee");
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
@@ -62,8 +65,8 @@ export function StepDataKaryawan({ values, errors, disabled, data, onAddNew, onP
           <Table className="min-w-200">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-12">No</TableHead>
-                <TableHead>Karyawan</TableHead>
+                <TableHead {...frozen.head("no", "w-12")}>No</TableHead>
+                <TableHead {...frozen.head("employee", "min-w-56")}>Karyawan</TableHead>
                 <TableHead>Status Karyawan</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Kelengkapan Data</TableHead>
@@ -78,8 +81,8 @@ export function StepDataKaryawan({ values, errors, disabled, data, onAddNew, onP
 
                 return (
                   <TableRow key={item.id}>
-                    <TableCell className="text-fg-tertiary">{index + 1}</TableCell>
-                    <TableCell>
+                    <TableCell {...frozen.cell("no", "text-fg-tertiary")}>{index + 1}</TableCell>
+                    <TableCell {...frozen.cell("employee")}>
                       <div className="flex items-center gap-3">
                         <Avatar size="sm">
                           {employee?.photo_url && <AvatarImage src={employee.photo_url} alt={`Foto ${employee.name}`} />}

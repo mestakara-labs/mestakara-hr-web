@@ -25,7 +25,7 @@ import {
 } from "../domain/flagged-attendance-rules";
 
 /** Alamat Unggah Absensi untuk Koreksi Manual (Daftar Hadir). */
-export const CORRECTION_URL = "/dashboard/upah/absensi";
+export const CORRECTION_URL = "/dashboard/unggah-absensi";
 
 /**
  * Panel samping DETAIL ABSEN BERTANDA (desain figcraft "Detail Absen Bertanda"):

@@ -17,11 +17,13 @@ import {
   useSidebar,
 } from "@mestakara/ui/sidebar";
 
+import { roleLabel } from "@/features/auth";
 import { useAuth } from "@/features/auth/ui";
 import { getInitials } from "@/lib/initials";
 
 /**
  * User yang login, di bagian paling bawah sidebar.
+ * Baris kedua = peran + cakupan, mis. "Superadmin · Semua subunit" atau "Admin Sub Unit · Gunung Mas".
  * Diklik -> muncul menu "Profil Saya" dan "Keluar".
  */
 export function NavUser() {
@@ -31,17 +33,19 @@ export function NavUser() {
   // Sidebar hanya tampil setelah login (lihat RequireAuth), jadi user pasti ada.
   if (!user) return null;
 
+  const scope = `${roleLabel(user.role)} · ${user.subUnit?.name ?? "Semua subunit"}`;
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          {/* Tombol di sidebar: avatar + nama + jabatan */}
+          {/* Tombol di sidebar: avatar + nama + peran & cakupan */}
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
               className="data-[state=open]:bg-sidebar-hover data-[state=open]:text-sidebar-fg"
             >
-              <UserInfo name={user.name} detail={user.position} />
+              <UserInfo name={user.name} detail={scope} />
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
@@ -75,7 +79,7 @@ export function NavUser() {
   );
 }
 
-/** Avatar berisi inisial + nama + satu baris keterangan (jabatan atau email). */
+/** Avatar berisi inisial + nama + satu baris keterangan (peran & cakupan, atau email). */
 function UserInfo({ name, detail }: { name: string; detail: string }) {
   return (
     <>

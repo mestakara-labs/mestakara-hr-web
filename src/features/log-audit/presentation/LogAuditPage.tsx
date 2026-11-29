@@ -11,7 +11,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DateField, SelectField } from "@/components/shared/FormFields";
 import { PageControls } from "@/components/shared/PageControls";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { TableBusyOverlay } from "@/components/shared/data-table";
 import { PageError, PageLoading } from "@/components/shared/PageState";
+import { roleLabel } from "@/features/auth";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDateTime, toDateText } from "@/lib/date";
 
@@ -54,7 +56,7 @@ function initialQuery(): AuditLogQuery {
 export function LogAuditPage() {
   const [query, setQuery] = useState(initialQuery);
   const [searchText, setSearchText] = useState("");
-  const { data, loading, error } = useLoad(
+  const { data, loading, refreshing, error } = useLoad(
     () => logAuditModule.repository.list(query),
     [query.from, query.to, query.search, query.action, query.entity_type, query.page, query.per_page],
   );
@@ -129,13 +131,13 @@ export function LogAuditPage() {
           {loading && !data && <PageLoading label="Memuat log audit..." />}
           {data && (
             <>
-              <AuditLogTable logs={data.items} />
+              <AuditLogTable logs={data.items} busy={refreshing} />
               <PageControls
                 page={data.meta.current_page}
                 lastPage={data.meta.last_page}
                 perPage={data.meta.per_page}
                 total={data.meta.total}
-                loading={loading}
+                loading={loading || refreshing}
                 onChange={(page) => setQuery((previous) => ({ ...previous, page }))}
               />
             </>
@@ -147,64 +149,67 @@ export function LogAuditPage() {
 }
 
 /** Tabel satu halaman catatan. */
-function AuditLogTable({ logs }: { logs: AuditLogResource[] }) {
+function AuditLogTable({ logs, busy }: { logs: AuditLogResource[]; busy: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <Table className="min-w-220">
-        <TableHeader>
-          <TableRow>
-            <TableHead>Waktu</TableHead>
-            <TableHead>Pelaku</TableHead>
-            <TableHead>Kejadian</TableHead>
-            <TableHead>Data</TableHead>
-            <TableHead className="min-w-72">Perubahan</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {logs.length === 0 && (
+    <div className="relative">
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <Table className="min-w-220">
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={5} className="py-8 text-center text-fg-tertiary">
-                Tidak ada catatan yang cocok dengan saringan ini.
-              </TableCell>
+              <TableHead>Waktu</TableHead>
+              <TableHead>Pelaku</TableHead>
+              <TableHead>Kejadian</TableHead>
+              <TableHead>Data</TableHead>
+              <TableHead className="min-w-72">Perubahan</TableHead>
             </TableRow>
-          )}
-          {logs.map((log) => (
-            <TableRow key={log.id}>
-              <TableCell className="whitespace-nowrap align-top">{formatDateTime(log.created_at)}</TableCell>
-              <TableCell className="align-top">
-                <p className="font-medium text-fg-heading">{log.user.name}</p>
-                <p className="typo-body-s text-fg-tertiary">
-                  {[log.user.role ?? "Sistem", log.user.sub_unit_name].filter(Boolean).join(" · ")}
-                </p>
-              </TableCell>
-              <TableCell className="align-top">
-                <Badge variant="neutral" dot={false}>
-                  {actionLabel(log.action)}
-                </Badge>
-              </TableCell>
-              <TableCell className="align-top">
-                <p className="text-fg-primary">{log.entity_label ?? "-"}</p>
-                <p className="typo-body-s text-fg-tertiary">{log.entity_type_label}</p>
-              </TableCell>
-              <TableCell className="whitespace-normal align-top">
-                {log.changes.length === 0 ? (
-                  <span className="text-fg-tertiary">-</span>
-                ) : (
-                  <ul className="flex flex-col gap-0.5 typo-body-s">
-                    {log.changes.map((change) => (
-                      <li key={change.field}>
-                        <span className="font-medium text-fg-primary">{change.field}</span>:{" "}
-                        <span className="text-fg-tertiary">{change.old_value ?? "kosong"}</span> →{" "}
-                        <span className="text-fg-primary">{change.new_value ?? "kosong"}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {logs.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} className="py-8 text-center text-fg-tertiary">
+                  Tidak ada catatan yang cocok dengan saringan ini.
+                </TableCell>
+              </TableRow>
+            )}
+            {logs.map((log) => (
+              <TableRow key={log.id}>
+                <TableCell className="whitespace-nowrap align-top">{formatDateTime(log.created_at)}</TableCell>
+                <TableCell className="align-top">
+                  <p className="font-medium text-fg-heading">{log.user.name}</p>
+                  <p className="typo-body-s text-fg-tertiary">
+                    {[log.user.role ? roleLabel(log.user.role) : "Sistem", log.user.sub_unit_name].filter(Boolean).join(" · ")}
+                  </p>
+                </TableCell>
+                <TableCell className="align-top">
+                  <Badge variant="neutral" dot={false}>
+                    {actionLabel(log.action)}
+                  </Badge>
+                </TableCell>
+                <TableCell className="align-top">
+                  <p className="text-fg-primary">{log.entity_label ?? "-"}</p>
+                  <p className="typo-body-s text-fg-tertiary">{log.entity_type_label}</p>
+                </TableCell>
+                <TableCell className="whitespace-normal align-top">
+                  {log.changes.length === 0 ? (
+                    <span className="text-fg-tertiary">-</span>
+                  ) : (
+                    <ul className="flex flex-col gap-0.5 typo-body-s">
+                      {log.changes.map((change) => (
+                        <li key={change.field}>
+                          <span className="font-medium text-fg-primary">{change.field}</span>:{" "}
+                          <span className="text-fg-tertiary">{change.old_value ?? "kosong"}</span> →{" "}
+                          <span className="text-fg-primary">{change.new_value ?? "kosong"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <TableBusyOverlay show={busy} />
     </div>
   );
 }

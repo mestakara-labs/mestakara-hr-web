@@ -1,7 +1,8 @@
 /**
  * PERAKIT FITUR DAFTAR UPAH: tempat bagian-bagian fitur disambungkan.
  *
- *   httpClient ──► createPayrollApiRepository ──► daftarUpahModule.repository
+ *   httpClient ──► createPayrollApiRepository        ──► daftarUpahModule.repository
+ *   httpClient ──► createPayrollHistoryApiRepository ──► daftarUpahModule.historyRepository (riwayat upah per karyawan)
  *
  * Halaman cukup memakai `daftarUpahModule` (fitur lain juga, mis. Unggah Absensi untuk kartu biaya):
  *
@@ -14,10 +15,12 @@
 import { httpClient, type HttpClient } from "@/lib/http-client";
 
 import { createPayrollApiRepository } from "./data/payroll-api-repository";
+import { createPayrollHistoryApiRepository } from "./data/payroll-history-api-repository";
 
 export function createDaftarUpahModule(http: HttpClient) {
   return {
     repository: createPayrollApiRepository(http),
+    historyRepository: createPayrollHistoryApiRepository(http),
   };
 }
 

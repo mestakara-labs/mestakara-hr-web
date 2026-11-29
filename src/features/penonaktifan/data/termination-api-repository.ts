@@ -1,6 +1,6 @@
 /**
  * ISI KONTRAK TerminationRepository: mengambil & mengirim data usulan penonaktifan lewat
- * route handler /api/employee-terminations (yang meneruskannya ke mock atau Laravel).
+ * route handler /api/employee-deactivations (yang meneruskannya ke mock atau Laravel).
  *
  * `http` disuntikkan dari luar (lihat penonaktifan.factory.ts), supaya saat dites
  * bisa diganti dengan klien palsu tanpa server.
@@ -13,7 +13,7 @@ import { withQuery, type HttpClient } from "@/lib/http-client";
 import type { TerminationPreviewResource, TerminationResource } from "../domain/employee-termination";
 import type { TerminationRepository } from "../domain/termination-repository";
 
-const BASE_PATH = "/api/employee-terminations";
+const BASE_PATH = "/api/employee-deactivations";
 
 export function createTerminationApiRepository(http: HttpClient): TerminationRepository {
   return {

@@ -139,7 +139,7 @@ export function AbsenBertandaPage() {
   return (
     <>
       <PageHeader
-        title="Absen Bertanda"
+        title="Rekap Daftar Hadir"
         description="Absen dari aplikasi mobile yang perlu ditinjau: di luar area, offline, oleh atasan, dan dinas luar. Koreksi jam atau kode kehadiran tetap lewat Koreksi Manual."
       />
 

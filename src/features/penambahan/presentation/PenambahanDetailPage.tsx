@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@mestakara/ui/card";
 import { toast } from "@mestakara/ui/sonner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
 
+import { useFrozenTable } from "@/components/shared/data-table";
 import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { PageError, PageLoading } from "@/components/shared/PageState";
 import { toSignerOptions } from "@/features/jabatan-karyawan/ui";
@@ -37,6 +38,8 @@ import { UploadDocumentDialog, type DocumentTarget } from "./UploadDocumentDialo
  *   No | Karyawan | Dasar | TMT Aktif | (Dokumen per orang) | Penempatan | Status Karyawan
  */
 export function PenambahanDetailPage({ id }: { id: string }) {
+  // Kolom nama karyawan (dan No) dibekukan saat tabel digeser.
+  const frozen = useFrozenTable(["no", "employee"], "employee");
   const router = useRouter();
   const activationRequest = useLoad(() => penambahanModule.repository.get(id), [id]);
   const assignmentsRequest = useLoad(() => jabatanKaryawanModule.repository.list(), []);
@@ -166,8 +169,8 @@ export function PenambahanDetailPage({ id }: { id: string }) {
             <Table className="min-w-260">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12">No</TableHead>
-                  <TableHead>Karyawan</TableHead>
+                  <TableHead {...frozen.head("no", "w-12")}>No</TableHead>
+                  <TableHead {...frozen.head("employee", "min-w-56")}>Karyawan</TableHead>
                   <TableHead>Dasar Penambahan</TableHead>
                   <TableHead>TMT Aktif</TableHead>
                   {!isCollective && <TableHead>Dokumen</TableHead>}
@@ -179,8 +182,8 @@ export function PenambahanDetailPage({ id }: { id: string }) {
               <TableBody>
                 {activation.items.map((item, index) => (
                   <TableRow key={item.id}>
-                    <TableCell className="text-fg-tertiary">{index + 1}</TableCell>
-                    <TableCell>
+                    <TableCell {...frozen.cell("no", "text-fg-tertiary")}>{index + 1}</TableCell>
+                    <TableCell {...frozen.cell("employee")}>
                       <Link
                         href={`/dashboard/karyawan/${item.employee.id}`}
                         className="font-medium text-fg-heading hover:text-fg-brand hover:underline"

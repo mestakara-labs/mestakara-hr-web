@@ -1,12 +1,14 @@
 /**
- * Pengganti backend VERIFIKASI PENGAJUAN (route handler src/app/api/self-service-requests/**) selama AUTH_MOCK=true.
+ * Pengganti backend VERIFIKASI PENGAJUAN (route handler src/app/api/leave-requests/**) selama AUTH_MOCK=true.
  *
- *   GET  /self-service-requests?type=&status=&sub_unit_id=&period=&search=&page=&per_page=
- *   GET  /self-service-requests/summary?period=
- *   GET  /self-service-requests/{id}
- *   POST /self-service-requests/{id}/verify    { note }
- *   POST /self-service-requests/{id}/reject    { reason_code, reason, note_for_employee }
- *   POST /self-service-requests/verify-bulk    { ids }
+ *   GET  /leave-requests?date_from=&date_to=&sub_unit_id=&work_group_id=&search=&type[]=&status[]=&...&sort=&page=
+ *   GET  /leave-requests/summary?date_from=&date_to=&sub_unit_id=&work_group_id=   (+ flow)
+ *   GET  /leave-requests/{id}
+ *   POST /leave-requests/{id}/verify    { note }
+ *   POST /leave-requests/{id}/reject    { reason_code, reason, note_for_employee }
+ *   POST /leave-requests/verify-bulk    { ids, note } -> { approved: [{ id }], failed: [{ id, message }] }
+ *
+ * Lembur tidak tampil di daftar web (Approval Lembur punya halaman sendiri), tetapi tetap ada di data untuk detail lama.
  */
 import type {
   RejectPayload,
@@ -14,19 +16,23 @@ import type {
   RequestType,
   SelfServiceRequest,
   SelfServiceRequestDetail,
+  SelfServiceRequestFilter,
   SelfServiceRequestPage,
   SelfServiceRequestQuery,
   SelfServiceRequestSummary,
+  VerifyBulkResult,
 } from "@/features/pengajuan/domain/self-service-request";
 import { addDays, toDateText } from "@/lib/date";
 
 import { recordAuditLog, type AuditActor } from "../audit-log-mock";
+import { toEmployeeIdentity as mockEmployeeIdentity } from "../employee-identity-mock";
 import { failure, success, type MockResult } from "../mock-response";
 import { getStore, toEmployeeProfileResource } from "../organization-store";
 import { getScheduleStore } from "../schedule-store";
 
 interface RequestRecord extends SelfServiceRequestDetail {
   sub_unit_id: string | null;
+  work_group_id: string | null;
 }
 
 const globalForMock = globalThis as typeof globalThis & { mockSelfServiceRequests?: RequestRecord[] };
@@ -67,7 +73,19 @@ function getRequests(): RequestRecord[] {
       id: `req-${index + 1}`,
       number: `${PREFIX[template.type]}-${start.slice(0, 7)}-${String(index + 1).padStart(4, "0")}`,
       type: template.type,
-      employee: { id: employee.id, name: employee.name, position_title: profile.position?.title ?? null, work_group_name: group?.name ?? null },
+      employee: mockEmployeeIdentity(employee.id, start) ?? {
+        id: employee.id,
+        name: employee.name,
+        photo_url: null,
+        nik: employee.nik,
+        registration_number: employee.registration_number,
+        employment_status: null,
+        position_title: profile.position?.title ?? null,
+        division_name: null,
+        sub_unit: null,
+        placement_object_name: null,
+        work_group_name: group?.name ?? null,
+      },
       summary: template.summary,
       date_range: { start, end },
       time_range: template.time ? { start: template.time[0], end: template.time[1] } : null,
@@ -80,7 +98,9 @@ function getRequests(): RequestRecord[] {
       attachment_label: template.attachment,
       status,
       sub_unit_id: group?.sub_unit_id ?? null,
+      work_group_id: group?.id ?? null,
       submitted_at: submittedAt,
+      duration: template.time && template.type === "permit" ? { days: 0, hours: 2 } : { days: template.days, hours: null },
       employee_detail: {
         nik: employee.nik,
         employment_status: String(employee.employment_status),
@@ -95,7 +115,7 @@ function getRequests(): RequestRecord[] {
             : template.type === "overtime"
               ? "Menyiapkan 6 unit glamping untuk rombongan tamu yang datang malam."
               : "Mendampingi rombongan tamu wisata petik teh dari Dinas Pariwisata.",
-      attachments: template.attachment ? [{ name: `${template.attachment.toLowerCase().replaceAll(" ", "-")}.pdf`, size: "184 KB", url: `/api/self-service-requests/req-${index + 1}/attachments/file-1` }] : [],
+      attachments: template.attachment ? [{ name: `${template.attachment.toLowerCase().replaceAll(" ", "-")}.pdf`, size: "184 KB", url: `/api/leave-requests/req-${index + 1}/attachments/file-1` }] : [],
       timeline: [
         { step: "Diajukan karyawan", actor_name: "aplikasi mobile", at: submittedAt, note: null, state: "done" },
         {
@@ -106,8 +126,8 @@ function getRequests(): RequestRecord[] {
           state: status === "pending_supervisor" ? "now" : status === "rejected" && index % 2 === 1 ? "rejected" : "done",
         },
         {
-          step: "Verifikasi Admin SDM",
-          actor_name: status === "approved" || (status === "rejected" && index % 2 === 0) ? "Admin SDM" : null,
+          step: "Verifikasi Superadmin",
+          actor_name: status === "approved" || (status === "rejected" && index % 2 === 0) ? "Superadmin" : null,
           at: status === "approved" ? `${addDays(start, -2)}T10:00:00+07:00` : null,
           note: null,
           state: status === "pending_hr" ? "now" : status === "approved" ? "done" : status === "rejected" && index % 2 === 0 ? "rejected" : "todo",
@@ -132,18 +152,6 @@ function getRequests(): RequestRecord[] {
                 tone: present >= 5 ? ("success" as const) : present >= 4 ? ("warning" as const) : ("danger" as const),
               };
             })
-          : null,
-      leave_accumulation:
-        template.type === "leave" || template.type === "permit"
-          ? {
-              year: Number(start.slice(0, 4)),
-              items: [
-                { name: "Cuti Tahunan", days: 3 + (template.type === "leave" ? template.days : 0), hours: null },
-                { name: "Sakit", days: 2 + (template.type === "permit" ? template.days : 0), hours: null },
-                { name: "Datang Terlambat", days: 0, hours: 2 },
-              ],
-              this_request_days: template.days,
-            }
           : null,
       overtime_recap: template.type === "overtime" ? { month_label: start.slice(0, 7), total_hours: 9, count: 3, week_hours: 3, estimated_pay: 270200 } : null,
       field_duty_location: template.type === "field_duty" ? { latitude: -6.9024, longitude: 107.6186, accuracy_m: 12, address: "Jl. Diponegoro No. 22, Bandung" } : null,
@@ -183,52 +191,108 @@ function detailsOf(type: RequestType, start: string, end: string, time: [string,
 }
 
 function toRow(record: RequestRecord): SelfServiceRequest {
-  const { id, number, type, employee, summary, date_range, time_range, supervisor, attachments_count, attachment_label, status } = record;
-  return { id, number, type, employee, summary, date_range, time_range, supervisor, attachments_count, attachment_label, status };
+  const { id, number, type, employee, summary, date_range, time_range, supervisor, attachments_count, attachment_label, status, submitted_at, duration } =
+    record;
+  return { id, number, type, employee, summary, date_range, time_range, supervisor, attachments_count, attachment_label, status, submitted_at, duration };
 }
 
-function inPeriod(record: RequestRecord, period: string | undefined): boolean {
-  return !period || record.date_range.start.startsWith(period) || record.date_range.end.startsWith(period);
+/** Pengajuan web (tanpa lembur) yang tanggalnya beririsan dengan rentang + subunit/regu halaman + cakupan Admin Sub Unit. */
+function inFilter(record: RequestRecord, filter: Partial<SelfServiceRequestFilter>, scopeSubUnitId: string | null): boolean {
+  if (record.type === "overtime") return false;
+  if (filter.date_from && record.date_range.end < filter.date_from) return false;
+  if (filter.date_to && record.date_range.start > filter.date_to) return false;
+  if (scopeSubUnitId && record.sub_unit_id !== scopeSubUnitId) return false;
+  if (filter.sub_unit_id && record.sub_unit_id !== filter.sub_unit_id) return false;
+  if (filter.work_group_id && record.work_group_id !== filter.work_group_id) return false;
+  return true;
 }
 
-export function mockListRequests(query: Partial<SelfServiceRequestQuery>): MockResult<SelfServiceRequestPage> {
+const matches = (values: string[] | undefined, value: string | null | undefined) => !values?.length || values.includes(value ?? "");
+
+/** Urutan: employee | start_date | submitted_at ("-" = turun); bawaan terbaru dulu. */
+function sortRows(rows: RequestRecord[], sort: string): RequestRecord[] {
+  const key = sort.replace(/^-/, "") || "submitted_at";
+  const direction = !sort || sort.startsWith("-") ? -1 : 1;
+  const valueOf = (record: RequestRecord) =>
+    key === "employee" ? record.employee.name : key === "start_date" ? record.date_range.start : (record.submitted_at ?? "");
+  return [...rows].sort((a, b) => valueOf(a).localeCompare(valueOf(b)) * direction);
+}
+
+export function mockListRequests(query: Partial<SelfServiceRequestQuery>, scopeSubUnitId: string | null = null): MockResult<SelfServiceRequestPage> {
   const search = (query.search ?? "").toLowerCase();
-  const base = getRequests()
-    .filter((record) => inPeriod(record, query.period))
-    .filter((record) => !query.status || record.status === query.status)
-    .filter((record) => !query.sub_unit_id || record.sub_unit_id === query.sub_unit_id)
-    .filter((record) => !search || record.employee.name.toLowerCase().includes(search));
-  const counts = {
-    all: base.length,
-    permit: base.filter((record) => record.type === "permit").length,
-    leave: base.filter((record) => record.type === "leave").length,
-    overtime: base.filter((record) => record.type === "overtime").length,
-    field_duty: base.filter((record) => record.type === "field_duty").length,
-  };
-  const rows = base.filter((record) => !query.type || record.type === query.type);
-  const perPage = Math.min(100, Math.max(1, query.per_page ?? 20));
+  const filtered = getRequests()
+    .filter((record) => inFilter(record, query, scopeSubUnitId))
+    .filter(
+      (record) =>
+        !search ||
+        [record.employee.name, record.employee.nik, record.employee.registration_number, record.number].some((text) => text?.toLowerCase().includes(search)),
+    )
+    .filter((record) => matches(query.type, record.type))
+    .filter((record) => matches(query.status, record.status))
+    .filter((record) => matches(query.position_title, record.employee.position_title))
+    .filter((record) => matches(query.sub_unit_ids, record.sub_unit_id))
+    .filter((record) => matches(query.placement_object_name, record.employee.placement_object_name))
+    .filter((record) => matches(query.work_group_name, record.employee.work_group_name))
+    .filter((record) => matches(query.supervisor_name, record.supervisor?.name))
+    .filter((record) => matches(query.supervisor_decision, record.supervisor?.decision ?? "pending"));
+  const rows = sortRows(filtered, query.sort ?? "");
+  const perPage = Math.min(100, Math.max(1, query.per_page ?? 10));
   const lastPage = Math.max(1, Math.ceil(rows.length / perPage));
   const page = Math.min(Math.max(1, query.page ?? 1), lastPage);
   return success("Daftar pengajuan", {
     items: rows.slice((page - 1) * perPage, page * perPage).map(toRow),
-    meta: { current_page: page, per_page: perPage, total: rows.length, last_page: lastPage, counts: { by_type: counts } },
+    meta: { current_page: page, per_page: perPage, total: rows.length, last_page: lastPage },
   });
 }
 
-export function mockRequestSummary(period: string): MockResult<SelfServiceRequestSummary> {
-  const rows = getRequests().filter((record) => inPeriod(record, period));
+export function mockRequestSummary(filter: Partial<SelfServiceRequestFilter>, scopeSubUnitId: string | null = null): MockResult<SelfServiceRequestSummary> {
+  const rows = getRequests().filter((record) => inFilter(record, filter, scopeSubUnitId));
+  const count = (status: RequestStatus) => rows.filter((record) => record.status === status).length;
   const rejected = rows.filter((record) => record.status === "rejected");
+  const bySupervisor = rejected.filter((record) => record.supervisor?.decision === "rejected").length;
+  const overdue = Math.min(1, count("pending_supervisor"));
   return success("Ringkasan pengajuan", {
-    pending_hr: rows.filter((record) => record.status === "pending_hr").length,
-    pending_supervisor: rows.filter((record) => record.status === "pending_supervisor").length,
-    pending_supervisor_overdue: Math.min(2, rows.filter((record) => record.status === "pending_supervisor").length),
-    approved_this_month: rows.filter((record) => record.status === "approved").length,
-    rejected_this_month: {
-      total: rejected.length,
-      by_supervisor: rejected.filter((record) => record.supervisor?.decision === "rejected").length,
-      by_hr: rejected.filter((record) => record.supervisor?.decision !== "rejected").length,
+    pending_hr: count("pending_hr"),
+    pending_supervisor: count("pending_supervisor"),
+    pending_supervisor_overdue: overdue,
+    approved_this_month: count("approved"),
+    rejected_this_month: { total: rejected.length, by_supervisor: bySupervisor, by_hr: rejected.length - bySupervisor },
+    flow: {
+      submitted: rows.filter((record) => record.status !== "cancelled").length,
+      pending_supervisor: count("pending_supervisor"),
+      pending_hr: count("pending_hr"),
+      approved: count("approved"),
+      rejected: rejected.length,
+      avg_process_days: 0.9,
+      pending_supervisor_overdue: overdue,
+      rejected_by_supervisor: bySupervisor,
+      rejected_by_hr: rejected.length - bySupervisor,
     },
   });
+}
+
+/** Baca query API (`key[]` atau `key=a,b`) untuk route handler mode mock. */
+export function requestQueryFromParams(params: URLSearchParams): SelfServiceRequestQuery {
+  const text = (key: string) => params.get(key) ?? "";
+  const list = (key: string) => [...params.getAll(`${key}[]`), ...(text(key) ? text(key).split(",") : [])];
+  return {
+    date_from: text("date_from"),
+    date_to: text("date_to"),
+    sub_unit_id: text("sub_unit_id"),
+    work_group_id: text("work_group_id"),
+    search: text("search"),
+    type: list("type"),
+    status: list("status"),
+    position_title: list("position_title"),
+    sub_unit_ids: list("sub_unit_ids"),
+    placement_object_name: list("placement_object_name"),
+    work_group_name: list("work_group_name"),
+    supervisor_name: list("supervisor_name"),
+    supervisor_decision: list("supervisor_decision"),
+    sort: text("sort"),
+    page: Number(text("page")) || 1,
+    per_page: Number(text("per_page")) || 10,
+  };
 }
 
 export function mockGetRequest(id: string): MockResult<SelfServiceRequestDetail | null> {
@@ -253,21 +317,21 @@ export function mockVerifyRequest(id: string, note: string, actor: AuditActor): 
   return success("Pengajuan diverifikasi", record);
 }
 
-export function mockVerifyBulk(ids: string[], actor: AuditActor): MockResult<{ verified: string[]; failed: { id: string; message: string }[] }> {
-  const verified: string[] = [];
+export function mockVerifyBulk(ids: string[], note: string, actor: AuditActor): MockResult<VerifyBulkResult & { verified: string[] }> {
+  const approved: { id: string }[] = [];
   const failed: { id: string; message: string }[] = [];
   for (const id of ids ?? []) {
-    const result = mockVerifyRequest(id, "", actor);
-    if (result.status === 200) verified.push(id);
+    const result = mockVerifyRequest(id, note, actor);
+    if (result.status === 200) approved.push({ id });
     else failed.push({ id, message: result.body.message });
   }
-  return success(`${verified.length} pengajuan diverifikasi`, { verified, failed });
+  return success(`${approved.length} pengajuan diverifikasi`, { approved, verified: approved.map((item) => item.id), failed });
 }
 
 export function mockRejectRequest(id: string, payload: RejectPayload, actor: AuditActor): MockResult<SelfServiceRequestDetail | null> {
   const record = getRequests().find((item) => item.id === id);
   if (!record) return failure(404, "Pengajuan tidak ditemukan.");
-  if (record.status !== "pending_hr") return failure(422, "Hanya pengajuan yang menunggu verifikasi SDM yang bisa ditolak.");
+  if (record.status !== "pending_hr") return failure(422, "Hanya pengajuan yang menunggu verifikasi yang bisa ditolak.");
   const errors: Record<string, string[]> = {};
   if (!payload.reason_code) errors.reason_code = ["Pilih alasan penolakan."];
   if (!payload.reason?.trim()) errors.reason = ["Tulis penjelasan alasan penolakan."];

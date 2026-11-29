@@ -207,7 +207,7 @@ export interface EmployeeFile {
  * Pengganti backend `GET /employees/{id}/files`:
  *   type=ijazah&education={id}     file ijazah satu riwayat pendidikan
  * null = file tidak ada. File contoh tanpa isi dibuka sebagai PDF contoh.
- * (Dokumen dasar penambahan dibuka lewat GET /employee-activations/{id}/files.)
+ * (Dokumen dasar penambahan dibuka lewat GET /employee-additions/{id}/files.)
  */
 export function mockGetEmployeeFile(id: string, type: string, educationId: string | null): EmployeeFile | null {
   const employee = getStore().employees.find((item) => item.id === id);

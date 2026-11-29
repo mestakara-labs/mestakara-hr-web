@@ -5,6 +5,8 @@ export interface MenuLink {
   url: string;
   /** Contoh: ["Master Organisasi", "Bidang"], atau ["Dasbor"] untuk menu tanpa sub-menu. */
   titles: string[];
+  /** Judul grup menunya, mis. "Organisasi & Jabatan" (ikut tampil di breadcrumb). */
+  groupLabel: string;
 }
 
 /**
@@ -22,12 +24,12 @@ function getAllMenuLinks(): MenuLink[] {
     for (const item of group.items) {
       // Menu yang langsung berupa link, mis. "Dasbor"
       if (item.url) {
-        links.push({ url: item.url, titles: [item.title] });
+        links.push({ url: item.url, titles: [item.title], groupLabel: group.label });
       }
 
       // Sub-menu di dalam menu yang bisa dibuka-tutup, mis. "Bidang"
       for (const subItem of item.items ?? []) {
-        links.push({ url: subItem.url, titles: [item.title, subItem.title] });
+        links.push({ url: subItem.url, titles: [item.title, subItem.title], groupLabel: group.label });
       }
     }
   }
@@ -43,19 +45,23 @@ export interface BreadcrumbItem {
 
 const DASHBOARD_URL = "/dashboard";
 
+/** Grup pertama sidebar; tidak ditulis di breadcrumb. */
+const MAIN_GROUP_LABEL = "Menu Utama";
+
 /**
  * Susun jejak navigasi (breadcrumb) dari alamat halaman.
  *
  * Contoh:
  *   /dashboard                              -> Dasbor
- *   /dashboard/karyawan                     -> Dasbor › Data Karyawan
- *   /dashboard/karyawan/12                  -> Dasbor › Data Karyawan › Detail Data Karyawan
- *   /dashboard/organisasi/jabatan           -> Dasbor › Master Organisasi › Jabatan
- *   /dashboard/organisasi/jabatan/create    -> Dasbor › Master Organisasi › Jabatan › Tambah Jabatan
- *   /dashboard/organisasi/bidang/12/edit    -> Dasbor › Master Organisasi › Bidang › Edit Bidang
- *   /dashboard/jadwal/shift                 -> Dasbor › Pengaturan Jadwal › Shift
+ *   /dashboard/karyawan                     -> Dasbor › Kepegawaian › Data Karyawan
+ *   /dashboard/karyawan/12                  -> Dasbor › Kepegawaian › Data Karyawan › Detail Data Karyawan
+ *   /dashboard/organisasi/jabatan           -> Dasbor › Organisasi & Jabatan › Master Organisasi › Jabatan
+ *   /dashboard/organisasi/jabatan/create    -> ... › Master Organisasi › Jabatan › Tambah Jabatan
+ *   /dashboard/organisasi/bidang/12/edit    -> ... › Master Organisasi › Bidang › Edit Bidang
+ *   /dashboard/jadwal/shift                 -> Dasbor › Shift & Jadwal › Pengaturan Jadwal › Shift
  *
  * Bagian terakhir = halaman yang sedang dibuka, jadi tidak diberi link.
+ * Judul grup (mis. "Kepegawaian") ikut tampil sebagai teks (desain v2), kecuali grup "Menu Utama".
  * Menu induk yang bisa dibuka-tutup (mis. "Master Organisasi") hanya berupa teks,
  * karena menu itu tidak punya halaman sendiri.
  */
@@ -68,6 +74,11 @@ export function buildBreadcrumb(pathname: string): BreadcrumbItem[] {
   }
 
   const items: BreadcrumbItem[] = [{ label: "Dasbor", href: DASHBOARD_URL }];
+
+  // Judul grup, mis. "Rekap". "Menu Utama" dilewati karena isinya Dasbor sendiri.
+  if (menu.groupLabel !== MAIN_GROUP_LABEL) {
+    items.push({ label: menu.groupLabel });
+  }
 
   // Menu induk, mis. "Master Organisasi" untuk "Bidang".
   const parentTitles = menu.titles.slice(0, -1);
@@ -98,8 +109,24 @@ export function buildBreadcrumb(pathname: string): BreadcrumbItem[] {
  *   ".../{id}/anggota" -> "Kelola Anggota Regu Kerja"
  * null kalau bukan sub-halaman yang dikenal.
  */
+/** Sub-halaman yang namanya tidak mengikuti pola umum, mis. halaman tambah absen manual di Rekap Daftar Hadir. */
+const SPECIAL_SUB_PAGES: Record<string, string> = {
+  "/dashboard/rekap-daftar-hadir/tambah": "Tambah Absen Karyawan",
+};
+
+/** Nama halaman detail ".../{id}" yang tidak mengikuti pola "Detail <menu>", per alamat menu. */
+const SPECIAL_DETAIL_PAGES: Record<string, string> = {
+  "/dashboard/rekap-daftar-hadir": "Detail Absensi Karyawan",
+  "/dashboard/approval-izin-cuti": "Detail Pengajuan",
+  "/dashboard/approval-lembur": "Detail Lembur",
+  "/dashboard/rekap-lembur": "Rincian Karyawan",
+  "/dashboard/upah/daftar-upah": "Detail Upah Karyawan",
+};
+
 function getSubPageLabel(pathname: string, menuUrl: string, menuTitle: string): string | null {
+  if (SPECIAL_SUB_PAGES[pathname]) return SPECIAL_SUB_PAGES[pathname];
   const rest = pathname.slice(menuUrl.length); // mis. "/create" atau "/12/edit"
+  if (SPECIAL_DETAIL_PAGES[menuUrl] && /^\/[^/]+$/.test(rest)) return SPECIAL_DETAIL_PAGES[menuUrl];
 
   if (rest === "/create") return `Tambah ${menuTitle}`;
   if (rest.endsWith("/edit")) return `Edit ${menuTitle}`;

@@ -9,7 +9,7 @@
  *   PUT  /mobile-accounts/{user}               ubah username
  *   POST /mobile-accounts/{user}/reset-password | unbind-device | revoke-tokens
  *
- * Aktif/nonaktif memakai /users/{id}/activate|deactivate -> mockSetMobileAccountActive (dipanggil route users).
+ * Aktif/nonaktif memakai /admin-accounts/{id}/activate|deactivate -> mockSetMobileAccountActive (dipanggil route users).
  */
 import type {
   BulkCreateResult,
@@ -25,14 +25,9 @@ import { CASUAL_STATUS, usernameError } from "@/features/akun-mobile/domain/mobi
 import { EMPLOYEE_ACTIVE_STATUS } from "@/features/penambahan/domain/activation-rules";
 
 import { recordAuditLog, type AuditActor } from "../audit-log-mock";
+import { toEmployeeIdentity, workGroupOf } from "../employee-identity-mock";
 import { failure, success, type MockResult } from "../mock-response";
-import {
-  createId,
-  getActiveAssignments,
-  getEmployeeActiveStatus,
-  getStore,
-  toEmployeeProfileResource,
-} from "../organization-store";
+import { createId, getActiveAssignments, getEmployeeActiveStatus, getStore } from "../organization-store";
 import { getLocationStore } from "./location-store";
 
 interface AccountRecord {
@@ -75,7 +70,7 @@ function getAccounts(): AccountRecord[] {
     const boundAt = daysAgo(14 - (index % 10), 6);
     const createdAt = daysAgo(17 - (index % 10), 9);
     const history: MobileAccountHistoryItem[] = [
-      { event: "created", label: "Akun dibuat", note: null, device_name: null, actor_name: "Admin SDM", created_at: createdAt },
+      { event: "created", label: "Akun dibuat", note: null, device_name: null, actor_name: "Superadmin", created_at: createdAt },
     ];
     if (status !== "never_logged_in") {
       history.unshift({
@@ -93,7 +88,7 @@ function getAccounts(): AccountRecord[] {
         label: "Lepas ikatan HP",
         note: "HP rusak",
         device_name: phone,
-        actor_name: "Admin SDM",
+        actor_name: "Superadmin",
         created_at: daysAgo(2, 15),
       });
     }
@@ -109,8 +104,9 @@ function getAccounts(): AccountRecord[] {
           ? {
               name: phone,
               platform: "Android",
-              os_version: String(12 + (index % 3)),
-              app_version: "1.0.3",
+              // Android 10–14; 1 dari 9 HP masih memakai aplikasi versi lama.
+              os_version: String(10 + (index % 5)),
+              app_version: index % 9 === 0 ? "1.0.1" : MIN_APP_VERSION,
               device_id: `${(index * 7919).toString(16).padStart(4, "0").slice(0, 4)}…${(index * 104729).toString(16).slice(-4)}`,
               bound_at: boundAt,
               last_seen_at: daysAgo(0, 7),
@@ -149,19 +145,11 @@ function capabilitiesOf(employeeId: string, employmentStatus: string) {
 
 function toRow(employeeId: string): MobileAccountRow | null {
   const employee = getStore().employees.find((item) => item.id === employeeId);
-  if (!employee) return null;
-  const profile = toEmployeeProfileResource(employee);
+  const identity = toEmployeeIdentity(employeeId);
+  if (!employee || !identity) return null;
   const account = getAccounts().find((item) => item.employee_id === employeeId) ?? null;
   return {
-    employee: {
-      id: employee.id,
-      name: employee.name,
-      nik: employee.nik,
-      registration_number: employee.registration_number,
-      employment_status: String(employee.employment_status),
-      position_title: profile.position?.title ?? null,
-      sub_unit_name: profile.position?.sub_unit.name ?? null,
-    },
+    employee: identity,
     account: account
       ? {
           id: account.id,
@@ -202,15 +190,84 @@ export function mockListMobileAccounts(subUnitId: string | null): MockResult<Mob
 
 export function mockMobileAccountSummary(subUnitId: string | null): MockResult<MobileAccountSummary> {
   const rows = mockListMobileAccounts(subUnitId).body.data;
+  const records = new Map(getAccounts().map((account) => [account.employee_id, account]));
   const withPending = rows.filter((row) => (row.pending_events?.count ?? 0) > 0);
+  const activeRows = rows.filter((row) => row.account?.status === "active");
+  const casualRows = rows.filter((row) => row.employee.employment_status === CASUAL_STATUS);
+  const devices = rows.map((row) => records.get(row.employee.id)?.device).filter((device) => device != null);
+  const androidVersion = (device: { os_version: string }) => Number.parseInt(device.os_version, 10) || 0;
+
+  // Regu yang punya minimal satu lokasi absen aktif.
+  const { locations, links } = getLocationStore();
+  const activeLocationIds = new Set(locations.filter((item) => item.is_active).map((item) => item.id));
+  const groupsWithLocation = new Set(links.filter((link) => activeLocationIds.has(link.location_id)).map((link) => link.group_id));
+
+  const sevenDaysAgo = daysAgo(7);
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+  const notLoggedIn7Days = rows.filter((row) => {
+    if (row.account?.status !== "never_logged_in") return false;
+    const createdAt = records.get(row.employee.id)?.history.find((item) => item.event === "created")?.created_at;
+    return createdAt !== undefined && createdAt < sevenDaysAgo;
+  });
+  const awaitingDevice = rows.filter((row) => row.account?.status === "awaiting_device");
+  const needsHelp = new Set([...notLoggedIn7Days, ...awaitingDevice, ...withPending].map((row) => row.employee.id));
+
+  const statusCounts = new Map<string, number>();
+  activeRows.forEach((row) => {
+    const label = row.employee.employment_status ?? "Lainnya";
+    statusCounts.set(label, (statusCounts.get(label) ?? 0) + 1);
+  });
+
   return success("Ringkasan akun & perangkat", {
-    active_accounts: rows.filter((row) => row.account?.status === "active").length,
+    active_accounts: activeRows.length,
     active_employees: rows.length,
-    casual_without_account: rows.filter((row) => !row.account && row.employee.employment_status === CASUAL_STATUS).length,
+    casual_without_account: casualRows.filter((row) => !row.account).length,
     bound_devices: rows.filter((row) => row.device).length,
     never_logged_in: rows.filter((row) => row.account?.status === "never_logged_in").length,
     pending_events: { count: withPending.reduce((sum, row) => sum + (row.pending_events?.count ?? 0), 0), devices: withPending.length },
+    active_by_status: [...statusCounts].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count),
+    inactive_accounts: rows.filter((row) => row.account?.status === "inactive").length,
+    casual: {
+      total: casualRows.length,
+      ready: casualRows.filter((row) => row.account?.status === "active" && row.device).length,
+      never_logged_in: casualRows.filter((row) => row.account?.status === "never_logged_in").length,
+      without_account: casualRows.filter((row) => !row.account).length,
+      in_groups_without_location: casualRows.filter((row) => {
+        const group = workGroupOf(row.employee.id);
+        return group !== null && !groupsWithLocation.has(group.id);
+      }).length,
+    },
+    devices: {
+      android_14_plus: devices.filter((device) => androidVersion(device) >= 14).length,
+      android_11_13: devices.filter((device) => androidVersion(device) >= 11 && androidVersion(device) <= 13).length,
+      android_10_below: devices.filter((device) => androidVersion(device) <= 10).length,
+      outdated_app: devices.filter((device) => compareVersions(device.app_version, MIN_APP_VERSION) < 0).length,
+      min_app_version: MIN_APP_VERSION,
+      changed_this_month: getAccounts().filter((account) =>
+        account.history.some((item) => item.event === "device_unbound" && item.created_at >= monthStart),
+      ).length,
+    },
+    needs_help: {
+      total: needsHelp.size,
+      not_logged_in_7_days: notLoggedIn7Days.length,
+      awaiting_device: awaitingDevice.length,
+      pending_events: withPending.length,
+    },
   });
+}
+
+/** Versi aplikasi minimum; di backend berupa pengaturan `min_app_version` (keputusan pemilik). */
+const MIN_APP_VERSION = "1.0.3";
+
+/** Bandingkan versi "1.0.10" vs "1.0.3": negatif = a lebih lama. */
+function compareVersions(a: string, b: string): number {
+  const partsA = a.split(".").map(Number);
+  const partsB = b.split(".").map(Number);
+  for (let index = 0; index < Math.max(partsA.length, partsB.length); index++) {
+    const difference = (partsA[index] ?? 0) - (partsB[index] ?? 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
 }
 
 function findAccount(userId: string, subUnitId: string | null): AccountRecord | null {
@@ -232,12 +289,6 @@ export function mockGetMobileAccount(userId: string, subUnitId: string | null): 
     device: account.device,
     tokens: account.device ? { refresh_expires_at: daysAgo(-30) } : null,
     history: account.history,
-    month_summary: {
-      present_days: row.capabilities.clock_self ? 12 + (account.id.length % 7) : 0,
-      late_minutes: row.capabilities.clock_self ? account.id.length % 20 : 0,
-      outside_area_count: account.id.length % 3,
-      subordinate_events_recorded: row.capabilities.subordinate_count * 9,
-    },
     cached_locations_count: row.capabilities.clock_self ? Math.min(2, groups.locations.filter((item) => item.is_active).length) : 0,
   });
 }
