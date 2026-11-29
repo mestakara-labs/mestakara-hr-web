@@ -8,15 +8,35 @@ import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 
+import { waitForBackendSlot } from "@/lib/backend-rate-limiter";
 import { SESSION_COOKIE } from "@/lib/session-cookie";
 
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8000/api/v1";
+
+/**
+ * Identitas browser yang dikirim ke backend. Tanpa ini, fetch dari Node
+ * dianggap bot oleh Imunify360 di hosting backend (saran CS Jagoan Hosting).
+ * Bisa diganti lewat env BACKEND_USER_AGENT.
+ */
+const BACKEND_USER_AGENT =
+  process.env.BACKEND_USER_AGENT ??
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+
+/**
+ * Panggil backend lewat pembatas laju, supaya tidak dianggap bot karena terlalu rapat.
+ * Semua fungsi di file ini WAJIB memakai ini, bukan fetch langsung.
+ */
+async function fetchBackend(url: string, init: RequestInit): Promise<Response> {
+  await waitForBackendSlot();
+  return fetch(url, init);
+}
 
 /** Header untuk setiap request ke backend, ditambah token kalau user sudah login. */
 async function backendHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
     Accept: "application/json",
     "Content-Type": "application/json",
+    "User-Agent": BACKEND_USER_AGENT,
   };
 
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -40,7 +60,7 @@ export async function callBackend<T>(
   endpoint: string,
   options: { method: "GET" | "POST" | "PUT" | "DELETE"; body?: unknown },
 ): Promise<{ status: number; body: T }> {
-  const response = await fetch(`${BACKEND_URL}${endpoint}`, {
+  const response = await fetchBackend(`${BACKEND_URL}${endpoint}`, {
     method: options.method,
     headers: await backendHeaders(),
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -61,7 +81,7 @@ export async function forward(request: NextRequest, endpoint: string) {
   const hasBody = request.method !== "GET" && request.method !== "DELETE";
 
   try {
-    const response = await fetch(`${BACKEND_URL}${endpoint}${request.nextUrl.search}`, {
+    const response = await fetchBackend(`${BACKEND_URL}${endpoint}${request.nextUrl.search}`, {
       method: request.method,
       headers: {
         ...(await backendHeaders()),
@@ -96,7 +116,7 @@ export async function forward(request: NextRequest, endpoint: string) {
  */
 export async function forwardFile(request: NextRequest, endpoint: string) {
   try {
-    const response = await fetch(`${BACKEND_URL}${endpoint}${request.nextUrl.search}`, {
+    const response = await fetchBackend(`${BACKEND_URL}${endpoint}${request.nextUrl.search}`, {
       method: "GET",
       headers: { ...(await backendHeaders()), Accept: "*/*" },
     });
