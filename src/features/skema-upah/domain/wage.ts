@@ -13,7 +13,7 @@
 
 /** Isian skema upah yang sama di data kiriman maupun data dari server. Nominal rupiah selalu bilangan bulat. */
 interface WageSchemeBase {
-  /** "Harian" (dibayar per hari K) atau "Flat Bulanan" (Gaji Pokok penuh; prorata kalau masuk/berhenti di tengah bulan) */
+  /** "Harian" (dibayar per hari K) atau "Bulanan" (dulu "Flat Bulanan"; Gaji Pokok penuh; prorata kalau masuk/berhenti di tengah bulan) */
   wage_type: string;
   /** Gaji Pokok sebulan, mis. 2375000 */
   base_salary: number;

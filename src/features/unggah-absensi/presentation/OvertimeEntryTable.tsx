@@ -11,7 +11,7 @@ import {
   toFilterOptions,
 } from "@/components/shared/data-table";
 import { RowActions } from "@/components/shared/RowActions";
-import { describeEditor, formatMinutes, SOURCE_LABELS } from "../domain/attendance-rules";
+import { describeEditor, employeeIdentifier, formatMinutes, SOURCE_LABELS } from "../domain/attendance-rules";
 import { formatDate, formatDateTime } from "@/lib/date";
 import type { OvertimeEntryRow } from "../domain/attendance";
 
@@ -26,7 +26,7 @@ const optionsFromValues = (values: string[]) => toFilterOptions([...new Set(valu
 /**
  * Kolom-kolom tabel DAFTAR LEMBUR (dipakai tab Lembur Reguler & Lembur DW):
  *
- *   No | Tanggal (urut) | Nama + No. Reg (cari) | Jabatan | Status | Sub Unit / AFD | Objek | Kelompok Upah
+ *   No | Tanggal (urut) | Nama + No. Reg / NIK Tetap & PKWT (cari) | Jabatan | Status | Sub Unit / AFD | Objek | Kelompok Upah
  *      | Cost Center | Uraian Cost Center | Jam | Durasi (urut) | Uraian Pekerjaan (cari) | Sumber (filter) | Catatan (peringatan)
  *      | Aksi (Edit / Hapus; tidak ada kalau periode dikunci)
  */
@@ -46,14 +46,17 @@ function createOvertimeTableConfig(actions: OvertimeRowActions | null) {
         cell: ({ getValue }) => formatDate(getValue()),
       }),
 
-      col.accessor((row) => `${row.employee.name} ${row.employee.registration_number ?? ""}`, {
+      col.accessor((row) => `${row.employee.name} ${row.employee.registration_number ?? ""} ${row.employee.nik ?? ""}`, {
         id: "name",
         header: "Nama",
-        meta: { search: { placeholder: "Cari nama / no. reg..." }, width: "min-w-56" },
+        meta: { search: { placeholder: "Cari nama / no. reg / NIK..." }, width: "min-w-56" },
         cell: ({ row }) => (
           <>
             <p className="font-medium text-fg-heading">{row.original.employee.name}</p>
-            <p className="typo-body-s text-fg-tertiary">{row.original.employee.registration_number ?? "tanpa No. Registrasi"}</p>
+            <p className="typo-body-s text-fg-tertiary">
+              {employeeIdentifier(row.original.employee)} ·{" "}
+              {row.original.employee.employment_status.replace("Karyawan ", "")}
+            </p>
           </>
         ),
       }),

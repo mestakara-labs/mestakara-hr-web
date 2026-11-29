@@ -28,7 +28,7 @@ const oneDecimal = (value: number) => value.toLocaleString("id-ID", { maximumFra
  * RINGKASAN BIAYA tab Daftar Hadir:
  *
  *   [Karyawan 322]  [Hari Kerja (K) 6.667]  [Upah Hari Kerja Rp 670.031.100]  [Upah per Sub Unit / Afdeling ]
- *    Harian · Flat   rata-rata 20,7 hari     rata-rata Rp 2.080.842/karyawan   [Gunung Mas (AFD03)  Rp 412 jt]
+ *    Harian · Bulanan rata-rata 20,7 hari     rata-rata Rp 2.080.842/karyawan   [Gunung Mas (AFD03)  Rp 412 jt]
  *                                                                              [Kantor Induk        Rp 120 jt]
  *
  * Angka upah dari Daftar Upah (dihitung backend); jumlah daftar Upah per Sub Unit = kartu Upah Hari Kerja.
@@ -52,7 +52,7 @@ export function AttendanceCostCards({ category, rows, costRows, costError }: Att
             "aktif minimal sehari dalam periode"
           ) : (
             <>
-              Harian {summary.dailyWage} · Flat Bulanan {summary.flatWage}
+              Harian {summary.dailyWage} · Bulanan {summary.flatWage}
               {summary.withoutScheme > 0 && (
                 <>
                   {" · "}
@@ -87,7 +87,7 @@ export function AttendanceCostCards({ category, rows, costRows, costError }: Att
             ? `Upah gagal dimuat: ${costError}`
             : costPending
               ? "Memuat upah dari Daftar Upah..."
-              : `rata-rata ${formatRupiah(Math.round(summary.averageBasePay))}/karyawan · Harian = K × Rp/hari, Flat = prorata`
+              : `rata-rata ${formatRupiah(Math.round(summary.averageBasePay))}/karyawan · Harian = K × Rp/hari, Bulanan = prorata`
         }
       />
       <SubUnitCostCard items={costPending ? null : summary.bySubUnit} pendingText={pendingText} />

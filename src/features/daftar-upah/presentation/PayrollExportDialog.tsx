@@ -60,9 +60,10 @@ interface PayrollExportDialogProps {
 /**
  * Dialog EKSPOR dokumen Daftar Upah:
  *
- *   Kategori       (•) Karyawan Casual   ( ) Karyawan Daily Worker
- *   Jenis dokumen  (•) Daftar Upah  ( ) Payroll  ( ) SPKL Lembur Reguler + DW  ( ) SPKL Lembur Reguler  ( ) SPKL Lembur DW
- *                  (Daily Worker: tanpa SPKL Lembur Reguler + DW & SPKL Lembur DW)
+ *   Status Karyawan [✓] Pilih Semua  [✓] Karyawan Casual  [✓] Karyawan Daily Worker   (bisa lebih dari satu)
+ *                  (Karyawan Tetap & PKWT menyusul setelah skema upahnya tersedia)
+ *   Jenis dokumen  (•) Daftar Upah  ( ) Payroll  ( ) SPKL Lembur Reguler + DW  ( ) SPKL Lembur Reguler
+ *                  ( ) SPKL Lembur DW (khusus Karyawan Casual)   (dokumen ber-Lembur DW hanya kalau Casual dicentang)
  *   Kelompok       [✓] Pilih semua (6)
  *                  [✓] Gunung Mas · 120 karyawan     (kelompok tanpa karyawan untuk pilihan ini tidak bisa dicentang)
  *   Format         (•) Excel  ( ) PDF
@@ -91,7 +92,8 @@ function ExportDialogContent({
   selectedEmployeeIds,
   onClose,
 }: PayrollExportDialogProps & { initialDocument: PayrollDocument }) {
-  const [category, setCategory] = useState<EmployeeCategory>("casual");
+  /** Status karyawan yang diekspor; bawaan semua */
+  const [categories, setCategories] = useState<EmployeeCategory[]>(() => EMPLOYEE_CATEGORIES.map((item) => item.value));
   const [document, setDocument] = useState<PayrollDocument>(initialDocument);
   /** Kelompok yang dicentang; bawaan semua */
   const [checkedKeys, setCheckedKeys] = useState<string[]>(() => groups.map((group) => group.key));
@@ -110,15 +112,18 @@ function ExportDialogContent({
   const withDraft = isDraft && showDraft;
   const [downloading, setDownloading] = useState(false);
 
-  const categoryInfo = EMPLOYEE_CATEGORIES.find((item) => item.value === category) ?? EMPLOYEE_CATEGORIES[0];
+  const chosenCategories = EMPLOYEE_CATEGORIES.filter((item) => categories.includes(item.value));
+  const chosenStatuses = chosenCategories.flatMap((item) => item.employmentStatuses);
+  const hasCasual = categories.includes("casual");
+  const isAllCategories = chosenCategories.length === EMPLOYEE_CATEGORIES.length;
   const documentInfo = findPayrollDocument(document);
   // SPKL + ada centang di halaman = hanya karyawan yang dicentang.
   const onlySelected = documentInfo.isSpkl && selectedEmployeeIds.length > 0;
 
-  // Karyawan yang ikut file: kategori ini, punya isi untuk dokumen ini, (SPKL) dicentang.
+  // Karyawan yang ikut file: status tercentang, punya isi untuk dokumen ini, (SPKL) dicentang.
   const includedRows = rows.filter(
     (row) =>
-      row.employment_status === categoryInfo.employmentStatus &&
+      chosenStatuses.includes(row.employment_status) &&
       rowInDocument(row, document) &&
       (!onlySelected || selectedEmployeeIds.includes(row.employee_id)),
   );
@@ -128,10 +133,17 @@ function ExportDialogContent({
   const isAllChosen = availableKeys.length > 0 && chosenKeys.length === availableKeys.length;
   const employeeCount = includedRows.filter((row) => chosenKeys.includes(row.group_key)).length;
 
-  /** Ganti kategori: Daily Worker tidak punya Lembur DW, jadi SPKL yang memuat DW diganti SPKL Lembur Reguler. */
-  function changeCategory(value: EmployeeCategory) {
-    setCategory(value);
-    if (value !== "casual" && documentInfo.casualOnly) setDocument("spkl_reguler");
+  /**
+   * Ganti status yang dicentang. Lembur DW hanya milik Karyawan Casual: kalau Casual dilepas, SPKL yang memuat DW
+   * diganti SPKL Lembur Reguler.
+   */
+  function changeCategories(next: EmployeeCategory[]) {
+    setCategories(next);
+    if (!next.includes("casual") && documentInfo.casualOnly) setDocument("spkl_reguler");
+  }
+
+  function toggleCategory(value: EmployeeCategory) {
+    changeCategories(categories.includes(value) ? categories.filter((item) => item !== value) : [...categories, value]);
   }
 
   function toggleGroup(key: string) {
@@ -144,12 +156,14 @@ function ExportDialogContent({
       const query = new URLSearchParams({
         period,
         group_by: groupBy,
-        employee_category: category,
         document,
         format,
         sign_date: signDate,
         show_draft: withDraft ? "1" : "0",
       });
+      for (const status of chosenStatuses) query.append("employment_statuses[]", status);
+      // Backend lama masih membaca satu `employee_category`; dikirim juga kalau hanya satu status dicentang.
+      if (chosenCategories.length === 1) query.set("employee_category", chosenCategories[0].value);
       // Semua kelompok dicentang = tidak dikirim (backend memakai semua kelompok).
       if (!isAllChosen) query.set("group_keys", chosenKeys.join(","));
       if (onlySelected) query.set("employee_ids", selectedEmployeeIds.join(","));
@@ -170,7 +184,8 @@ function ExportDialogContent({
     const title = document === "payroll" ? "Payroll" : documentInfo.label;
     const groupPart =
       chosenKeys.length === 1 ? groups.find((group) => group.key === chosenKeys[0])?.name : `${chosenKeys.length} Kelompok`;
-    return `${title} ${categoryInfo.label} - ${groupPart} - ${periodLabel}${withDraft ? " (DRAF)" : ""}.${format}`;
+    const statusPart = chosenCategories.length === 1 ? chosenCategories[0].label : "Karyawan Casual & Daily Worker";
+    return `${title} ${statusPart} - ${groupPart} - ${periodLabel}${withDraft ? " (DRAF)" : ""}.${format}`;
   }
 
   return (
@@ -184,20 +199,43 @@ function ExportDialogContent({
         </DialogHeader>
 
         <FieldGroup>
-          <ChoiceField
-            id="export-category"
-            label="Kategori"
-            options={EMPLOYEE_CATEGORIES.map((item) => ({ value: item.value, label: item.label }))}
-            value={category}
-            onChange={(value) => changeCategory(value as EmployeeCategory)}
-            disabled={downloading}
-          />
+          <FieldSet>
+            <FieldLegend variant="label">Status Karyawan (bisa pilih lebih dari satu)</FieldLegend>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <label className="flex cursor-pointer items-center gap-2 typo-label-m">
+                <Checkbox
+                  checked={isAllCategories ? true : categories.length > 0 ? "indeterminate" : false}
+                  onCheckedChange={() => changeCategories(isAllCategories ? [] : EMPLOYEE_CATEGORIES.map((item) => item.value))}
+                  disabled={downloading}
+                />
+                Pilih Semua
+              </label>
+              {EMPLOYEE_CATEGORIES.map((item) => (
+                <label key={item.value} className="flex cursor-pointer items-center gap-2 typo-body-m">
+                  <Checkbox
+                    checked={categories.includes(item.value)}
+                    onCheckedChange={() => toggleCategory(item.value)}
+                    disabled={downloading}
+                  />
+                  {item.label}
+                </label>
+              ))}
+            </div>
+            <FieldNote>
+              {categories.length === 0
+                ? "pilih minimal satu status karyawan."
+                : "hanya status yang dicentang yang diekspor. Karyawan Tetap & PKWT menyusul setelah skema upahnya tersedia."}
+            </FieldNote>
+          </FieldSet>
 
           <ChoiceField
             id="export-document"
             label="Jenis Dokumen"
-            // Daily Worker tidak punya Lembur DW.
-            options={PAYROLL_DOCUMENTS.filter((item) => category === "casual" || !item.casualOnly)}
+            // Lembur DW hanya milik Karyawan Casual.
+            options={PAYROLL_DOCUMENTS.filter((item) => hasCasual || !item.casualOnly).map((item) => ({
+              value: item.value,
+              label: item.value === "spkl_dw" ? `${item.label} (khusus Karyawan Casual)` : item.label,
+            }))}
             value={document}
             onChange={(value) => setDocument(value as PayrollDocument)}
             disabled={downloading}
@@ -205,8 +243,8 @@ function ExportDialogContent({
             note={
               onlySelected
                 ? `SPKL hanya untuk ${selectedEmployeeIds.length} karyawan yang dicentang di halaman.`
-                : category === "casual"
-                  ? "SPKL hanya berisi karyawan yang punya lembur jenis itu."
+                : hasCasual
+                  ? "SPKL hanya berisi karyawan yang punya lembur jenis itu. Lembur DW hanya milik Karyawan Casual."
                   : "Karyawan Daily Worker hanya punya Lembur Reguler, jadi SPKL yang tersedia hanya SPKL Lembur Reguler."
             }
           />
@@ -242,7 +280,7 @@ function ExportDialogContent({
             </div>
             <FieldNote>
               {availableKeys.length === 0
-                ? `tidak ada ${categoryInfo.label} untuk ${documentInfo.label} pada periode ini.`
+                ? `tidak ada karyawan berstatus terpilih untuk ${documentInfo.label} pada periode ini.`
                 : chosenKeys.length === 0
                   ? "pilih minimal satu kelompok."
                   : `${employeeCount} karyawan dari ${chosenKeys.length} kelompok akan diekspor. Ubah pengelompokan lewat "Kelompokkan berdasarkan" di halaman.`}
@@ -307,7 +345,7 @@ function ExportDialogContent({
           <Button type="button" variant="outline" onClick={onClose} disabled={downloading}>
             Batal
           </Button>
-          <Button type="button" onClick={download} disabled={downloading || chosenKeys.length === 0 || Boolean(signDateError)}>
+          <Button type="button" onClick={download} disabled={downloading || categories.length === 0 || chosenKeys.length === 0 || Boolean(signDateError)}>
             {downloading ? <Spinner /> : <Download />}
             {downloading ? "Mengunduh..." : "Unduh"}
           </Button>

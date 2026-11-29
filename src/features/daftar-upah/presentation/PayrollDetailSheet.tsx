@@ -6,7 +6,7 @@ import { cn } from "cn";
 
 import { InfoPanel, InfoRow } from "@/components/shared/InfoPanel";
 
-import { WAGE_TYPE, formatRupiah } from "@/features/skema-upah";
+import { formatRupiah, isMonthlyWage } from "@/features/skema-upah";
 import type { PayrollRow } from "../domain/payroll";
 
 interface PayrollDetailSheetProps {
@@ -49,7 +49,7 @@ export function PayrollDetailSheet({ target, periodLabel, onClose }: PayrollDeta
 /** Rumus Gaji Upah dalam kalimat, sesuai jenis upahnya. */
 function basePayFormula(row: PayrollRow): string {
   if (row.wage_type === null) return "skema upah belum diatur";
-  if (row.wage_type === WAGE_TYPE.flat) {
+  if (isMonthlyWage(row.wage_type)) {
     return row.active_days < row.calendar_days
       ? `${formatRupiah(row.base_salary)} × ${row.active_days}/${row.calendar_days} hari aktif`
       : "Gaji Pokok penuh";

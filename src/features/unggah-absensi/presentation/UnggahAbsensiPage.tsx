@@ -22,7 +22,7 @@ import { useLoad } from "@/hooks/useLoad";
 
 import { unggahAbsensiModule } from "../unggah-absensi.factory";
 import {
-  EMPLOYEE_CATEGORIES,
+  categoriesForPage,
   findCategoryBySlug,
   findImportByTab,
   type AttendanceImportConfig,
@@ -49,13 +49,15 @@ const MODE_TEXT: Record<UnggahMode, { title: string; description: string }> = {
   overtime: {
     title: "Unggah Lembur",
     description:
-      "Lembur reguler karyawan Casual dan lembur Daily Worker per periode, dari file Excel dan aplikasi mobile. Dasar perhitungan Daftar Upah.",
+      "Lembur reguler karyawan Casual, Tetap & PKWT, dan lembur Daily Worker per periode, dari file Excel dan aplikasi mobile. Dasar perhitungan Daftar Upah.",
   },
 };
 
 /**
  * Halaman UNGGAH ABSENSI / UNGGAH LEMBUR (desain v2: dulu satu halaman, kini dua), dipisah per kategori karyawan.
- *   mode "attendance" = hanya Daftar Hadir (tanpa tab kecil); mode "overtime" = tab Lembur Reguler · Lembur DW.
+ *   mode "attendance" = hanya Daftar Hadir (tanpa tab kecil), tab besar Casual | Daily Worker;
+ *   mode "overtime"   = tab besar Tetap & PKWT | Casual | Daily Worker, tab kecil Lembur Reguler · Lembur DW
+ *                       (Tetap & PKWT dan Daily Worker hanya Lembur Reguler; Lembur DW hanya Casual).
  *   Tombol "Rekap Daftar Hadir (N)" di kanan atas = antrean absen bertanda yang belum ditinjau.
  * Susunan lama (sebelum desain v2):
  *
@@ -82,7 +84,9 @@ export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const baseCategory = findCategoryBySlug(searchParams.get("kategori"));
+  const isOvertime = mode === "overtime";
+  const categories = categoriesForPage(isOvertime);
+  const baseCategory = findCategoryBySlug(searchParams.get("kategori"), isOvertime);
   // Unggah Absensi hanya daftar hadir; Unggah Lembur hanya jenis lembur.
   const category = { ...baseCategory, imports: baseCategory.imports.filter((item) => (mode === "attendance") === (item.type === "daftar_hadir")) };
   const activeConfig = findImportByTab(category, searchParams.get("tab"));
@@ -92,7 +96,15 @@ export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }
   const periodParam = toPeriodParam(period);
   const label = periodLabel(period);
 
-  // Status kedua kategori diambil sekaligus, supaya tanda di kedua tab besar selalu tampil.
+  // Status semua kategori diambil sekaligus, supaya tanda di setiap tab besar selalu tampil.
+  // Tetap & PKWT hanya ada di Unggah Lembur.
+  const permanent = useLoad(
+    () =>
+      isOvertime
+        ? unggahAbsensiModule.attendanceImports.getStatus({ period: periodParam, employee_category: "permanent_pkwt" })
+        : Promise.resolve(null),
+    [periodParam, isOvertime],
+  );
   const casual = useLoad(
     () => unggahAbsensiModule.attendanceImports.getStatus({ period: periodParam, employee_category: "casual" }),
     [periodParam],
@@ -101,15 +113,19 @@ export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }
     () => unggahAbsensiModule.attendanceImports.getStatus({ period: periodParam, employee_category: "daily_worker" }),
     [periodParam],
   );
-  const statusOf = (value: EmployeeCategory) => (value === "casual" ? casual.data : dailyWorker.data);
+  const statusOf = (value: EmployeeCategory) =>
+    value === "permanent_pkwt" ? permanent.data : value === "casual" ? casual.data : dailyWorker.data;
   const status = statusOf(category.value);
-  const error = casual.error ?? dailyWorker.error;
+  // Gagal memuat status Tetap & PKWT hanya ditampilkan di tab itu, supaya tab Casual / Daily Worker tetap bisa dipakai.
+  const error = (category.value === "permanent_pkwt" ? permanent.error : null) ?? casual.error ?? dailyWorker.error;
   // Angka upah untuk kartu ringkasan = Daftar Upah periode ini (dihitung backend), disaring per kategori.
   // Tanpa ability upah.kelola, upah tidak diambil sama sekali dan kartu biaya tidak tampil.
-  const showCost = useAuth().can(ABILITY.wageManage);
+  // Tetap & PKWT: kartu ringkasan tetap tampil, tetapi angka upahnya "-" karena skema upahnya belum ada (ditunda).
+  const canSeeWage = useAuth().can(ABILITY.wageManage);
+  const showCost = canSeeWage;
   const payroll = useLoad(
-    () => (showCost ? daftarUpahModule.repository.get({ period: periodParam, group_by: "payroll_group" }) : Promise.resolve(null)),
-    [periodParam, showCost],
+    () => (canSeeWage ? daftarUpahModule.repository.get({ period: periodParam, group_by: "payroll_group" }) : Promise.resolve(null)),
+    [periodParam, canSeeWage],
   );
   const costRows = payroll.data ? payrollRowsOf(payroll.data.rows, category) : null;
   // Kunci periode berlaku untuk kedua kategori.
@@ -133,6 +149,7 @@ export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }
 
   /** Setelah absensi / lembur berubah: status unggahan & angka upah dimuat ulang. */
   function reloadStatus() {
+    permanent.reload();
     casual.reload();
     dailyWorker.reload();
     payroll.reload();
@@ -209,7 +226,7 @@ export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }
             value={period}
             onChange={setPeriod}
             firstYear={FIRST_WAGE_YEAR}
-            loading={casual.refreshing || dailyWorker.refreshing}
+            loading={permanent.refreshing || casual.refreshing || dailyWorker.refreshing}
             action={
               status && (
                 <p className="flex items-center gap-2 typo-body-s text-fg-secondary">
@@ -239,7 +256,7 @@ export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }
           {/* Tab besar: kategori karyawan, selebar kartu. */}
           <Tabs value={category.slug} onValueChange={(slug) => changeTab(slug)}>
             <TabsList className="w-full">
-              {EMPLOYEE_CATEGORIES.map((item) => (
+              {categories.map((item) => (
                 // Di HP teksnya boleh turun baris supaya tab tidak melebar keluar layar.
                 <TabsTrigger key={item.value} value={item.slug} className="h-auto! min-h-[30px] flex-1 py-1 whitespace-normal">
 
@@ -252,7 +269,9 @@ export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }
 
           {!category.hasDwOvertime && (
             <FieldNote>
-              {mode === "overtime" ? "Karyawan Daily Worker tidak mendapat Lembur DW." : "Kode DW tidak dipakai di daftar hadir karyawan Daily Worker."}
+              {isOvertime ? `${category.label} tidak mendapat Lembur DW.` : "Kode DW tidak dipakai di daftar hadir karyawan Daily Worker."}
+              {category.value === "permanent_pkwt" &&
+                " Biaya lembur Karyawan Tetap & PKWT belum dihitung karena skema upahnya belum tersedia."}
             </FieldNote>
           )}
 

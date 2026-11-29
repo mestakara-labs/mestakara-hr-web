@@ -14,7 +14,7 @@ import {
   type RowSelection,
 } from "@/components/shared/data-table";
 import { formatDate } from "@/lib/date";
-import { formatRupiah, WAGE_EMPLOYMENT_STATUSES, WAGE_TYPES } from "../domain/wage-rules";
+import { formatRupiah, normalizeWageType, WAGE_EMPLOYMENT_STATUSES, WAGE_TYPES } from "../domain/wage-rules";
 import type { WageEmployeeResource } from "../domain/wage";
 
 import { SkemaUpahRowActions } from "./SkemaUpahRowActions";
@@ -101,7 +101,7 @@ function createSkemaUpahTableConfig({ onEdit, onShowHistory }: TableActions) {
         meta: { filter: { options: (values) => toFilterOptions([...new Set(values)].sort()) } },
       }),
 
-      col.accessor((row) => row.wage_scheme?.wage_type ?? UNSET, {
+      col.accessor((row) => normalizeWageType(row.wage_scheme?.wage_type) ?? UNSET, {
         id: "wageType",
         header: "Jenis Upah",
         meta: { filter: { options: toFilterOptions([...WAGE_TYPES, UNSET]) }, nowrap: true },

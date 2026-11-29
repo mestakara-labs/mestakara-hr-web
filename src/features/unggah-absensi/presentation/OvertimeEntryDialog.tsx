@@ -227,7 +227,10 @@ function EmployeeField({
   const options = (employees ?? []).map((employee) => ({
     value: employee.id,
     label: employee.name,
-    hint: [employee.registration_number, employee.position].filter(Boolean).join(" · "),
+    // Tetap & PKWT dikenali dengan NIK, Casual & Daily Worker dengan No. Registrasi.
+    hint: [category === "permanent_pkwt" ? employee.nik : employee.registration_number, employee.position]
+      .filter(Boolean)
+      .join(" · "),
   }));
 
   return (

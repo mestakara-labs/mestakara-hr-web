@@ -57,6 +57,8 @@ export interface AttendanceImportConfig {
   type: AttendanceImportType;
   /** Judul tab & kotak unggah */
   title: string;
+  /** Judul kotak unggah kalau beda dengan judul tab, mis. "Lembur Reguler Karyawan Tetap & PKWT" */
+  cardTitle?: string;
   /** Alamat tab di URL, mis. "?tab=lembur-dw" */
   tab: string;
   /** Penjelasan singkat di kotak unggah */
@@ -89,6 +91,14 @@ const LEMBUR_REGULER: AttendanceImportConfig = {
   rowUnit: "baris lembur",
 };
 
+/** Lembur Reguler karyawan Tetap & PKWT (template terpisah; tidak ada Lembur DW). */
+const LEMBUR_REGULER_PERMANENT: AttendanceImportConfig = {
+  ...LEMBUR_REGULER,
+  cardTitle: "Lembur Reguler Karyawan Tetap & PKWT",
+  description:
+    "Satu baris = satu karyawan, satu tanggal, satu rentang jam, beserta uraian pekerjaan. Karyawan Tetap & PKWT hanya memakai lembur reguler (tidak ada Lembur DW). Lembur yang disetujui dari aplikasi mobile masuk otomatis bersumber Mobile.",
+};
+
 /** Lembur DW (hanya karyawan Casual). */
 const LEMBUR_DW: AttendanceImportConfig = {
   type: "lembur_dw",
@@ -105,8 +115,8 @@ export interface EmployeeCategoryConfig {
   value: EmployeeCategory;
   /** Judul tab, mis. "Karyawan Casual" */
   label: string;
-  /** Status Karyawan di data karyawan, mis. "Karyawan Casual" */
-  employmentStatus: string;
+  /** Status Karyawan di data karyawan yang masuk kategori ini, mis. ["Karyawan Casual"] */
+  employmentStatuses: string[];
   /** Alamat tab di URL, mis. "?kategori=daily-worker" */
   slug: string;
   /** Jenis unggahan kategori ini, urut seperti tab kecil */
@@ -121,7 +131,7 @@ export const EMPLOYEE_CATEGORIES: EmployeeCategoryConfig[] = [
   {
     value: "casual",
     label: "Karyawan Casual",
-    employmentStatus: "Karyawan Casual",
+    employmentStatuses: ["Karyawan Casual"],
     slug: "casual",
     imports: [DAFTAR_HADIR_CASUAL, LEMBUR_REGULER, LEMBUR_DW],
     codes: ATTENDANCE_CODES,
@@ -130,7 +140,7 @@ export const EMPLOYEE_CATEGORIES: EmployeeCategoryConfig[] = [
   {
     value: "daily_worker",
     label: "Karyawan Daily Worker",
-    employmentStatus: "Karyawan Daily Worker",
+    employmentStatuses: ["Karyawan Daily Worker"],
     slug: "daily-worker",
     imports: [DAFTAR_HADIR_DAILY_WORKER, LEMBUR_REGULER],
     codes: ATTENDANCE_CODES.filter((item) => item.code !== "DW"),
@@ -138,9 +148,49 @@ export const EMPLOYEE_CATEGORIES: EmployeeCategoryConfig[] = [
   },
 ];
 
-/** Kategori dari alamat; tidak dikenal / kosong (alamat lama) -> Karyawan Casual. */
-export function findCategoryBySlug(slug: string | null): EmployeeCategoryConfig {
-  return EMPLOYEE_CATEGORIES.find((item) => item.slug === slug) ?? EMPLOYEE_CATEGORIES[0];
+/** Karyawan Tetap & PKWT: hanya di Unggah Lembur, hanya Lembur Reguler (upahnya belum dihitung di aplikasi ini). */
+export const PERMANENT_PKWT_CATEGORY: EmployeeCategoryConfig = {
+  value: "permanent_pkwt",
+  label: "Karyawan Tetap & PKWT",
+  employmentStatuses: ["Karyawan Tetap", "Karyawan PKWT"],
+  slug: "tetap-pkwt",
+  imports: [LEMBUR_REGULER_PERMANENT],
+  codes: [],
+  hasDwOvertime: false,
+};
+
+/** Karyawan Tetap / PKWT? (status kepegawaian dari backend, mis. "Karyawan Tetap") */
+export function isPermanentStatus(employmentStatus: string | null | undefined): boolean {
+  return PERMANENT_PKWT_CATEGORY.employmentStatuses.includes(employmentStatus ?? "");
+}
+
+/**
+ * Identitas karyawan di tabel lembur: Karyawan Tetap & PKWT memakai NIK (seperti template unggahannya),
+ * Casual & Daily Worker memakai No. Registrasi.
+ */
+export function employeeIdentifier(employee: {
+  registration_number: string | null;
+  nik?: string | null;
+  employment_status: string;
+}): string {
+  return isPermanentStatus(employee.employment_status)
+    ? (employee.nik ?? "tanpa NIK")
+    : (employee.registration_number ?? "tanpa No. Registrasi");
+}
+
+/**
+ * Tab besar per halaman, urut kiri ke kanan:
+ *   Unggah Absensi: Casual | Daily Worker
+ *   Unggah Lembur : Tetap & PKWT | Casual | Daily Worker
+ */
+export function categoriesForPage(isOvertime: boolean): EmployeeCategoryConfig[] {
+  return isOvertime ? [PERMANENT_PKWT_CATEGORY, ...EMPLOYEE_CATEGORIES] : EMPLOYEE_CATEGORIES;
+}
+
+/** Kategori dari alamat; tidak dikenal / kosong (alamat lama) -> tab besar pertama halaman itu. */
+export function findCategoryBySlug(slug: string | null, isOvertime = false): EmployeeCategoryConfig {
+  const categories = categoriesForPage(isOvertime);
+  return categories.find((item) => item.slug === slug) ?? categories[0];
 }
 
 /** Jenis unggahan dari alamat tab di dalam satu kategori; tab tidak dikenal -> Daftar Hadir. */

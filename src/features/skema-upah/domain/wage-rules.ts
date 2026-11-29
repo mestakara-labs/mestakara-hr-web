@@ -3,19 +3,32 @@
  *
  *   Rp/hari        = Gaji Pokok ÷ HKE                    2.375.000 ÷ 25 = 95.000
  *   Upah Harian    = jumlah hari K × Rp/hari              (dihitung di Tahap Daftar Upah)
- *   Upah Flat      = Gaji Pokok penuh (prorata kalau masuk / berhenti di tengah bulan)
+ *   Upah Bulanan   = Gaji Pokok penuh (prorata kalau masuk / berhenti di tengah bulan)
  *   Uang Makan     = jumlah hari K × Uang Makan per Hari  (kalau diberi uang makan)
  *
  * Karyawan Tetap & PKWT tidak punya skema upah (remunerasinya diurus Kantor Regional).
  */
 
-/** Jenis upah. */
+/** Jenis upah (nilai yang dikirim ke backend). Dulu "Flat Bulanan", sejak 29 November 2026 "Bulanan". */
 export const WAGE_TYPE = {
   daily: "Harian",
-  flat: "Flat Bulanan",
+  flat: "Bulanan",
 } as const;
 
 export const WAGE_TYPES: string[] = Object.values(WAGE_TYPE);
+
+/** Nama lama jenis upah Bulanan; masih bisa datang dari backend sebelum datanya dimigrasi. */
+const LEGACY_FLAT_WAGE_TYPE = "Flat Bulanan";
+
+/** Samakan nama jenis upah: "Flat Bulanan" (lama) -> "Bulanan"; lainnya apa adanya. */
+export function normalizeWageType<T extends string | null | undefined>(wageType: T): T | "Bulanan" {
+  return wageType === LEGACY_FLAT_WAGE_TYPE ? WAGE_TYPE.flat : wageType;
+}
+
+/** Apakah jenis upah ini Bulanan (Gaji Pokok penuh)? Nama lama "Flat Bulanan" juga dikenali. */
+export function isMonthlyWage(wageType: string | null | undefined): boolean {
+  return normalizeWageType(wageType) === WAGE_TYPE.flat;
+}
 
 /** Status karyawan yang upahnya dihitung di aplikasi ini. */
 export const WAGE_EMPLOYMENT_STATUSES = ["Karyawan Casual", "Karyawan Daily Worker"];

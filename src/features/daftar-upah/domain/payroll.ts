@@ -1,7 +1,7 @@
 /**
  * DAFTAR UPAH karyawan Casual & Daily Worker per periode (Tahap 4 Presensi & Upah). Dihitung backend:
  *
- *   Gaji Upah   = Harian: min(K, batas hari) × Rp/hari   ·   Flat: Gaji Pokok (prorata kalau masuk/keluar di tengah bulan)
+ *   Gaji Upah   = Harian: min(K, batas hari) × Rp/hari   ·   Bulanan: Gaji Pokok (prorata kalau masuk/keluar di tengah bulan)
  *   Jumlah      = Gaji Upah + Lembur (reguler + DW) + Tunj. Operasional & Jabatan + Insentif + Uang Makan
  *   Diterima    = Jumlah − Potongan (BPJS TK/KES + PPIP/PPh 21 + Kebun/Unit, diisi manual, bawaan 0)
  *
@@ -62,7 +62,7 @@ export interface PayrollRow {
   group_key: string;
   cost_center: { id: string; code: string; name: string } | null;
   bank_account: { bank_name: string; account_number: string; account_name: string } | null;
-  /** "Harian" / "Flat Bulanan"; null = skema belum diatur */
+  /** "Harian" / "Bulanan" (dulu "Flat Bulanan"); null = skema belum diatur */
   wage_type: string | null;
   hke: number;
   /** Absen = jumlah kode K */

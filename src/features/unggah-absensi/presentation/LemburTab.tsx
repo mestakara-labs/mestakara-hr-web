@@ -82,7 +82,15 @@ export function LemburTab({ config, category, period, periodLabel, locked, showC
 
   return (
     <div className="flex flex-col gap-6">
-      {showCost && !isDw && rows && <OvertimeCostCards entries={rows} costRows={costRows} costError={costError} />}
+      {showCost && !isDw && rows && (
+        <OvertimeCostCards
+          entries={rows}
+          costRows={costRows}
+          costError={costError}
+          // Tetap & PKWT: skema upahnya belum tersedia (ditunda), kartu jam tetap tampil.
+          costUnavailableNote={category.value === "permanent_pkwt" ? "Skema upah Karyawan Tetap & PKWT belum tersedia." : undefined}
+        />
+      )}
 
       {isDw && (
         <DwTargetSection

@@ -102,7 +102,7 @@ export function SkemaUpahListPage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <NumberCard title="Karyawan Casual & DW" icon={Users} value={stats.total} note={`aktif pada ${periodLabel(period)}`} />
             <NumberCard title="Belum Diatur" icon={Ban} value={stats.unset} note="skema upah belum diisi" />
-            <NumberCard title="Harian / Flat" icon={Wallet} value={`${stats.daily} / ${stats.flat}`} textValue note="jumlah per jenis upah" />
+            <NumberCard title="Harian / Bulanan" icon={Wallet} value={`${stats.daily} / ${stats.flat}`} textValue note="jumlah per jenis upah" />
             <NumberCard title="Dibatasi Hari Kerja" icon={CalendarCheck} value={stats.capped} note="kelebihannya dibayar sebagai Lembur DW" />
             <NumberCard title="Diberi Uang Makan" icon={UtensilsCrossed} value={stats.withMeal} note="dikali jumlah hari K" />
           </div>

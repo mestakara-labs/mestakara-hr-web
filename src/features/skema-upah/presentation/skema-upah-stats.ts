@@ -1,7 +1,7 @@
 /**
  * Hitungan untuk kartu ringkasan di halaman Skema Upah Karyawan.
  */
-import { WAGE_TYPE } from "../domain/wage-rules";
+import { isMonthlyWage, WAGE_TYPE } from "../domain/wage-rules";
 import type { WageEmployeeResource } from "../domain/wage";
 
 export interface SkemaUpahStats {
@@ -24,7 +24,7 @@ export function calculateSkemaUpahStats(rows: WageEmployeeResource[]): SkemaUpah
     total: rows.length,
     unset: rows.length - schemes.length,
     daily: schemes.filter((scheme) => scheme.wage_type === WAGE_TYPE.daily).length,
-    flat: schemes.filter((scheme) => scheme.wage_type === WAGE_TYPE.flat).length,
+    flat: schemes.filter((scheme) => isMonthlyWage(scheme.wage_type)).length,
     capped: schemes.filter((scheme) => scheme.is_capped).length,
     withMeal: schemes.filter((scheme) => scheme.has_meal_allowance).length,
   };

@@ -70,7 +70,7 @@ export function ImportSectionCard({
       <div className="flex min-w-0 flex-col gap-1">
         <p className="flex items-center gap-2 typo-label-m text-fg-heading">
           <FileSpreadsheet className="size-4 text-fg-brand" />
-          {config.title}
+          {config.cardTitle ?? config.title}
         </p>
         <p className="typo-body-s text-fg-secondary">{config.description}</p>
         <p className="typo-body-s text-fg-tertiary">

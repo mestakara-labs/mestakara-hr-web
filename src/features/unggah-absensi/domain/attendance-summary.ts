@@ -7,12 +7,13 @@
 import type { AttendanceSummaryRow, OvertimeEntryRow } from "./attendance";
 import type { DwOvertimeTargetRow } from "./dw-overtime";
 import type { PayrollRow } from "@/features/daftar-upah";
+import { isMonthlyWage } from "@/features/skema-upah";
 
 import type { EmployeeCategoryConfig } from "./attendance-rules";
 
 /** Baris Daftar Upah milik satu kategori karyawan (Casual / Daily Worker). */
 export function payrollRowsOf(rows: PayrollRow[], category: EmployeeCategoryConfig): PayrollRow[] {
-  return rows.filter((row) => row.employment_status === category.employmentStatus);
+  return rows.filter((row) => category.employmentStatuses.includes(row.employment_status));
 }
 
 /** Rata-rata yang aman: total 0 orang -> 0. */
@@ -38,7 +39,7 @@ export interface AttendanceCostSummary {
   averagePresentDays: number;
   /** Hari K di atas batas hari (tidak dibayar), hanya karyawan yang dibatasi */
   overCapDays: number;
-  /** Upah hari kerja (Harian = K × Rp/hari, Flat = prorata) */
+  /** Upah hari kerja (Harian = K × Rp/hari, Bulanan = prorata) */
   basePay: number;
   averageBasePay: number;
   /** Upah hari kerja per sub unit / afdeling, dari yang terbesar */
@@ -64,7 +65,7 @@ export function summarizeAttendanceCost(summaryRows: AttendanceSummaryRow[], pay
   return {
     employees: summaryRows.length,
     dailyWage: payrollRows.filter((row) => row.wage_type === "Harian").length,
-    flatWage: payrollRows.filter((row) => row.wage_type === "Flat Bulanan").length,
+    flatWage: payrollRows.filter((row) => isMonthlyWage(row.wage_type)).length,
     withoutScheme: payrollRows.filter((row) => row.wage_type === null).length,
     presentDays,
     averagePresentDays: average(presentDays, summaryRows.length),

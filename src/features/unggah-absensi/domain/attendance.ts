@@ -12,10 +12,11 @@
 export type AttendanceImportType = "daftar_hadir" | "lembur_reguler" | "lembur_dw";
 
 /**
- * Kategori karyawan = tab besar di halaman Unggah Absensi; dikirim sebagai `employee_category` ke status unggahan,
- * template, periksa/simpan unggahan, dan rekap daftar hadir.
+ * Kategori karyawan = tab besar di halaman Unggah Absensi / Unggah Lembur; dikirim sebagai `employee_category` ke status
+ * unggahan, template, periksa/simpan unggahan, dan rekap daftar hadir.
+ * "permanent_pkwt" (Karyawan Tetap & PKWT) hanya di Unggah Lembur, dan hanya Lembur Reguler.
  */
-export type EmployeeCategory = "casual" | "daily_worker";
+export type EmployeeCategory = "permanent_pkwt" | "casual" | "daily_worker";
 
 /** Asal data satu tanggal / satu lembur. */
 export type AttendanceSource = "import_excel" | "mobile" | "manual" | "rekomendasi_sistem";
@@ -85,6 +86,8 @@ export interface AttendanceImportRow {
   row: number;
   employee_id: string | null;
   registration_number: string | null;
+  /** NIK karyawan; identitas baris di template Lembur Reguler Karyawan Tetap & PKWT */
+  nik?: string | null;
   name: string | null;
   status: "benar" | "peringatan" | "salah";
   errors: ColumnMessage[];
@@ -134,6 +137,8 @@ export interface AttendanceSummaryRow extends AttendanceEmployeeWageInfo {
   /** Id karyawan */
   id: string;
   registration_number: string | null;
+  /** NIK; identitas Karyawan Tetap & PKWT (pilihan karyawan di Tambah Lembur) */
+  nik?: string | null;
   name: string;
   employment_status: string;
   sub_unit: { id: string; name: string; afdeling_code: string | null } | null;
@@ -178,7 +183,8 @@ export interface OvertimeEntryRow extends AttendanceEmployeeWageInfo {
   updated_by: LastEditor | null;
   /** Waktu perubahan terakhir (ISO, termasuk jam) */
   updated_at: string | null;
-  employee: { id: string; registration_number: string | null; name: string; employment_status: string };
+  /** `nik` = identitas Karyawan Tetap & PKWT (mereka ditampilkan dengan NIK, bukan No. Registrasi) */
+  employee: { id: string; registration_number: string | null; nik?: string | null; name: string; employment_status: string };
   sub_unit: { id: string; name: string; afdeling_code: string | null } | null;
   /** Objek penempatan jabatan utama. null = tanpa objek. */
   placement_object: { id: string; name: string } | null;

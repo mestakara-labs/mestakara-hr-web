@@ -26,7 +26,7 @@ import {
  *
  *   Aturan perhitungan   [173] [1,5] [2] [4] [18] [100] [30]
  *   Contoh perhitungan   (dihitung ulang setiap isian diubah)
- *   Rekomendasi Lembur DW: Jam mulai [17:00]  Uraian bawaan [...]
+ *   Rekomendasi Lembur DW (khusus Karyawan Casual): Jam mulai [17:00]  Uraian bawaan [...]
  *                                                    [Batal] [Simpan Pengaturan]
  *
  * Penanda tangan SPKL & Daftar Upah diatur di menu Penanda Tangan.
@@ -71,7 +71,7 @@ export function PengaturanLemburForm({ setting, onSaved }: PengaturanLemburFormP
   return (
     <FormPageLayout
       title="Pengaturan Lembur"
-      description={`Aturan perhitungan lembur reguler & DW (mengikuti regulasi yang berlaku) dan bawaan rekomendasi Lembur DW. ${lastUpdated}`}
+      description={`Aturan perhitungan lembur reguler untuk seluruh karyawan (Tetap & PKWT, Casual, Daily Worker) dan Lembur DW, mengikuti regulasi yang berlaku, serta bawaan rekomendasi Lembur DW. ${lastUpdated}`}
       backHref="/dashboard"
       formError={formError}
       saving={saving}
@@ -98,7 +98,7 @@ export function PengaturanLemburForm({ setting, onSaved }: PengaturanLemburFormP
 
       <OvertimeExample rates={rates} />
 
-      <p className="typo-label-m text-fg-heading">Rekomendasi Lembur DW</p>
+      <p className="typo-label-m text-fg-heading">Rekomendasi Lembur DW (khusus Karyawan Casual)</p>
       <div className="grid gap-5 md:grid-cols-[12rem_1fr]">
         <TextField
           id="dw_default_start_time"

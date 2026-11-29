@@ -54,7 +54,10 @@ export function AttendanceImportDialog({ config, category, period, periodLabel, 
       extraFields={{ period, type: config?.type ?? "", employee_category: category.value }}
       canSave={(preview) => blockingRowCount(preview.rows) === 0 && preview.summary.total_rows > 0}
       saveLabel={() => `Simpan ${config?.title ?? ""}`}
-      renderPreview={(preview) => <AttendancePreview preview={preview} />}
+      renderPreview={(preview) => (
+        // Template Tetap & PKWT memakai NIK sebagai identitas, bukan No. Registrasi.
+        <AttendancePreview preview={preview} byNik={category.value === "permanent_pkwt"} />
+      )}
       onClose={onClose}
       onSaved={onSaved}
     />
@@ -62,8 +65,8 @@ export function AttendanceImportDialog({ config, category, period, periodLabel, 
 }
 
 /** Ringkasan + tabel baris yang perlu dilihat admin (salah dulu, lalu konflik, lalu peringatan). */
-function AttendancePreview({ preview }: { preview: AttendanceImportPreview }) {
-  // Kolom Baris, No. Registrasi, dan Nama dibekukan saat tabel digeser.
+function AttendancePreview({ preview, byNik }: { preview: AttendanceImportPreview; byNik: boolean }) {
+  // Kolom Baris, No. Registrasi / NIK, dan Nama dibekukan saat tabel digeser.
   const frozen = useFrozenTable(["row", "registration", "employee"], "employee");
   const { summary } = preview;
   const blocking = blockingRowCount(preview.rows);
@@ -122,7 +125,7 @@ function AttendancePreview({ preview }: { preview: AttendanceImportPreview }) {
             <TableHeader>
               <TableRow>
                 <TableHead {...frozen.head("row", "w-16")}>Baris</TableHead>
-                <TableHead {...frozen.head("registration")}>No. Registrasi</TableHead>
+                <TableHead {...frozen.head("registration")}>{byNik ? "NIK" : "No. Registrasi"}</TableHead>
                 <TableHead {...frozen.head("employee", "min-w-48")}>Nama</TableHead>
                 <TableHead>Hasil</TableHead>
                 <TableHead>Keterangan</TableHead>
@@ -132,7 +135,7 @@ function AttendancePreview({ preview }: { preview: AttendanceImportPreview }) {
               {rows.map((row) => (
                 <TableRow key={row.row}>
                   <TableCell {...frozen.cell("row", "text-fg-tertiary")}>{row.row}</TableCell>
-                  <TableCell {...frozen.cell("registration")}>{row.registration_number || "-"}</TableCell>
+                  <TableCell {...frozen.cell("registration")}>{(byNik ? row.nik : row.registration_number) || "-"}</TableCell>
                   <TableCell {...frozen.cell("employee", "font-medium text-fg-primary")}>{row.name || "-"}</TableCell>
                   <TableCell>
                     <RowStatusBadge row={row} />

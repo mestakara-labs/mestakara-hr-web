@@ -13,6 +13,8 @@ interface OvertimeCostCardsProps {
   /** Baris Daftar Upah kategori ini; null = masih dimuat / gagal */
   costRows: PayrollRow[] | null;
   costError: string | null;
+  /** Diisi kalau upah kategori ini belum dihitung aplikasi (Tetap & PKWT); kartu upah tampil "-" dengan catatan ini */
+  costUnavailableNote?: string;
 }
 
 /**
@@ -22,12 +24,14 @@ interface OvertimeCostCardsProps {
  *    18 karyawan · 37 baris       rata-rata Rp 469.506/karyawan        Rp 1,3 per Rp 100 upah      A. ROHMAN · Rp 480.000
  *
  * Jam & baris dari daftar lembur; upah dari Daftar Upah (dihitung backend).
+ * Tetap & PKWT: skema upahnya belum ada, jadi tiga kartu upah tampil "-" dengan catatan `costUnavailableNote`.
  */
-export function OvertimeCostCards({ entries, costRows, costError }: OvertimeCostCardsProps) {
+export function OvertimeCostCards({ entries, costRows, costError, costUnavailableNote }: OvertimeCostCardsProps) {
   const summary = summarizeRegularOvertimeCost(entries, costRows ?? []);
-  const costPending = costRows === null;
-  const pendingText = costError ? "-" : "…";
-  const pendingNote = costError ? `Upah gagal dimuat: ${costError}` : "Memuat upah dari Daftar Upah...";
+  const costPending = costUnavailableNote !== undefined || costRows === null;
+  const pendingText = costUnavailableNote !== undefined || costError ? "-" : "…";
+  const pendingNote =
+    costUnavailableNote ?? (costError ? `Upah gagal dimuat: ${costError}` : "Memuat upah dari Daftar Upah...");
   const share = summary.shareOfBasePay.toLocaleString("id-ID", { maximumFractionDigits: 1 });
 
   return (

@@ -7,7 +7,7 @@ import { Input } from "@mestakara/ui/input";
 
 import { FieldNote } from "@/components/shared/FieldNote";
 import { SelectField, TextField, type SelectOption } from "@/components/shared/FormFields";
-import { dailyRate, formatRupiah, parseRupiah, toRupiahText, WAGE_TYPE, WAGE_TYPES } from "../domain/wage-rules";
+import { dailyRate, formatRupiah, isMonthlyWage, normalizeWageType, parseRupiah, toRupiahText, WAGE_TYPES } from "../domain/wage-rules";
 
 import { BULK_FIELDS, type BulkField, type SkemaFormValues } from "./skema-upah-form-values";
 
@@ -57,12 +57,12 @@ export function WageSchemeFields({ values, onChange, errors, disabled, payrollGr
             label="Jenis Upah"
             required
             options={WAGE_TYPES}
-            value={values.wage_type}
+            value={normalizeWageType(values.wage_type)}
             onChange={(value) => onChange("wage_type", value)}
             error={errors.wage_type}
             disabled={disabled || !isOn("wage_type")}
             note={
-              values.wage_type === WAGE_TYPE.flat
+              isMonthlyWage(values.wage_type)
                 ? "Gaji Pokok penuh; prorata kalau masuk / berhenti di tengah bulan."
                 : "dibayar per hari berkode K."
             }

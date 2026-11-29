@@ -9,7 +9,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { formatDate, formatDateTime } from "@/lib/date";
 
 import { skemaUpahModule } from "../skema-upah.factory";
-import { dailyRate, formatRupiah } from "../domain/wage-rules";
+import { dailyRate, formatRupiah, normalizeWageType } from "../domain/wage-rules";
 import type { WageEmployeeResource } from "../domain/wage";
 
 interface SkemaHistorySheetProps {
@@ -77,7 +77,7 @@ function HistoryList({ employeeId, currentId }: { employeeId: string; currentId:
             {scheme.id === currentId && <Badge variant="success">Berlaku</Badge>}
           </div>
           <p className="text-fg-primary">
-            {scheme.wage_type} · Gaji Pokok {formatRupiah(scheme.base_salary)} · HKE {scheme.working_days} (
+            {normalizeWageType(scheme.wage_type)} · Gaji Pokok {formatRupiah(scheme.base_salary)} · HKE {scheme.working_days} (
             {formatRupiah(dailyRate(scheme.base_salary, scheme.working_days))}/hari)
             {scheme.is_capped && ` · maks. ${scheme.cap_days} hari kerja`}
           </p>
