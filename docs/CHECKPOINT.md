@@ -1427,3 +1427,268 @@ npx next build
     - Peta: ArcGIS SDK (`@arcgis/core` 5.1.27) di `components/shared/map`; API key opsional `NEXT_PUBLIC_ARCGIS_API_KEY`.
     - Komponen bersama baru: PageControls, FilterChip, types/api/paged.ts (`toItems` menerima array atau `{items, meta}`).
     - Typecheck saat memori PC sempit: `node --max-old-space-size=4096 --no-opt node_modules/typescript/bin/tsc --noEmit -p .`.
+77. **Desain v2 — Tahap A: menu sidebar & label peran** (23 November 2026). Acuan: `design/prompt-update-web-desain-v2.md`
+    (ringkasan `design/hr-web-admin.figcraft.v2.figcraft`). Pekerjaan desain v2 dikerjakan per bagian A–L dengan action plan.
+    - `config/navigation.ts` disusun ulang: grup Menu Utama, Approval, Kepegawaian, Shift & Jadwal, Absensi Mobile, Kehadiran,
+      Rekap, Upah, Organisasi & Jabatan, Pengaturan Sistem. Ganti nama: Verifikasi Pengajuan → Approval Izin/Cuti, Absen Bertanda →
+      Rekap Daftar Hadir, Layanan Mandiri → Pengaturan Pengajuan, Manajemen Akun → Manajemen Role (judul halaman ikut). Lokasi
+      Absen jadi menu sendiri; Akun & Perangkat pindah ke Absensi Mobile; Unggah Absensi di dropdown Unggah File. URL tidak berubah.
+    - Menu Mood & Curhat dan Slip Upah di Aplikasi dibuang dari sidebar. Halamannya MASIH ADA sampai tab penggantinya dibuat
+      (bagian E dan J); setelah itu `/absensi-mobile/mood` → `bertanda?tab=mood`, `/upah/slip-mobile` → `daftar-upah?tab=slip`.
+    - Field `tag?: "Baru" | "Tahap 2"` di NavItem/NavSubItem (`MenuTag` di `NavGroupMenu.tsx`). Angka antrean absen bertanda
+      bulan ini di menu Rekap Daftar Hadir (`useUnreviewedFlaggedCount`, `features/absen-bertanda/ui.ts`).
+    - Peran "Admin SDM" tampil sebagai **Superadmin** lewat `roleLabel()` (`features/auth/domain/abilities.ts`); nilai `role` dari
+      API tetap. Footer sidebar: "Superadmin · Semua subunit" / "Admin Sub Unit · {sub unit}". Teks UI & data mock ikut diganti;
+      status `pending_hr` berlabel "Menunggu Verifikasi".
+    - Draf kontrak backend desain v2: `docs/prompt-backend-desain-v2.md` (dilengkapi setiap bagian selesai).
+    - Keputusan pemilik: rute usulan desain disetujui; hanya Superadmin yang boleh menyesuaikan jam lembur.
+    - Breadcrumb kini memuat judul grup (desain v2), mis. `Dasbor › Rekap › Rekap Daftar Hadir`; grup "Menu Utama" dilewati
+      (`groupLabel` di `MenuLink`, `lib/active-menu.ts`). Tag "Baru" oranye, "Tahap 2" kuning; angka menu bulatan oranye.
+      Diuji dengan agent-browser (Superadmin): menu, tag, angka antrean, breadcrumb, judul halaman, label peran.
+78. **Desain v2 — Tahap B: komponen bersama** (23 November 2026). Belum dipakai halaman; dipakai mulai tahap C.
+    - Tabel geser: `meta.sticky` (`{ left: "left-0" | "left-10", edge }`) dan `meta.minWidth` di DataTable; `stickyLabel` di
+      TableConfig; keterangan "Geser ke samping untuk melihat N kolom" (`data-table/ScrollHint.tsx`, tampil hanya bila tabel
+      melebar). Tabel biasa (dihalamankan server): `stickyHeadClass` / `stickyCellClass` (`data-table/sticky.ts`).
+    - Kolom identitas seragam: `employeeColumns({ getEmployee, nameHref, sticky })` (9 kolom) + `EmployeeNameCell`
+      (`data-table/employeeColumns.tsx`); tipe `EmployeeIdentity` (`types/api/employee-identity.ts`, = Bagian A prompt backend).
+    - `SummaryCard` + `SummaryCardGrid` + `ProportionBar` (kartu KPI v2: nilai+satuan, keterangan, bilah, 3–4 rincian).
+    - `DateRangeFilter` (Periode awal–akhir + saringan lain + "Bulan Ini") dan `lib/date-range-rules.ts`
+      (`currentMonthRange`, `normalizeDateRange`, `toDateRangeParams` → `date_from`/`date_to`, `dateRangeLabel`); `MonthPicker`.
+    - Peta: `map/MapPreview.tsx` (tombol Perbesar Peta), `map/MapDialog.tsx` (pop up 960 px: keterangan, informasi, Buka di
+      Google Maps), `map/MapPickerDialog.tsx` (Atur Titik Lokasi: tempel koordinat, klik/geser pin, Lat/Long/Radius, Lokasi
+      Saya; TANPA cari alamat — keputusan pemilik), `map/useDeviceLocation.ts`. Diimpor lewat path file (bukan `map/index`)
+      supaya tidak berputar. `LocationMap.tsx` tidak diubah. Aturan koordinat pindah ke `lib/coordinates.ts`.
+    - Aksi massal: `BulkConfirmDialog` (kotak angka, rincian, dampak, peringatan, centang wajib, catatan), `BulkActionBar`
+      (bilah hijau tua "N dipilih"), `lib/bulk-result.ts` (`showBulkResult`: sukses / sebagian gagal / semua gagal).
+    - JANGAN jalankan `npx prettier` di proyek ini: tidak ada config prettier, hasilnya memformat ulang ke 80 kolom.
+79. **Desain v2 — Tahap C: Akun & Perangkat** (23 November 2026). Diuji agent-browser (Superadmin & Admin Sub Unit) dengan
+    backend Laravel tersambung (`AUTH_MOCK=false`).
+    - Daftar: chip saringan cepat, kolom Kemampuan, `QUICK_FILTERS`/`matchesQuickFilter`/`capabilityBadges` dihapus. Tabel 11 kolom
+      (Karyawan tetap saat digeser, Email + username, Objek Penempatan) memakai `employeeColumns({ only })`. Tombol "Ekspor"
+      (`GET /api/mobile-accounts/export`, mock 501). Empat kartu `MobileAccountSummaryCards`.
+    - Detail: kartu Kemampuan & Ringkasan Absen Bulan Ini dihapus; Pengenal Login + Perangkat Terikat berdampingan, riwayat di bawah.
+    - `MobileAccountRow.employee` = `EmployeeIdentity`. Penyesuai `lib/employee-identity.ts` (`toEmployeeIdentity`) menerima bentuk
+      lama backend (`sub_unit_name`) di repository; hapus setelah backend mengikuti Bagian A. Mock: `mock/employee-identity-mock.ts`
+      (`toEmployeeIdentity`, `workGroupOf`), dipakai juga tahap berikutnya.
+    - `MobileAccountSummary`: field v2 (`active_by_status`, `inactive_accounts`, `casual`, `devices`, `needs_help`) opsional;
+      selama backend belum mengirim, kartu menampilkan "-" / "belum tersedia dari server", bukan 0.
+    - Keputusan pemilik: baris "Minta Reset Kata Sandi" dibuang; `min_app_version` = pengaturan backend (mock 1.0.3).
+80. **Desain v2 — Tahap D: Lokasi Absen** (23 November 2026). Diuji agent-browser (Superadmin, backend Laravel tersambung).
+    - Daftar: 4 kartu `LocationSummaryCards`; kartu `LocationMapCard` di atas tabel (ikut saringan tabel lewat
+      `TableConfig.onFilteredRowsChange`, tombol Layar Penuh); tabel 9 kolom (Absen Bulan Ini, Di Luar Area, "Perlu ditinjau");
+      aksi: tombol Lihat di Peta + menu Edit / Lihat di Peta / Nonaktifkan-Aktifkan / Hapus. Hapus ditolak 422 -> dialog
+      Nonaktifkan ditawarkan. Pop up `LocationMapDialog` (lokasi + lokasi lain ≤ 3 km + pin `recent_events`).
+    - Form: satu kartu selebar halaman (kolom "Cara kerja" & "Urutan kerja" dihapus); tombol Perbesar Peta -> `MapPickerDialog`;
+      tempel koordinat & Lokasi Saya memakai `lib/coordinates.ts` + `useDeviceLocation`.
+    - Domain: field v2 opsional di `AttendanceLocationResource` / `AttendanceLocationSummary`, `LocationReviewReason`,
+      `REVIEW_REASON_LABEL`, `payloadFromLocation`. Helper peta `presentation/location-map-items.ts`.
+    - Backend Laravel BELUM punya `GET /attendance-locations/{id}` (405) -> halaman Edit Lokasi juga gagal sebelumnya. Repository
+      memakai cadangan (cari di daftar) sampai backend menambahkannya (prompt backend Bagian G).
+    - Keputusan pemilik: ambang perlu ditinjau = pengaturan backend (2% luar area, 30 hari, tanpa regu, akurasi > 50 m);
+      pin contoh absen tetap dibuat (kosong selama backend belum mengirim).
+81. **Desain v2 — Tahap E0 & E1: ServerDataTable + tab Daftar Hadir** (23 November 2026). Diuji agent-browser dengan backend
+    Laravel (backend sudah membuat /attendance-records & /summary).
+    - `ServerDataTable` (`data-table/ServerDataTable.tsx`): tampilan sama dengan DataTable, data satu halaman; `DataTableProvider`
+      punya mode `server` (`ServerTableQuery` { page, per_page, sort, filters per id kolom } lewat `onQueryChange`, `rowCount`).
+      Pilihan saringan di mode server harus daftar tetap (bukan fungsi dari isi halaman). `lib/query-string.ts` (`withListQuery`,
+      daftar sebagai `key[]=`).
+    - Fitur baru `features/rekap-hadir`: domain `AttendanceRecord` / `Summary`, aturan & label, repository (menormalkan clock tanpa jam
+      -> null), presentation: `RekapHadirPage` (tab Daftar Hadir | Mood & Curhat via ?tab=mood), `DaftarHadirTab` (filter periode +
+      subunit + regu), `RecordSummaryCards`, `SubUnitAttendanceCard`, `RankingCards`, `RecordsTableSection` (23 kolom, pilih baris,
+      `BulkActionBar` Tandai Sudah Ditinjau / Koreksi Manual -> endpoint flagged lama), `AttendanceDayDialog`, `record-query.ts`.
+      Mock: `mock/mobile/attendance-record-mock.ts` (menempel absen bertanda dari flagged-mock lewat `flaggedEventsInRange`).
+    - Halaman `/dashboard/absensi-mobile/bertanda` kini RekapHadirPage (dibungkus Suspense). `AbsenBertandaPage.tsx` lama tidak
+      dipakai lagi. Tab Mood sementara memakai `MoodPage embedded` (dirapikan di E2).
+    - Peran: backend mengganti nilai role "Admin SDM" -> "Superadmin" (23 Nov). `USER_ROLE.adminSdm = "Superadmin"`; pakai
+      `isSuperadminRole()` / `roleLabel()` (nilai lama tetap dikenali).
+    - Keputusan pemilik: ServerDataTable dipakai; alasan absen manual = teks bebas wajib (+ tombol jawaban cepat).
+    - Koordinasi: sesi backend `api-f2` dikabari setiap prompt backend berubah (SendMessage).
+82. **Desain v2 — Tahap E2: tab Mood & Curhat** (23 November 2026). Diuji agent-browser dengan backend Laravel.
+    - `MoodPage.tsx` dihapus; diganti `mood/presentation/MoodTab.tsx` (dipakai lewat `@/features/mood/ui`): kotak data sensitif,
+      `DateRangeFilter` dengan reset "Minggu Ini" (`currentWeekRange`, prop `reset` baru), subunit + regu, `MoodSummaryCards`
+      (4 kartu; cadangan dari isian lama bila blok v2 belum ada), Mood per Hari (pakai `by_day` bila ada, Masuk/Pulang dihitung
+      di browser), Mood per Regu Kerja, `NotesTableSection` (ServerDataTable 15 kolom; baris anonim hanya subunit), `NoteSheet` lama.
+    - `/dashboard/absensi-mobile/mood` -> redirect ke `bertanda?tab=mood`.
+    - Domain wellbeing: blok v2 opsional (`mood_coverage`, `mood_distribution`, `follow_up`, `by_day`, `notes.new/read/...`),
+      `work_group_id`, `employee` = EmployeeIdentity (repository menormalkan bentuk lama), `sub_unit_name` di item. Repository
+      mengirim `date_from/date_to` + `from/to`.
+    - Saringan curhat dikirim sebagai daftar (`status[]`, `mood[]`, `tag[]`, `anonymous[]` 1/0); backend menerima sejak commit 6eea8e7.
+83. **Desain v2 — Tahap E3: Tambah Absen Karyawan (absen manual)** (23 November 2026). Diuji agent-browser dengan backend
+    (context & group-preview); simpan & batalkan TIDAK dijalankan ke backend supaya data tidak bertambah.
+    - Halaman `/dashboard/absensi-mobile/bertanda/tambah` (`manual/TambahAbsenPage.tsx`, tab ?mode=regu): `PerKaryawanForm`
+      (karyawan dari anggota regu, panel jabatan/subunit/regu/atasan dari `/context`, jadwal, Jenis Absen, jam + keterangan,
+      lokasi kerja / dinas luar, alasan, lampiran ≤ 2 MB, catatan; samping: Ringkasan, Absen di Tanggal Ini, Aturan) dan
+      `PerReguForm` (regu, tanggal, lokasi, alasan, "Isi semua yang dicentang", tabel anggota dari `/group-preview`, anggota yang
+      dilewati tidak bisa dicentang, jam dari aplikasi dikunci). Keduanya lewat `BulkConfirmDialog` lalu toast.
+    - Alasan = teks bebas wajib 5–500 + tombol jawaban cepat (`ReasonField`, `QUICK_REASONS`). `ManualFormParts.tsx`:
+      ReasonField, RadioRow, TimeField (keterangan terlambat/pulang cepat dari `clockNote`).
+    - `ManualAttendanceSheet` (detail + dialog Batalkan dengan alasan wajib) dibuka dari menu "Detail Absen Manual" di baris
+      bertanda Manual. Tombol "Tambah Absen Karyawan" di header Rekap Daftar Hadir (ability `absen-manual.kelola`).
+    - Domain/data: `manual-attendance.ts`, `manual-attendance-rules.ts`, repository (`rekapHadirModule.manualRepository`, simpan
+      multipart `entries[i][...]`). Route handler `/api/manual-attendances` (+ context, group-preview, [id], [id]/cancel,
+      [id]/attachment). Mock `mock/mobile/manual-attendance-mock.ts`; baris manual ikut tampil di attendance-record-mock.
+    - Ability baru di front end: `attendanceRecapView`, `manualAttendanceManage`, `overtimeApproval`, `overtimeAdjust`,
+      `overtimeRecap`. Akses `/bertanda` kini `rekap-hadir.lihat`; `/bertanda/tambah` butuh `absen-manual.kelola`.
+    - Breadcrumb: `SPECIAL_SUB_PAGES` di `lib/active-menu.ts` untuk "Tambah Absen Karyawan". Aturan file `MANUAL_PROOF_RULE`.
+84. **Desain v2 — Tahap E4: Detail Absensi Karyawan** (24 November 2026). Diuji agent-browser dengan backend Laravel
+    (kalender, daftar, pop up detail, Koreksi Manual terisi otomatis).
+    - Rute `/dashboard/absensi-mobile/bertanda/[employeeId]?date_from=&date_to=` (rentang dibawa dari Rekap Daftar Hadir).
+      Breadcrumb "Detail Absensi Karyawan" lewat `SPECIAL_DETAIL_PAGES` di `lib/active-menu.ts`.
+    - Domain `rekap-hadir/domain/employee-attendance.ts` (+ repository); `rekapHadirModule.employeeRepository`
+      (`calendar`, `records`, `day` → null bila 404). Route handler `api/employees/[id]/attendance-calendar`,
+      `attendance-records`, `attendance-records/[date]`; mock `mock/mobile/employee-attendance-mock.ts`.
+    - `presentation/employee/EmployeeAttendanceHistory` (kalender + daftar + pop up) DIPAKAI ULANG untuk tab Histori Absensi
+      di Data Karyawan (tahap K); halaman memberi `header` (judul + EmployeeProfileCard).
+    - `AttendanceDayDialog` kini menerima `target {employee, date, record?, code?}` dan memuat detail per tanggal (perangkat,
+      integritas, jeda server, durasi, mood). Tombol Koreksi Manual → `manualCorrectionHref()` (`manual/manual-links.ts`):
+      form Per Karyawan terisi `employee_id` & `date`, `back` = alamat asal.
+    - `DateRangeFilter` punya prop `embedded` (tanpa kartu). Tombol Ekspor di layar ini belum ada (endpoint diusulkan ke backend).
+85. **Desain v2 — Tahap F: Approval Izin/Cuti** (24 November 2026). Diuji agent-browser dengan backend (daftar, kartu Alur,
+    detail cuti). Approval massal belum diuji di backend (tidak ada data Menunggu Verifikasi).
+    - Keputusan pemilik: tabel server (`ServerDataTable`, 18 kolom), tampilan awal semua status diurutkan permohonan terbaru
+      (`-submitted_at`), angka hari di dialog massal = `duration.days` backend (hari kerja menurut jadwal).
+    - Halaman `VerifikasiPengajuanPage` ditulis ulang: DateRangeFilter + subunit + regu, `ApprovalFlowCard` (klik tahap =
+      saring status; menggantikan saringan kolom Status), `RequestsTableSection` (+ BulkConfirmDialog "Setujui N pengajuan",
+      centang lampiran wajib bila ada lampiran, toast sebagian gagal), tombol Ekspor. Query: `presentation/request-query.ts`.
+    - Detail: kartu Akumulasi dibuang, alasan di kotak abu-abu, dinas luar memakai `MapPreview` (Perbesar Peta). Breadcrumb
+      "Detail Pengajuan" (`SPECIAL_DETAIL_PAGES`).
+    - Kontrak: "Tambahan B" di prompt backend (submitted_at, duration, saringan banyak nilai, sort, flow tambahan, export).
+    - E4 susulan: tombol Ekspor Daftar Kehadiran (`api/employees/[id]/attendance-records/export`) + kartu Lembur dari
+      `summary.overtime_minutes` (kartu Tidak Hadir bila belum dikirim).
+86. **Desain v2 — Tahap G: Approval Lembur (halaman baru)** (24 November 2026). Diuji agent-browser dengan backend (daftar,
+    kartu, 4 kartu peringkat, detail). Sesuaikan / Setujui / Tolak belum diuji di backend (tidak ada data Menunggu Verifikasi).
+    - Rute `/dashboard/absensi-mobile/lembur` (+ `/[id]`), menu Approval › Approval Lembur (Tahap 2), hak `lembur.approval`;
+      tombol Sesuaikan hanya bila `lembur.sesuaikan`. Breadcrumb "Detail Lembur".
+    - Fitur baru `src/features/approval-lembur/` (domain/data/presentation + factory). Biaya TIDAK dihitung di FE: form Sesuaikan
+      memanggil `POST /overtime-requests/{id}/calculate` (jeda 350 ms) — pengali/pembulatan dari Pengaturan Lembur.
+    - Presentation: `ApprovalLemburPage`, `OvertimeFlowCard` (+ lencana Disesuaikan admin dari `summary.adjusted`),
+      `CostBreakdownCards`, `OvertimeTableSection` (26 kolom, ServerDataTable, bilah massal "N lembur · jam · biaya" Tolak/Setujui),
+      `AdjustOvertimeDialog` (2 langkah: form → "Penyesuaian lembur sudah sesuai?"), `DecisionDialogs` (Setujui 1/N, Tolak 1/N),
+      `OvertimeDetailPage`, `CalculationBreakdown`.
+    - Keputusan pemilik: alasan penyesuaian = pilihan cepat + "Lainnya" (teks bebas, yang dikirim teksnya); tolak massal lewat
+      endpoint `reject-bulk`; tampilan awal semua status, terbaru dulu. Kontrak "Tambahan C" (backend a7e7efc).
+    - Bersama: `components/shared/ApprovalTimeline.tsx` (dipindah dari detail pengajuan), `BulkActionBar` prop `summary`.
+    - Perbaikan: kolom saringan di tabel server (E1, F, G) tidak bisa diurutkan lagi (server hanya mengurutkan kolom tertentu).
+87. **Desain v2 — Tahap I: Rekap Lembur (halaman baru)** (24 November 2026). Diuji agent-browser dengan backend (kartu,
+    biaya per subunit/minggu, tabel + Total periode, Rincian Karyawan, dialog ekspor; ekspor rekap 200). Unduh PDF tampak
+    gagal (204 kosong) karena Internet Download Manager di mesin pemilik mengambil alih unduhan PDF; bukan bug. Pesan galat
+    `apiDownload` untuk file kosong kini menyebut kemungkinan ini.
+    - Rute `/dashboard/upah/rekap-lembur` (+ `/[employeeId]?date_from=&date_to=`), menu Rekap › Rekap Lembur (Tahap 2), hak
+      `lembur.rekap` (aturan akses sebelum `/dashboard/upah`). Breadcrumb "Rincian Karyawan".
+    - Fitur baru `src/features/rekap-lembur/`. Keputusan pemilik: pembanding = tanggal sama bulan lalu; tombol Unduh PDF &
+      Ekspor Excel membuka Dialog Ekspor dengan format terpilih; urutan bawaan Total Biaya tertinggi. Kontrak "Tambahan D"
+      (backend 6c57f44).
+    - Pilihan "Urut:" di atas tabel + klik judul kolom: yang terakhir diubah yang berlaku (`RecapTableSection`).
+    - Bersama: `TableConfig.footerRow` (baris total di DataTable/ServerDataTable), `components/shared/RankingBarCard.tsx`
+      (dipakai Approval Lembur & Rekap Lembur).
+    - Catatan: `.next/dev/types/*.d.ts` kadang terpotong saat dev server & `next typegen` menulis bersamaan → `tsc` menampilkan
+      galat sintaks di folder itu saja; bukan galat kode.
+88. **Desain v2 — Tahap J: Unggah File & Daftar Upah** (24 November 2026). Diuji agent-browser dengan backend.
+    - J1: `UnggahAbsensiPage` punya `mode` (`attendance` = hanya Daftar Hadir, tanpa tab kecil; `overtime` = Lembur Reguler &
+      Lembur DW). Halaman baru `/dashboard/upah/lembur` (menu Kehadiran › Unggah File › Unggah Lembur, hak `absensi.kelola`
+      seperti Unggah Absensi). Tombol "Rekap Daftar Hadir (N)" di kanan atas kedua halaman. Tautan Kesiapan Daftar Upah ikut
+      diarahkan ke rute baru. Endpoint tidak berubah.
+    - J2: Daftar Upah bertab `DaftarUpahTabs` (tautan; `?tab=slip`), dipasang lewat slot `tabs` di `DaftarUpahPage` &
+      `SlipMobilePage`. `/dashboard/upah/slip-mobile` dialihkan ke `?tab=slip`. Tab Slip: tabel 18 kolom (identitas bentuk A),
+      saringan "Semua status slip", aksi Lihat Slip (Sheet + Unduh PDF) & lonceng kirim ulang per karyawan (`employee_ids`).
+      Tabel belum terlihat di data dev (tidak ada periode dikunci).
+    - J3: Detail Upah Karyawan `/dashboard/upah/daftar-upah/[employeeId]` (klik nama di tabel Daftar Upah; Rincian Upah periode
+      tetap lewat menu aksi). `presentation/employee/PayrollHistorySections` (tren + daftar per periode + pop up Rincian Upah)
+      DIPAKAI ULANG untuk tab Histori Upah (tahap K). Grafik tren = batang sederhana (bukan SeriesChart: perlu gaya per batang).
+      `daftarUpahModule.historyRepository`; route `api/employees/[id]/payroll-history(/trend|/[period]|/export)` tanpa mock (501).
+    - Kontrak: Tambahan F2 & I2 (backend 2834713).
+    - Unduhan PDF di mesin pemilik diambil alih Internet Download Manager (respons 204 kosong di browser); pesan galat
+      `apiDownload` menyebutkannya.
+89. **Desain v2 — Tahap K: tab baru di detail Data Karyawan** (24 November 2026). Diuji agent-browser dengan backend.
+    - Urutan & nama tab: Biodata, **Status Kerja**, **Pendidikan**, Data Batih, Histori Jabatan, **Histori Absensi** (hak
+      `rekap-hadir.lihat`), **Histori Upah** (hak `upah.kelola`), Rekening & Cost Center, Akun Mobile.
+    - Histori Absensi = `EmployeeAttendanceHistory` (pintu `@/features/rekap-hadir/ui`) + tombol "Lihat di Rekap Daftar Hadir"
+      (prop `recordsAction`). Karyawan tanpa fitur absen (`has_attendance_feature=false`): kalender menjelaskan, Daftar Kehadiran
+      tidak ditampilkan.
+    - Histori Upah = `PayrollHistorySections` (pintu `@/features/daftar-upah/ui`). Isi tab dimuat saat dibuka.
+90. **Desain v2 — Tahap L: Regu Kerja & grid jadwal** (25 November 2026). Diuji agent-browser dengan backend. Ini tahap
+    terakhir desain v2 (A–L selesai).
+    - Tabel daftar Regu Kerja 11 kolom (desain "Regu Kerja – Tabel Lengkap"): No* | Nama Regu* | Ketua Regu (+ NIK dari daftar
+      anggota) | Subunit | Objek Penempatan | Pola Kerja | Rotasi | Lokasi Absen ("N lokasi" / "Belum Diatur") | Anggota | Slot |
+      Aksi (* tetap saat digeser).
+    - Detail regu, tabel Anggota: Karyawan (avatar + NIK) | Status Kepegawaian (`members[].employee.employment_status`, backend
+      Bagian L) | Shift Hari Ini (dihitung FE dengan `shiftOnDate` dari pola & rotasi: kode berwarna, nama, jam · durasi; "L"
+      = libur sesuai pola; "–" + belum bergabung / keanggotaan selesai) | Status | Aksi. Kolom Slot Awal, Bergabung, Sampai dihapus.
+    - `ScheduleGrid` (Jadwal Kerja & pratinjau rotasi): sel hanya inisial shift (B.5); kode slot pindah ke tooltip sel.
+91. **QA menyeluruh setelah desain v2** (25 November 2026). Semua halaman dashboard (62 statis + detail dengan id nyata) dibuka
+    agent-browser dengan backend; dicatat galat JS, panggilan API gagal, dan pesan galat di layar. Interaksi utama v2 dicoba
+    (pop up, saringan kolom, kartu tahap, ekspor, tab). Bug yang diperbaiki:
+    - Lokasi Absen crash: `area.avg_accuracy_m/avg_distance_m` null -> pemformat angka tahan null; pola sama diterapkan ke kartu
+      ringkasan lain (Akun & Perangkat, Mood, Rekap Daftar Hadir, Approval, Rekap Lembur, Regu, Dasbor mobile).
+    - Peta (`LocationMap`): banyak titik kini diberi ruang tepi (tidak terpotong); satu lingkaran dimuat utuh (radius 2 km
+      sebelumnya tidak terlihat karena zoom tetap 16). Zoom tetap hanya untuk satu pin tanpa lingkaran.
+    - Kartu "Absen di Dalam Area": pembagi = absen yang dicek area (inside + outside), "-" bila 0.
+    - Pesan tabel kosong ditempel ke area tabel yang terlihat (dulu terpotong di tabel lebar) — `DataTableContent`.
+    - Akun Aktif: rincian = `active_by_status` (akun terikat HP) + Belum Login + Menunggu HP Baru (cocok dengan total);
+      `label: null` = "Belum diisi" (penjelasan backend api-22, c55789d).
+    - Nilai persen "0%" untuk pembagi 0 diganti "-" (Mood, Kehadiran, Ketepatan Waktu).
+    - Kartu peringkat Rekap Daftar Hadir: nama tidak terlipat lagi (keterangan kanan dibatasi lebarnya).
+    - Rekap Daftar Hadir: tombol **Ekspor** ditambahkan (endpoint & repository sudah ada sejak E1 tetapi belum dipakai).
+    - Catatan: isian jam menampilkan `--:--:--` juga di form Shift lama (bukan kode baru) -> perilaku Chrome headless lokal id.
+92. **Isian jam "HH:MM"** (2026-11-26). Backend memvalidasi jam dengan `date_format:H:i` / regex `HH:MM`, sedangkan
+    sebagian browser mengirim `HH:MM:SS` -> simpan ditolak. Perbaikan: `lib/time.ts` `toHourMinute()` dan komponen bersama
+    `components/shared/TimeInput.tsx` (nilai masuk/keluar selalu "HH:MM"). Semua isian jam memakainya: `TextField type="time"`
+    (Shift, Pengaturan Lembur, Entri Lembur), `TimeField` (Koreksi Manual per karyawan), Koreksi Manual per regu (4 isian),
+    Sesuaikan Lembur. Pengaman kedua di lapisan data/isian awal: manual-attendance repository, overtime-request
+    calculate/approve, shift-form-values, pengaturan-lembur-form-values. **Jangan pakai `<Input type="time">` langsung.**
+    Lanjutan (permintaan owner): `TimeInput` kini komponen sendiri, BUKAN `<input type="time">` bawaan browser (yang bisa
+    menampilkan detik / AM-PM tergantung locale). Tanpa library luar: InputGroup + Popover @mestakara/ui. Ketik bebas
+    ("730", "7", "0730", "7.30" -> 07:30; huruf dibuang; ketikan tidak sah dikembalikan saat blur) atau klik ikon jam ->
+    dua kolom Jam (00–23) | Menit (00–59, `minuteStep` opsional). Hanya jam & menit, 24 jam. Parser: `parseTypedTime()` di lib/time.ts.
+93. **Alamat halaman = nama fitur + badge sidebar** (2026-11-26, keputusan owner). Alamat lama DIHAPUS (404, tanpa redirect):
+    absensi-mobile/bertanda -> `rekap-daftar-hadir` (+ `/[employeeId]`, `/tambah`); absensi-mobile/pengajuan -> `approval-izin-cuti`;
+    absensi-mobile/lembur -> `approval-lembur`; absensi-mobile/mood -> `rekap-daftar-hadir?tab=mood` (halaman alih dihapus);
+    akun-mobile -> `akun-perangkat`; jadwal/lokasi-absen -> `lokasi-absen`; upah/absensi -> `unggah-absensi`;
+    upah/lembur -> `unggah-lembur`; upah/rekap-lembur -> `rekap-lembur`; upah/slip-mobile -> `upah/daftar-upah?tab=slip`
+    (halaman alih dihapus); layanan-mandiri/{jenis-izin-cuti,aturan-pengajuan} -> `pengaturan-pengajuan/...`;
+    layanan-mandiri/rekap-izin-cuti -> `rekap-izin-cuti`; akun -> `manajemen-role`. Semua di bawah /dashboard.
+    Tidak diubah (sudah cocok / dipakai backend di widget Dasbor): karyawan, penambahan, penonaktifan, mutasi, upah/skema, dst.
+    `access.ts` disusun ulang per kelompok menu. Nama folder fitur (src/features/absen-bertanda, akun-mobile, ...) tetap.
+    Sidebar: label "Baru"/"Tahap 2" (NavTag/MenuTag) DIHAPUS — badge hanya angka yang perlu ditindaklanjuti:
+    Approval Izin/Cuti & Approval Lembur (Menunggu Verifikasi, semua tanggal; list `status[]=pending_hr&per_page=1` ->
+    `meta.total`, hook umum `hooks/useMenuCount.ts`, query `PENDING_HR_COUNT_QUERY` di rules masing-masing), Mutasi, Rekap Daftar Hadir.
+94. **Kolom nama dibekukan di semua tabel + lebar kolom cari** (2026-11-26). DataTable kini membekukan kolom nama dan
+    kolom di depannya (centang, No) OTOMATIS: `TableConfig.freezeColumn` (bawaan kolom pertama ber-id "employee"/"name";
+    `false` = mati; diabaikan bila tabel memakai `meta.sticky` lama). Jarak kiri diukur dari lebar judul kolom
+    (`useFrozenColumns.ts`, ResizeObserver) — lebar kolom centang/No tidak perlu dikunci. Keterangan ScrollHint dibuat
+    otomatis ("Kolom Nama tetap terlihat"). Diatur manual: Jabatan (`title`), Penambahan/Penonaktifan/Mutasi (`employees`).
+    Kolom ber-kotak cari tanpa lebar sendiri otomatis `min-w-44` (DataTableContent `widthClass`); NIK & No. Registrasi di
+    `employeeColumns` `min-w-44`. Kotak cari NIK/No. Reg dikembalikan di 4 tabel server (Rekap Daftar Hadir, Approval
+    Izin/Cuti, Approval Lembur, Rekap Lembur): dikirim sebagai `search` (server sudah mencari nama/NIK/No. Reg) — urutan:
+    kotak Karyawan, lalu NIK, lalu No. Reg yang terisi.
+    Lanjutan: TABEL BIASA (tanpa DataTable) yang berisi nama karyawan juga dibekukan lewat `useFrozenTable(ids, "employee")`
+    (`head()/cell()` props): Penambahan (Step Data Karyawan, Step Tinjau, Detail), Penonaktifan (Step Pilih, Step Tinjau,
+    Detail), Mutasi (Step Tinjau, Detail), Anggota Regu, Koreksi Manual per Regu, Rekomendasi Lembur DW, pratinjau impor
+    Skema Upah & Absensi (Baris + No. Reg + Nama). Tidak dibekukan (bukan nama karyawan): Log Audit (Pelaku), Riwayat Keluarga.
+    Ukur ulang otomatis saat judul kolom baru muncul (tabel yang tampil setelah data dimuat).
+
+### 95. Kolom beku hanya di layar ≥ md (2026-11-26)
+- Owner: di ponsel kolom nama yang dibekukan menutupi kolom lain. `sticky.ts`: `sticky` → `md:sticky`, garis tepi → `md:shadow-…`; berlaku untuk semua DataTable, `useFrozenTable`, dan `meta.sticky` lama (gaya `left` tidak berpengaruh selama sel statis).
+- `ScheduleGrid` (jadwal): kolom Karyawan juga `md:sticky`.
+- `ScrollHint`: kalimat "Kolom … tetap terlihat." disembunyikan di bawah md.
+- Diuji agent-browser: 390px → static (rekap-daftar-hadir, karyawan); 1366px → sticky (rekap-daftar-hadir).
+
+### 96. URL API & BFF mengikuti nama fitur (2026-11-26)
+- Daftar final dari backend (api-ac, commit 146b3e8, path lama masih alias): self-service-requests -> leave-requests, self-service-settings -> request-settings, employee-activations -> employee-additions, employee-terminations -> employee-deactivations, transfers -> employee-transfers, position-assignments -> employee-positions, users -> admin-accounts. Tetap: leave-recap, overtime-entries, flagged-attendances, dll. Nama izin RBAC tidak berubah.
+- FE: folder `src/app/api/<lama>` dipindah ke `<baru>` (BFF lama dihapus, 404), target `forward()`, repository, mock, dan komentar diganti (script scratchpad `api_rename.py`, baris import modul mock `./organization/transfers` dikecualikan).
+- Catatan: dev server tidak mendeteksi folder hasil `cp -r` sampai file route di-`touch`.
+- Diuji agent-browser: 8 endpoint baru 200, lama 404; halaman Approval Izin/Cuti, Aturan Pengajuan, Penambahan, Penonaktifan, Mutasi, Jabatan Karyawan, Manajemen Role memuat data tanpa galat.
+- URL file di respons backend (dokumen penambahan/penonaktifan/mutasi, SK jabatan, lampiran pengajuan) diminta backend diganti ke path baru.
+- Langkah 4 backend (b0831bb): path lama dihapus, URL file di respons memakai path baru. Dicek: 9 URL file dari detail penambahan/penonaktifan/mutasi/jabatan semuanya path baru (0 path lama), semua 204 kosong, sama seperti PDF route yang tidak diganti (`overtime-recap/export?format=pdf`) -> diambil alih Internet Download Manager di browser uji, bukan 404. Lampiran leave-requests belum terlihat (2 pengajuan di data dev tanpa lampiran).
+
+### 97. Keterangan rekap hadir, kembali setelah login, Rekap Lembur = Daftar Upah (2026-11-27)
+- Rekap Daftar Hadir (Daftar Kehadiran karyawan, `EmployeeRecordsCard.noteOf`): L -> "Libur" (bukan "Libur sesuai jadwal"); K/DW tanpa jam absen (mis. Unggah Absensi Excel, sebelumnya jatuh ke "Tidak hadir") -> "Kerja"; K/DW dengan absen mobile tetap Tepat waktu/Terlambat. Saringan keterangan + "Kerja".
+- Sesi habis: `RequireAuth` (token kedaluwarsa, cookie masih ada) kini ke `/login?callbackUrl=<path+query>` (dulu `/login` polos -> Dasbor); `proxy.ts` (cookie hilang) kini ikut menyimpan query. Setelah Keluar -> `/login` polos (`signedOut` di AuthProvider). Diuji agent-browser kedua jalur (cookie palsu `session_token`).
+- Rekap Lembur kosong padahal Daftar Upah Oktober ada uang lembur: backend rekap hanya membaca pengajuan disetujui, Daftar Upah membaca `overtime_entries` semua sumber (Oktober = Unggah Lembur Excel), rumus rupiah juga beda. Prompt backend Bagian N. FE siap: `source`/`overtime_type` opsional di rincian karyawan (kolom Disetujui Oleh -> "Unggah Lembur (Excel)" … "Tanpa pengajuan").
+- Ditunda (owner konfirmasi dulu): kolom judul tabel di sisi kanan detail pengajuan izin/cuti & lembur.
+- Backend 354f232 (api-e5): rekap dari `overtime_entries` semua sumber, rupiah dibagi dari baris Daftar Upah, item + `source`/`overtime_type`, `id` = id entri, `payroll_status` tidak lagi `not_included`. Diuji agent-browser: Oktober total Rp99.213.200 (214 karyawan) = Daftar Upah; rincian ASEP SOPANDI 13 baris Rp954.400, kolom Disetujui Oleh "Rekomendasi sistem (DW)/Unggah Lembur (Excel) · Tanpa pengajuan". Teks disesuaikan: judul rincian "lembur yang dibayar di Daftar Upah", kartu "13 tanpa pengajuan", catatan halaman Rekap Lembur.
+
+### 98. Lapisan memuat di badan tabel (2026-11-27)
+- Owner: saat menekan Sebelumnya/Berikutnya (mis. Rekap Lembur) tanda memuat hanya kecil di pojok kanan atas. Baru: `TableBusyOverlay` (data-table) — badan tabel diburamkan (`bg-surface/60 backdrop-blur`), tidak bisa diklik, judul kolom & kotak cari tetap jelas (mulai di bawah `<thead>`), pil "Memuat data..." diletakkan di tengah bagian tabel yang terlihat di layar (ikut scroll).
+- Dipasang: `DataTableContent({ loading })` → semua `ServerDataTable` (Rekap Lembur, Rekap Daftar Hadir, Approval Izin/Cuti, Approval Lembur, Catatan Mood; tanda pojok lama dihapus) dan `DataTable` prop `loading` (Data Karyawan, Daftar Upah, Skema Upah saat ganti periode); tabel biasa: Daftar Kehadiran karyawan, Riwayat Upah karyawan, Log Audit (sebelumnya tanpa tanda saat pindah halaman).
+- Diuji agent-browser (fetch diperlambat): Data Karyawan ganti periode → badan buram + pil di tengah area terlihat dekat tombol halaman.

@@ -22,17 +22,17 @@ Kontrak backend final: `apps/mestakara-hr/api/docs/laporan-mobile-support.md`.
 
 | Menu | Alamat | Ability | Isi |
 |---|---|---|---|
-| Lokasi Absen (Pengaturan Jadwal) | `/dashboard/jadwal/lokasi-absen` | `lokasi-absen.kelola` | Daftar, ringkasan, peta; form: tempel koordinat, Lokasi Saya, klik/geser pin, radius cepat, regu pemakai |
+| Lokasi Absen (Pengaturan Jadwal) | `/dashboard/lokasi-absen` | `lokasi-absen.kelola` | Daftar, ringkasan, peta; form: tempel koordinat, Lokasi Saya, klik/geser pin, radius cepat, regu pemakai |
 | Regu Kerja (tambahan) | form & detail regu | `regu.kelola` | Pilih lokasi absen; kartu Lokasi Absen Mobile (peta + statistik bulan ini) |
-| Akun & Perangkat | `/dashboard/akun-mobile`, `/[id]` | `akun-mobile.lihat/bantu/kelola` | Daftar per karyawan + saringan cepat; buat akun (satu & massal, kata sandi tampil sekali + CSV); detail: pengenal, perangkat, token, absen tertunda di HP, riwayat, kemampuan; reset sandi, lepas HP (alasan), cabut token, ubah username, aktif/nonaktif |
+| Akun & Perangkat | `/dashboard/akun-perangkat`, `/[id]` | `akun-mobile.lihat/bantu/kelola` | Daftar per karyawan + saringan cepat; buat akun (satu & massal, kata sandi tampil sekali + CSV); detail: pengenal, perangkat, token, absen tertunda di HP, riwayat, kemampuan; reset sandi, lepas HP (alasan), cabut token, ubah username, aktif/nonaktif |
 | Data Karyawan (tambahan) | tabel & detail | — | Kolom dan tab "Akun Mobile" |
-| Absen Bertanda | `/dashboard/absensi-mobile/bertanda` | `absen-bertanda.tinjau` | Saringan periode/tanda/sub unit/regu/tinjauan; Tandai Sudah Ditinjau, Arahkan Koreksi, Koreksi Manual; panel detail berpeta |
-| Mood & Curhat | `/dashboard/absensi-mobile/mood` | `mood.lihat` | Ringkasan, grafik mood per hari, mood per regu, daftar curhat; panel tindak lanjut + log akses |
-| Verifikasi Pengajuan | `/dashboard/absensi-mobile/pengajuan`, `/[id]` | `pengajuan.verifikasi` | Tab per jenis, verifikasi massal; detail per jenis, alur persetujuan, akumulasi izin & cuti (tanpa saldo), rekap lembur, GPS dinas luar; dialog Verifikasi & Tolak |
-| Jenis Izin & Cuti | `/dashboard/layanan-mandiri/jenis-izin-cuti` | `layanan-mandiri.atur` | Tanpa "potong saldo" |
-| Rekap Izin & Cuti | `/dashboard/layanan-mandiri/rekap-izin-cuti` | `layanan-mandiri.atur` | Akumulasi per karyawan per tahun + ekspor CSV |
-| Aturan Pengajuan | `/dashboard/layanan-mandiri/aturan-pengajuan` | `layanan-mandiri.atur` | Nilai PRD 9.2 di atas |
-| Slip Upah di Aplikasi | `/dashboard/upah/slip-mobile` | `layanan-mandiri.atur` | Status terbit/dibuka/diunduh, pratinjau, Terbitkan Slip, kirim ulang notifikasi |
+| Absen Bertanda | `/dashboard/rekap-daftar-hadir` | `absen-bertanda.tinjau` | Saringan periode/tanda/sub unit/regu/tinjauan; Tandai Sudah Ditinjau, Arahkan Koreksi, Koreksi Manual; panel detail berpeta |
+| Mood & Curhat | `/dashboard/rekap-daftar-hadir?tab=mood` | `mood.lihat` | Ringkasan, grafik mood per hari, mood per regu, daftar curhat; panel tindak lanjut + log akses |
+| Verifikasi Pengajuan | `/dashboard/approval-izin-cuti`, `/[id]` | `pengajuan.verifikasi` | Tab per jenis, verifikasi massal; detail per jenis, alur persetujuan, akumulasi izin & cuti (tanpa saldo), rekap lembur, GPS dinas luar; dialog Verifikasi & Tolak |
+| Jenis Izin & Cuti | `/dashboard/pengaturan-pengajuan/jenis-izin-cuti` | `layanan-mandiri.atur` | Tanpa "potong saldo" |
+| Rekap Izin & Cuti | `/dashboard/rekap-izin-cuti` | `layanan-mandiri.atur` | Akumulasi per karyawan per tahun + ekspor CSV |
+| Aturan Pengajuan | `/dashboard/pengaturan-pengajuan/aturan-pengajuan` | `layanan-mandiri.atur` | Nilai PRD 9.2 di atas |
+| Slip Upah di Aplikasi | `/dashboard/upah/daftar-upah?tab=slip` | `layanan-mandiri.atur` | Status terbit/dibuka/diunduh, pratinjau, Terbitkan Slip, kirim ulang notifikasi |
 | Dasbor | `/dashboard` | — | Bagian "Absensi Mobile & Kesejahteraan" |
 
 Komponen bersama baru: `components/shared/map` (LocationMap ArcGIS), `PageControls`, `FilterChip`, dan `types/api/paged.ts`.
