@@ -199,9 +199,10 @@ export function weekdayShort(date: string): string {
  *   L   abu-abu = libur dari jadwal
  *   kosong      = tidak ada scan
  */
-export type CellTone = "work" | "mobile" | "conflict" | "off" | "empty" | "check";
+export type CellTone = "work" | "mobile" | "conflict" | "off" | "empty" | "check" | "outside";
 
 export function cellToneOf(cell: PreviewCell): CellTone {
+  if (cell.flag === "outside_file") return "outside";
   if (cell.flag === "conflict") return "conflict";
   if (cell.flag === "from_mobile") return "mobile";
   if (cell.flag === "night_scan_no_schedule") return "check";
@@ -218,7 +219,32 @@ export const CELL_LEGEND: { tone: CellTone; code: string; label: string }[] = [
   { tone: "off", code: "L", label: "L = tanpa scan & jadwal libur (ikut diterapkan)" },
   { tone: "empty", code: "", label: "Kosong = tidak ada scan" },
   { tone: "check", code: "K", label: "K ? = scan dini hari tanpa jadwal shift malam kemarin, periksa" },
+  { tone: "outside", code: "", label: "Abu-abu = di luar rentang file finger print (tidak diubah)" },
 ];
+
+/** Tooltip sel / kolom tanggal di luar rentang file. */
+export const OUTSIDE_FILE_HINT = "Di luar rentang file finger print (tidak diubah)";
+
+/**
+ * Keterangan di atas grid bila file hanya mencakup sebagian periode; null = file mencakup seluruh periode.
+ *   akhir saja   "File hanya sampai 27/11/2026; tanggal 28–30 dibiarkan kosong."
+ *   awal saja    "File mulai 05/11/2026; tanggal 1–4 dibiarkan kosong."
+ *   keduanya     "File hanya 05/11/2026 ~ 27/11/2026; tanggal 1–4 dan 28–30 dibiarkan kosong."
+ * "Dibiarkan kosong" = tidak diubah; isi yang sudah ada dari sumber lain tetap tampil.
+ */
+export function partialFileNote(dates: string[], fileStart: string, fileEnd: string): string | null {
+  if (dates.length === 0) return null;
+  const day = (date: string) => Number(date.slice(8, 10));
+  const span = (from: number, to: number) => (from === to ? `${from}` : `${from}–${to}`);
+  const first = dates[0];
+  const last = dates[dates.length - 1];
+  const before = fileStart > first ? span(day(first), day(fileStart) - 1) : null;
+  const after = fileEnd < last ? span(day(fileEnd) + 1, day(last)) : null;
+  if (before && after) return `File hanya ${formatFilePeriod(fileStart, fileEnd)}; tanggal ${before} dan ${after} dibiarkan kosong.`;
+  if (after) return `File hanya sampai ${formatSlashDate(fileEnd)}; tanggal ${after} dibiarkan kosong.`;
+  if (before) return `File mulai ${formatSlashDate(fileStart)}; tanggal ${before} dibiarkan kosong.`;
+  return null;
+}
 
 /** Nama asal kode di popover sel. */
 export const CELL_SOURCE_LABEL: Record<string, string> = {

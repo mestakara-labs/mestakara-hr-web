@@ -9,6 +9,7 @@ import type { PreviewCell, PreviewRow } from "../domain/fingerprint-conversion";
 import {
   CELL_LEGEND,
   CELL_SOURCE_LABEL,
+  OUTSIDE_FILE_HINT,
   cellToneOf,
   formatShortDay,
   formatTime,
@@ -24,6 +25,7 @@ const TONE_CLASS: Record<CellTone, string> = {
   off: "bg-muted text-fg-tertiary",
   empty: "bg-surface text-fg-tertiary",
   check: "bg-warning-subtle text-fg-warning",
+  outside: "bg-muted/40 text-fg-disabled",
 };
 
 /** Kelas sel tetap (sticky) di sisi kiri saat tabel digeser ke samping. */
@@ -48,8 +50,11 @@ interface AttendanceGridProps {
  *
  * Kolom No & Karyawan tetap terlihat saat tabel digeser ke samping. Arahkan kursor ke sel = jam scan;
  * klik nama = kalender jam scan (ScanCalendarSheet).
+ * Tanggal di luar rentang file (sel outside_file) diberi warna abu-abu, kolomnya juga, dengan tooltip.
  */
 export function AttendanceGrid({ dates, rows, startNumber, showTimes, onShowEmployee }: AttendanceGridProps) {
+  // Kolom tanggal di luar rentang file: semua sel di kolom itu bertanda outside_file (berlaku untuk semua karyawan).
+  const outsideDates = new Set(rows[0]?.cells.filter((cell) => cell.flag === "outside_file").map((cell) => cell.date) ?? []);
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
       <table className="w-max min-w-full border-collapse typo-body-s">
@@ -61,7 +66,11 @@ export function AttendanceGrid({ dates, rows, startNumber, showTimes, onShowEmpl
             </th>
             <th className="min-w-40 px-2 py-2 text-left typo-label-m">Jabatan</th>
             {dates.map((date) => (
-              <th key={date} className={cn("px-0.5 py-1 text-center", showTimes ? "min-w-14" : "min-w-8")}>
+              <th
+                key={date}
+                title={outsideDates.has(date) ? OUTSIDE_FILE_HINT : undefined}
+                className={cn("px-0.5 py-1 text-center", showTimes ? "min-w-14" : "min-w-8", outsideDates.has(date) && "bg-muted text-fg-disabled")}
+              >
                 <span className="block typo-label-m">{Number(date.slice(8))}</span>
                 <span className="block text-[10px] font-normal text-fg-tertiary">{weekdayShort(date)}</span>
               </th>
@@ -88,7 +97,7 @@ export function AttendanceGrid({ dates, rows, startNumber, showTimes, onShowEmpl
               </td>
               <td className="px-2 py-1.5 text-fg-secondary">{row.employee.position_name ?? "-"}</td>
               {row.cells.map((cell) => (
-                <td key={cell.date} className="px-0.5 py-1">
+                <td key={cell.date} className={cn("px-0.5 py-1", cell.flag === "outside_file" && "bg-muted/40")}>
                   <GridCell cell={cell} employeeName={row.employee.name} registration={row.employee.registration_number} showTimes={showTimes} />
                 </td>
               ))}
@@ -142,6 +151,14 @@ function GridCell({
   registration: string;
   showTimes: boolean;
 }) {
+  // Di luar rentang file tanpa isi: cukup tooltip bawaan (popover kosong tidak berguna).
+  if (cell.flag === "outside_file" && cell.code === null) {
+    return (
+      <span title={OUTSIDE_FILE_HINT} className="block cursor-default">
+        <CellBox cell={cell} showTimes={showTimes} />
+      </span>
+    );
+  }
   const hasInfo = cell.code !== null || cell.scans.length > 0 || cell.carried_scans.length > 0;
   if (!hasInfo) return <CellBox cell={cell} showTimes={showTimes} />;
 
@@ -188,7 +205,9 @@ export function CellDetail({ cell, employeeName, registration }: { cell: Preview
           label="Hasil"
           value={
             cell.code ? (
-              <Badge variant={tone === "conflict" ? "warning" : tone === "mobile" ? "info" : tone === "off" ? "neutral" : "success"}>
+              <Badge
+                variant={tone === "conflict" ? "warning" : tone === "mobile" ? "info" : tone === "off" || tone === "outside" ? "neutral" : "success"}
+              >
                 {cell.code}
               </Badge>
             ) : (
@@ -207,6 +226,7 @@ export function CellDetail({ cell, employeeName, registration }: { cell: Preview
           }
         />
       </dl>
+      {tone === "outside" && <p className="text-fg-tertiary">{OUTSIDE_FILE_HINT}. Isi yang sudah tersimpan ditampilkan apa adanya.</p>}
       {tone === "conflict" && (
         <p className="text-fg-warning">Sudah terisi dari pengajuan, mobile, atau koreksi manual. Tidak ditimpa.</p>
       )}

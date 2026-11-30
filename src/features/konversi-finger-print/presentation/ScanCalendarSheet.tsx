@@ -7,7 +7,7 @@ import { cn } from "cn";
 import { isoWeekday } from "@/lib/date";
 
 import type { PreviewRow } from "../domain/fingerprint-conversion";
-import { cellToneOf, formatPeriod, formatTime } from "../domain/fingerprint-rules";
+import { OUTSIDE_FILE_HINT, cellToneOf, formatPeriod, formatTime } from "../domain/fingerprint-rules";
 
 const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
@@ -18,6 +18,7 @@ const TONE_CLASS = {
   off: "bg-muted",
   empty: "bg-surface",
   check: "bg-warning-subtle",
+  outside: "bg-muted/40 opacity-70",
 } as const;
 
 interface ScanCalendarSheetProps {
@@ -86,6 +87,7 @@ function CalendarContent({ row, period }: { row: PreviewRow; period: string }) {
             return (
               <div
                 key={cell.date}
+                title={tone === "outside" ? OUTSIDE_FILE_HINT : undefined}
                 className={cn("flex min-h-16 flex-col gap-0.5 rounded-lg border border-border p-1", TONE_CLASS[tone])}
               >
                 <span className="flex justify-between text-[10px] text-fg-tertiary">
@@ -114,7 +116,7 @@ function CalendarContent({ row, period }: { row: PreviewRow; period: string }) {
         <p className="typo-body-s text-fg-secondary">
           Jam bertanda ⁺¹ adalah scan dini hari pada tanggal berikutnya yang dihitung sebagai jam pulang shift malam hari itu.
           Warna: hijau = K dari mesin, biru = sudah dari aplikasi mobile, garis oranye = konflik (tidak ditimpa), abu-abu =
-          libur jadwal.
+          libur jadwal, abu-abu pudar = di luar rentang file (tidak diubah).
         </p>
       </div>
     </>

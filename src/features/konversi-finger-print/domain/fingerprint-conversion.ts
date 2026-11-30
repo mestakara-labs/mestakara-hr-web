@@ -253,8 +253,10 @@ export interface EmployeeSuggestion {
  *   carried_over  ada scan dini hari dari tanggal berikutnya yang dihitung di sini (pulang shift malam)
  *   night_scan_no_schedule  ada scan ≤ 06.00 tetapi hari sebelumnya tidak berjadwal shift malam -> tetap K di sini,
  *                 PERINGATAN saja supaya admin mengecek (mungkin pulang shift malam yang jadwalnya belum diisi)
+ *   outside_file  tanggal di luar rentang file (file sebagian bulan): isi tersimpan ditampilkan apa adanya, TIDAK ditulis
+ *                 saat diterapkan, tidak ikut totals / summary
  */
-export type PreviewCellFlag = "from_mobile" | "conflict" | "carried_over" | "night_scan_no_schedule";
+export type PreviewCellFlag = "from_mobile" | "conflict" | "carried_over" | "night_scan_no_schedule" | "outside_file";
 
 /** Satu sel karyawan × tanggal. */
 export interface PreviewCell {
@@ -310,14 +312,14 @@ export interface PreviewSummary {
 /** Isi `data` GET /api/fingerprint-conversions/{id}/preview. */
 export interface PreviewResult {
   summary: PreviewSummary;
-  /** Semua tanggal periode, "YYYY-MM-DD" */
+  /** SELURUH tanggal periode, "YYYY-MM-DD" (juga tanggal di luar rentang file, selnya bertanda outside_file) */
   dates: string[];
   rows: PreviewRow[];
   meta: PageMeta;
 }
 
-/** Saringan "Semua tanda" di pratinjau. */
-export type PreviewFlagFilter = "" | PreviewCellFlag;
+/** Saringan "Semua tanda" di pratinjau (server tidak menerima outside_file). */
+export type PreviewFlagFilter = "" | Exclude<PreviewCellFlag, "outside_file">;
 
 export interface PreviewQuery {
   search?: string;

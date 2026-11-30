@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarCheck, Check, ChevronLeft, ChevronRight, MoonStar, Search, TriangleAlert, Users } from "lucide-react";
+import { CalendarCheck, Check, ChevronLeft, ChevronRight, Info, MoonStar, Search, TriangleAlert, Users } from "lucide-react";
 import { Button } from "@mestakara/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@mestakara/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@mestakara/ui/input-group";
@@ -17,7 +17,7 @@ import { useLoad } from "@/hooks/useLoad";
 
 import { konversiFingerPrintModule } from "../konversi-finger-print.factory";
 import type { FingerprintConversion, PreviewFlagFilter, PreviewRow } from "../domain/fingerprint-conversion";
-import { categoryLabel, formatCount, formatPeriod } from "../domain/fingerprint-rules";
+import { categoryLabel, formatCount, formatPeriod, partialFileNote } from "../domain/fingerprint-rules";
 
 import { AttendanceGrid, GridLegend } from "./AttendanceGrid";
 import { ApplyConfirmDialog } from "./ApplyConfirmDialog";
@@ -95,6 +95,7 @@ export function PreviewStep({ conversion, readOnly, onBack, onApplied }: Preview
   const meta = data?.meta;
   const lastPage = meta ? Math.max(1, Math.ceil(meta.total / meta.per_page)) : 1;
   const firstNumber = meta ? (meta.page - 1) * meta.per_page + 1 : 1;
+  const fileNote = data ? partialFileNote(data.dates, conversion.file_period_start, conversion.file_period_end) : null;
 
   async function apply() {
     setApplying(true);
@@ -216,6 +217,13 @@ export function PreviewStep({ conversion, readOnly, onBack, onApplied }: Preview
             </NativeSelect>
             <span className="typo-body-s text-fg-tertiary sm:ml-auto">Geser ke samping untuk melihat semua tanggal →</span>
           </div>
+
+          {fileNote && (
+            <p className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2 typo-body-s text-fg-secondary">
+              <Info className="mt-0.5 size-4 shrink-0 text-fg-tertiary" />
+              {fileNote} Kolom abu-abu tidak diubah saat diterapkan.
+            </p>
+          )}
 
           <div className="relative">
             {data && (

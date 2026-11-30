@@ -166,7 +166,7 @@ function isNightShiftReturn(time: string, nightShift: boolean, previousDayHasSca
 /**
  * Sel satu karyawan untuk semua tanggal periode. Hasilnya juga jumlah scan dini hari yang dipindah / dibuang.
  *   1. Scan dini hari dipindah ke tanggal sebelumnya (kalau tanggal itu masih di dalam rentang file; kalau tidak, dibuang).
- *   2. Tanggal di luar rentang file: hanya kode yang sudah ada.
+ *   2. Tanggal di luar rentang file: outside_file, kode yang sudah ada apa adanya, tanpa scan (tidak ditulis, tidak dihitung).
  *   3. Kode mobile K -> from_mobile; kode lain yang sudah ada + ada scan -> conflict (tidak ditimpa).
  *   4. Ada scan -> K (sumber finger_print); tanpa scan -> L kalau libur jadwal, selain itu kosong.
  */
@@ -207,7 +207,7 @@ function buildCells(conversion: StoredConversion, match: InternalMatch, settings
     const sourceOf = (value: string | undefined) => (value === "schedule" || !value ? null : value === "leave_request" ? "mobile" : value);
 
     if (day < first || day > last) {
-      return { ...base, code: existing?.code ?? null, flag: null, source: sourceOf(existing?.source) };
+      return { date, scans: [], carried_scans: [], code: existing?.code ?? null, flag: "outside_file", source: sourceOf(existing?.source) };
     }
     if (existing?.source === "mobile") return { ...base, code: existing.code, flag: "from_mobile", source: "mobile" };
     if (existing && existing.source !== "schedule") {
@@ -247,7 +247,8 @@ function computePreview(conversion: StoredConversion, scope: Scope): FullPreview
       carried += built.carriedCount;
       dropped += built.droppedCount;
       const employee = match.employee!;
-      const count = (test: (cell: PreviewCell) => boolean) => built.cells.filter(test).length;
+      // Sel di luar rentang file tidak ikut totals (sama seperti backend).
+      const count = (test: (cell: PreviewCell) => boolean) => built.cells.filter((cell) => cell.flag !== "outside_file" && test(cell)).length;
       return {
         employee: { ...toMatchEmployee(employee), cost_center_code: employee.cost_center_code, cost_center_description: employee.cost_center_description },
         machine_id: match.row.machine_id,
