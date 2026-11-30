@@ -17,6 +17,8 @@ export const AUDIT_ACTIONS = [
   { value: "dikunci", label: "Dikunci" },
   { value: "dibuka", label: "Dibuka" },
   { value: "diunggah", label: "Diunggah" },
+  { value: "diterapkan", label: "Diterapkan" },
+  { value: "dibatalkan", label: "Dibatalkan" },
   { value: "login", label: "Login" },
 ];
 
@@ -57,6 +59,9 @@ export const AUDIT_ENTITY_OPTIONS = [
   { value: "potongan-upah", label: "Potongan Daftar Upah" },
   { value: "periode-upah", label: "Periode Upah" },
   { value: "unggah-absensi", label: "Unggah Absensi" },
+  { value: "konversi-finger-print", label: "Konversi Finger Print" },
+  { value: "pemetaan-id-mesin", label: "Pemetaan ID Mesin" },
+  { value: "pengaturan-finger-print", label: "Pengaturan Konversi Finger Print" },
   { value: "lembur-dw", label: "Rekomendasi Lembur DW" },
   { value: "akun", label: "Akun" },
   // Penunjang aplikasi mobile

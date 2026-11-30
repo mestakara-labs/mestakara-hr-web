@@ -43,7 +43,7 @@ interface AttendanceDetailSheetProps {
  *
  *   Sen  Sel  Rab  Kam  Jum  Sab  Min
  *                  [1 K][2 K][3 L][4 -]       kotak abu-abu = belum/tidak aktif
- *   [5 K][6 S✎][7 K•] ...                     ✎ = koreksi manual, • = dari aplikasi mobile
+ *   [5 K][6 S✎][7 K•][8 K◆] ...               ✎ = koreksi manual, • = dari aplikasi mobile, ◆ = Konversi Finger Print
  *   (klik tanggal = Koreksi Absensi)
  *
  *   Lembur: Tanggal | Jenis | Jam | Durasi | Uraian | Sumber
@@ -295,6 +295,7 @@ function AttendanceCalendar({
               {visible ? (day.status_code ?? "-") : ""}
               {day.source === "manual" && " ✎"}
               {day.source === "mobile" && " •"}
+              {day.source === "finger_print" && " ◆"}
             </span>
           </button>
         );
@@ -315,6 +316,7 @@ function Legend({ codes }: { codes: AttendanceCodeInfo[] }) {
       <span>- kosong (tidak masuk)</span>
       <span>✎ koreksi manual</span>
       <span>• aplikasi mobile</span>
+      <span>◆ finger print</span>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   ChartNoAxesCombined,
   ClipboardList,
   Database,
+  FingerprintPattern,
   Flag,
   LayoutDashboard,
   MapPin,
@@ -151,6 +152,8 @@ export const navigationConfig: NavGroup[] = [
           { title: "Unggah Lembur", url: "/dashboard/unggah-lembur" },
         ],
       },
+      // File ekspor mesin finger print -> Daftar Hadir karyawan Casual & Daily Worker (desain v2, 30 Nov 2026).
+      { title: "Konversi Finger Print", icon: FingerprintPattern, url: "/dashboard/kehadiran/konversi-finger-print" },
       {
         // Dulu "Layanan Mandiri": pengaturan pengajuan dari aplikasi mobile, jarang diubah.
         title: "Pengaturan Pengajuan",

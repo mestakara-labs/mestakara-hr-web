@@ -112,6 +112,7 @@ export function buildBreadcrumb(pathname: string): BreadcrumbItem[] {
 /** Sub-halaman yang namanya tidak mengikuti pola umum, mis. halaman tambah absen manual di Rekap Daftar Hadir. */
 const SPECIAL_SUB_PAGES: Record<string, string> = {
   "/dashboard/rekap-daftar-hadir/tambah": "Tambah Absen Karyawan",
+  "/dashboard/kehadiran/konversi-finger-print/baru": "Konversi File Baru",
 };
 
 /** Nama halaman detail ".../{id}" yang tidak mengikuti pola "Detail <menu>", per alamat menu. */

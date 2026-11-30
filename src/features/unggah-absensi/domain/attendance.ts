@@ -18,8 +18,11 @@ export type AttendanceImportType = "daftar_hadir" | "lembur_reguler" | "lembur_d
  */
 export type EmployeeCategory = "permanent_pkwt" | "casual" | "daily_worker";
 
-/** Asal data satu tanggal / satu lembur. */
-export type AttendanceSource = "import_excel" | "mobile" | "manual" | "rekomendasi_sistem";
+/**
+ * Asal data satu tanggal / satu lembur. "finger_print" = hasil Konversi Finger Print (hanya daftar hadir),
+ * prioritasnya sama dengan "import_excel": keduanya saling menggantikan.
+ */
+export type AttendanceSource = "import_excel" | "finger_print" | "mobile" | "manual" | "rekomendasi_sistem";
 
 // ---------------------------------------------------------------------------
 // Status unggahan per periode (GET /api/attendance-imports?period=)

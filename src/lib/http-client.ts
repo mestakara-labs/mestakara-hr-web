@@ -20,6 +20,11 @@ export class ApiError extends Error {
     message: string,
     /** Detail validasi: { field: ["pesan"] } — hanya ada pada 422. */
     public errors?: Record<string, string[]>,
+    /**
+     * Isi JSON lengkap dari server, untuk kunci tambahan di samping `message`,
+     * mis. `{ code: "period_mismatch", file_period: "2026-09" }` (Konversi Finger Print).
+     */
+    public body?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "ApiError";
@@ -37,6 +42,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<ApiResp
       response.status,
       json?.message ?? `Request gagal (${response.status})`,
       json?.errors,
+      (json as Record<string, unknown> | null) ?? undefined,
     );
   }
 

@@ -201,6 +201,7 @@ export function findImportByTab(category: EmployeeCategoryConfig, tab: string | 
 /** Nama asal data untuk ditampilkan. */
 export const SOURCE_LABELS: Record<AttendanceSource, string> = {
   import_excel: "Excel",
+  finger_print: "Finger Print",
   mobile: "Mobile",
   manual: "Manual",
   rekomendasi_sistem: "Rekomendasi",

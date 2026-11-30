@@ -38,6 +38,7 @@ const ROUTE_ACCESS: { pattern: RegExp; ability: Ability }[] = [
 
   // Kehadiran: unggah file Daftar Hadir & Lembur; pengaturan pengajuan dari aplikasi mobile.
   { pattern: /^\/dashboard\/unggah-(absensi|lembur)(\/|$)/, ability: ABILITY.attendanceManage },
+  { pattern: /^\/dashboard\/kehadiran\/konversi-finger-print(\/|$)/, ability: ABILITY.attendanceManage },
   { pattern: /^\/dashboard\/pengaturan-pengajuan(\/|$)/, ability: ABILITY.selfServiceSettings },
 
   // Rekap. Rekap Daftar Hadir: Tambah Absen Karyawan butuh hak absen manual (tab Mood disaring di halamannya).
