@@ -97,14 +97,21 @@ export async function callBackend<T>(
  */
 export async function forward(request: NextRequest, endpoint: string) {
   const hasBody = request.method !== "GET" && request.method !== "DELETE";
+  const contentType = request.headers.get("content-type") ?? "application/json";
+  // PHP hanya membaca isi multipart/form-data pada POST; PUT multipart sampai ke Laravel KOSONG
+  // (semua isian "wajib diisi"). Kirim sebagai POST + `_method=PUT` (method spoofing Laravel).
+  const spoofPut = request.method === "PUT" && contentType.startsWith("multipart/form-data");
+  const search = spoofPut
+    ? `?${new URLSearchParams([...request.nextUrl.searchParams, ["_method", "PUT"]])}`
+    : request.nextUrl.search;
 
   try {
-    const response = await fetchBackend(`${BACKEND_URL}${endpoint}${request.nextUrl.search}`, {
-      method: request.method,
+    const response = await fetchBackend(`${BACKEND_URL}${endpoint}${search}`, {
+      method: spoofPut ? "POST" : request.method,
       headers: {
         ...(await backendHeaders()),
         // Jenis isi dari browser ikut diteruskan: JSON, atau multipart/form-data kalau ada file.
-        "Content-Type": request.headers.get("content-type") ?? "application/json",
+        "Content-Type": contentType,
       },
       // Diteruskan sebagai byte apa adanya, supaya file unggahan tidak rusak.
       body: hasBody ? await request.arrayBuffer() : undefined,
