@@ -53,7 +53,9 @@ karyawan, Unggah Lembur punya kelompok baru Karyawan Tetap & PKWT, dan jenis upa
   **[dipakai FE]**. Catatan final: filter sub unit tidak lagi 403, hanya menyaring di dalam karyawan dikelola; regu, jadwal,
   lokasi absen, riwayat batch tetap per sub unit akun; `/attendance-summaries` tetap casual|daily_worker; ekspor memakai
   `employment_statuses[]` (dikirim bersama `employee_category` aman).
-- **D1 baru (29 November 2026), menunggu backend:** template Lembur Reguler Tetap & PKWT memakai NIK, bukan No. Registrasi.
+- **D1 selesai di backend** (79923bd): template Lembur Reguler Tetap & PKWT memakai NIK, bukan No. Registrasi
+  **[dipakai FE]**. Tambahan 30 November 2026 selesai (48d86dc): peringatan "belum berkode di daftar hadir"
+  dihapus untuk lembur Tetap & PKWT (peringatan L & batas jam tetap). Backend feat/phase-1 sudah di-push.
 
 ## A. Karyawan yang dikelola (relasi akun Admin Sub Unit ↔ karyawan)
 
@@ -199,6 +201,9 @@ Berlaku hanya untuk `employee_category=permanent_pkwt` (Lembur Reguler). Casual 
 - **Pilihan karyawan Tambah Lembur** (`GET /attendance-summaries?employee_category=permanent_pkwt`): diterima untuk
   kategori ini (jumlah kode nol, `blank_days` 0, tanpa peringatan hari kosong); setiap item menyertakan **`nik`**
   (FE menampilkan NIK sebagai keterangan pilihan).
+- **Tanpa peringatan daftar hadir** (keputusan pemilik, 30 November 2026): baris lembur Karyawan Tetap & PKWT TIDAK
+  mendapat peringatan "Tanggal ini belum berkode di daftar hadir" (di `overtime-entries`, preview/impor, dan tempat lain
+  yang memakainya), karena Tetap & PKWT tidak punya daftar hadir di aplikasi ini. Casual & Daily Worker tidak berubah.
 
 ---
 
