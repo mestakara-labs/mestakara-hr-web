@@ -55,10 +55,16 @@ export interface WageSchemeResource extends WageSchemeBase {
   created_at: string;
 }
 
-/** Isian yang dikirim saat menambah catatan skema satu karyawan (POST /api/employees/{id}/wage-schemes). */
-export interface WageSchemePayload extends WageSchemeValues {
+/**
+ * Isian yang dikirim saat menambah catatan skema satu karyawan (POST /api/employees/{id}/wage-schemes).
+ * Cost center & rekening WAJIB ikut; server mencatatnya ke riwayat masing-masing dengan effective_date yang sama,
+ * hanya bila berbeda dari yang berlaku pada tanggal itu.
+ */
+export interface WageSchemePayload extends WageSchemeValues, BankAccountValues {
   effective_date: string;
   notes: string;
+  /** Id cost center (master Cost Center) */
+  cost_center_id: string;
 }
 
 /**

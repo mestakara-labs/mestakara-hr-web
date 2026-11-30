@@ -13,7 +13,7 @@ import {
   toRupiahText,
   type WageSchemeText,
 } from "../domain/wage-rules";
-import type { WageSchemeResource, WageSchemeValues } from "../domain/wage";
+import type { BankAccountValues, WageEmployeeResource, WageSchemeResource, WageSchemeValues } from "../domain/wage";
 
 /** Semua isian dialog skema: isian skema (teks) + kelompok + berlaku mulai + keterangan. */
 export interface SkemaFormValues extends WageSchemeText {
@@ -40,6 +40,22 @@ export function toSkemaForm(scheme: WageSchemeResource | null): SkemaFormValues 
     // Perubahan biasanya berlaku mulai tanggal 1 bulan ini.
     effective_date: toDateText(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
     notes: "",
+  };
+}
+
+/** Isian dialog Ubah Skema satu karyawan: isian skema + cost center + rekening (wajib ikut dikirim). */
+export interface EmployeeSkemaFormValues extends SkemaFormValues, BankAccountValues {
+  cost_center_id: string;
+}
+
+/** Isian awal dialog satu karyawan: skema, cost center, dan rekening yang berlaku pada periode. */
+export function toEmployeeSkemaForm(employee: WageEmployeeResource): EmployeeSkemaFormValues {
+  return {
+    ...toSkemaForm(employee.wage_scheme),
+    cost_center_id: employee.cost_center?.id ?? "",
+    bank_name: employee.bank_account?.bank_name ?? "",
+    account_number: employee.bank_account?.account_number ?? "",
+    account_holder: employee.bank_account?.account_holder ?? employee.name,
   };
 }
 
