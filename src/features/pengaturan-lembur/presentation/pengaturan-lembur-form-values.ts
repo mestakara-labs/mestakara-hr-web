@@ -20,8 +20,8 @@ export type PengaturanLemburFormValues = Record<NumberKey, string> & {
 /** Isian angka beserta labelnya (urutan tampil di form). */
 export const NUMBER_FIELDS: { key: NumberKey; label: string; note: string }[] = [
   { key: "hourly_divisor", label: "Pembagi Tarif per Jam", note: "tarif lembur per jam = Gaji Pokok ÷ angka ini (regulasi: 173)." },
-  { key: "first_hour_multiplier", label: "Pengali Jam ke-1", note: "regulasi: 1,5." },
-  { key: "next_hour_multiplier", label: "Pengali Jam ke-2 dst", note: "regulasi: 2." },
+  { key: "first_hour_multiplier", label: "Pengali Jam ke-1", note: "regulasi: 1,5. Untuk Casual & Daily Worker berlaku untuk semua jam lembur." },
+  { key: "next_hour_multiplier", label: "Pengali Jam ke-2 dst (Tetap & PKWT)", note: "regulasi: 2. Hanya untuk Karyawan Tetap & PKWT; Casual & Daily Worker memakai Pengali Jam ke-1 untuk semua jam." },
   { key: "max_hours_per_day", label: "Maks. Jam Lembur per Hari", note: "regulasi: 4 jam." },
   { key: "max_hours_per_week", label: "Maks. Jam Lembur per Minggu", note: "regulasi: 18 jam." },
   { key: "rounding", label: "Pembulatan Upah Lembur (Rp)", note: "upah lembur dibulatkan ke kelipatan ini, mis. 100." },

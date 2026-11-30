@@ -11,7 +11,8 @@
  *   POST /overtime-requests/reject-bulk      { ids, reason_code, reason, note_for_employee? }
  *
  * Angka pengaturan lembur di sini meniru nilai awal Pengaturan Lembur (173, 1,5, 2, bulat 100, kelipatan 30 menit);
- * di backend dibaca dari pengaturan. Biaya selalu tampil (pengguna mock dianggap punya upah.kelola).
+ * di backend dibaca dari pengaturan. Casual & Daily Worker: semua jam × 1,5; Tetap & PKWT: jam ke-1 × 1,5, jam ke-2 dst × 2.
+ * Biaya selalu tampil (pengguna mock dianggap punya upah.kelola).
  */
 import type {
   ApproveBulkResult,
@@ -29,7 +30,13 @@ import type {
   RejectBulkResult,
   RejectOvertimePayload,
 } from "@/features/approval-lembur/domain/overtime-request";
-import { hourlyRate, overtimePay, type OvertimeRates } from "@/features/pengaturan-lembur/domain/overtime-rules";
+import {
+  hourlyRate,
+  nextHourMultiplier,
+  overtimePay,
+  type OvertimeCategory,
+  type OvertimeRates,
+} from "@/features/pengaturan-lembur/domain/overtime-rules";
 import { addDays, toDateText } from "@/lib/date";
 
 import { recordAuditLog, type AuditActor } from "../audit-log-mock";
@@ -63,24 +70,34 @@ const STATUSES: OvertimeStatus[] = ["pending_hr", "pending_hr", "approved", "app
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 const toTime = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
-function cost(minutes: number): number {
-  return overtimePay(BASE_SALARY, minutes / 60, RATES);
+/** Status karyawan mock ("Karyawan Casual", "Casual Harian", "Karyawan Daily Worker", ...) -> kelompok lembur. */
+function categoryOf(employmentStatus: string | null | undefined): OvertimeCategory {
+  const status = (employmentStatus ?? "").toLowerCase();
+  if (status.includes("daily worker")) return "daily_worker";
+  if (status.includes("casual")) return "casual";
+  return "permanent_pkwt";
 }
 
-function calculation(minutes: number): OvertimeCalculation {
+function cost(minutes: number, category: OvertimeCategory): number {
+  return overtimePay(BASE_SALARY, minutes / 60, RATES, category);
+}
+
+function calculation(minutes: number, category: OvertimeCategory): OvertimeCalculation {
   const rate = hourlyRate(BASE_SALARY, RATES);
   const hours = minutes / 60;
   const first = Math.min(hours, 1);
   const next = Math.max(hours - 1, 0);
-  const raw = rate * (first * RATES.first_hour_multiplier + next * RATES.next_hour_multiplier);
+  // Casual/DW: next_hours.multiplier = first_hour_multiplier (sama seperti respons backend).
+  const nextMultiplier = nextHourMultiplier(RATES, category);
+  const raw = rate * (first * RATES.first_hour_multiplier + next * nextMultiplier);
   return {
     base_salary: BASE_SALARY,
     hourly_divisor: RATES.hourly_divisor,
     hourly_rate: rate,
     first_hour: { hours: first, multiplier: RATES.first_hour_multiplier, amount: Math.round(rate * first * RATES.first_hour_multiplier) },
-    next_hours: { hours: next, multiplier: RATES.next_hour_multiplier, amount: Math.round(rate * next * RATES.next_hour_multiplier) },
+    next_hours: { hours: next, multiplier: nextMultiplier, amount: Math.round(rate * next * nextMultiplier) },
     total_before_rounding: Math.round(raw),
-    total: cost(minutes),
+    total: cost(minutes, category),
   };
 }
 
@@ -96,6 +113,7 @@ function getRecords(): OvertimeRecord[] {
     const date = addDays(today, -((index * 2) % 20) - 1);
     const employee = toEmployeeIdentity(member.employee_id, date);
     if (!employee) return;
+    const category = categoryOf(employee.employment_status);
     const template = TEMPLATES[index % TEMPLATES.length];
     const status = STATUSES[index % STATUSES.length];
     const leader = employees.find((item) => item.id === group?.leader_employee_id);
@@ -116,9 +134,9 @@ function getRecords(): OvertimeRecord[] {
       clock_out_at: template.clockOut,
       shift: { code: "P", name: "Pagi", start: "07:00", end: "14:00" },
       hourly_rate: hourlyRate(BASE_SALARY, RATES),
-      requested_cost: cost(requestedMinutes),
-      approved_cost: status === "approved" ? cost(approvedMinutes) : status === "rejected" ? 0 : null,
-      cost_difference: status === "approved" ? cost(approvedMinutes) - cost(requestedMinutes) : null,
+      requested_cost: cost(requestedMinutes, category),
+      approved_cost: status === "approved" ? cost(approvedMinutes, category) : status === "rejected" ? 0 : null,
+      cost_difference: status === "approved" ? cost(approvedMinutes, category) - cost(requestedMinutes, category) : null,
       reason: template.reason,
       supervisor: {
         name: leader?.name ?? "Atasan Langsung",
@@ -130,7 +148,7 @@ function getRecords(): OvertimeRecord[] {
       submitted_at: submittedAt,
       sub_unit_id: employee.sub_unit?.id ?? null,
       work_group_id: group?.id ?? null,
-      calculation: { requested: calculation(requestedMinutes), approved: status === "approved" ? calculation(approvedMinutes) : null },
+      calculation: { requested: calculation(requestedMinutes, category), approved: status === "approved" ? calculation(approvedMinutes, category) : null },
       timeline: [
         { step: "Diajukan", actor_name: employee.name, at: submittedAt, note: null, state: "done" },
         { step: "Persetujuan atasan", actor_name: leader?.name ?? "Atasan Langsung", at: decidedAt, note: null, state: status === "pending_supervisor" ? "now" : "done" },
@@ -274,11 +292,12 @@ export function mockCalculateOvertime(id: string, start: string, end: string): M
   if (!record) return failure(404, "Pengajuan lembur tidak ditemukan.");
   const minutes = checkedMinutes(record, start, end);
   if (typeof minutes === "string") return failure(422, minutes, { end: [minutes] });
+  const category = categoryOf(record.employee.employment_status);
   return success("Perhitungan lembur.", {
     duration_minutes: minutes,
-    calculation: calculation(minutes),
-    cost: cost(minutes),
-    cost_difference: cost(minutes) - (record.requested_cost ?? 0),
+    calculation: calculation(minutes, category),
+    cost: cost(minutes, category),
+    cost_difference: cost(minutes, category) - (record.requested_cost ?? 0),
   });
 }
 
@@ -295,13 +314,14 @@ export function mockApproveOvertime(id: string, payload: ApprovePayload, actor: 
   const minutes = adjusted ? checkedMinutes(record, start, end) : record.requested.duration_minutes;
   if (typeof minutes === "string") return failure(422, minutes, { end: [minutes] });
   const approvedEnd = toTime(toMinutes(start) + minutes);
+  const category = categoryOf(record.employee.employment_status);
   const now = new Date().toISOString();
   record.status = "approved";
   record.approved = { start, end: approvedEnd, duration_minutes: minutes };
-  record.approved_cost = cost(minutes);
+  record.approved_cost = cost(minutes, category);
   record.cost_difference = record.approved_cost - (record.requested_cost ?? 0);
   record.is_adjusted = adjusted;
-  record.calculation = { ...record.calculation, approved: calculation(minutes) };
+  record.calculation = { ...record.calculation, approved: calculation(minutes, category) };
   record.adjustment = adjusted
     ? { reason: payload.adjustment_reason ?? null, note_for_employee: payload.note_for_employee ?? null, adjusted_by: { id: actor.id ?? "", name: actor.name }, adjusted_at: now }
     : null;
