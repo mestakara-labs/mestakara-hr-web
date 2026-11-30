@@ -21,10 +21,11 @@ import {
 import { getBrmLevel } from "@/features/jabatan";
 import { getInitials } from "@/lib/initials";
 import { EMPLOYMENT_STATUS_OPTIONS } from "@/features/karyawan";
+import { EMPLOYEE_ACTIVE_STATUS } from "@/features/penambahan";
 import { INITIAL_PLACEMENT, isTransferEditable, requiresFromAssignment, TRANSFER_TYPE_OPTIONS } from "../domain/transfer-rules";
 import type { TransferResource } from "../domain/transfer";
 
-import { adjustItemsToType, currentAssignmentsOf, newItem, type StepProps, type WizardData } from "./mutasi-form-values";
+import { adjustItemsToType, currentAssignmentsOf, itemErrorKey, newItem, type StepProps, type WizardData } from "./mutasi-form-values";
 
 const PLACED = "Sudah ditempatkan";
 const UNPLACED = "Belum ditempatkan";
@@ -46,6 +47,8 @@ interface EmployeeRow {
   placement: typeof PLACED | typeof UNPLACED;
   /** Nomor/status usulan lain yang belum selesai berisi karyawan ini; null = tidak ada */
   openTransfer: string | null;
+  /** Hanya karyawan Aktif yang bisa dimutasi (Belum Aktif diaktifkan dulu lewat Penambahan Karyawan) */
+  isActive: boolean;
 }
 
 /** Data karyawan + jabatannya sekarang -> baris tabel. */
@@ -72,19 +75,21 @@ function toEmployeeRows(data: WizardData, transferId: string | null): EmployeeRo
       subUnit: main?.sub_unit.name ?? "-",
       placement: current.length > 0 ? PLACED : UNPLACED,
       openTransfer: openTransfer ? openTransferLabel(openTransfer) : null,
+      isActive: employee.active_status === EMPLOYEE_ACTIVE_STATUS.active,
     };
   });
 }
 
 /**
  * Apakah karyawan ini boleh dipilih untuk jenis mutasi tersebut?
+ *   - belum Aktif (Belum Aktif / Nonaktif)          -> tidak boleh (backend menolak)
  *   - sedang ada di usulan lain yang belum selesai -> tidak boleh
  *   - Penempatan Awal                              -> hanya yang BELUM ditempatkan
  *   - Rotasi / Promosi / Demosi                    -> hanya yang SUDAH ditempatkan
  *   - Penugasan Sementara                          -> semua
  */
 function canSelectFor(type: string, row: EmployeeRow | undefined): boolean {
-  if (!row || !type || row.openTransfer) return false;
+  if (!row || !type || !row.isActive || row.openTransfer) return false;
   if (type === INITIAL_PLACEMENT) return row.placement === UNPLACED;
   if (requiresFromAssignment(type)) return row.placement === PLACED;
   return true;
@@ -113,10 +118,16 @@ const employeeTableConfig = defineTableConfig<EmployeeRow>({
           <div className="min-w-0">
             <p className="font-medium text-fg-heading">{row.original.name}</p>
             <p className="typo-body-s text-fg-tertiary">NIK {row.original.nik ?? "-"}</p>
-            {row.original.openTransfer && (
-              <Badge variant="warning" dot={false}>
-                Ada di usulan {row.original.openTransfer}
+            {!row.original.isActive ? (
+              <Badge variant="neutral" dot={false}>
+                Belum Aktif — aktifkan lewat Penambahan Karyawan
               </Badge>
+            ) : (
+              row.original.openTransfer && (
+                <Badge variant="warning" dot={false}>
+                  Ada di usulan {row.original.openTransfer}
+                </Badge>
+              )
             )}
           </div>
         </div>
@@ -177,6 +188,10 @@ export function StepPilihKaryawan({ values, setValues, errors, disabled, data, t
   const rowById = useMemo(() => new Map(rows.map((row) => [row.id, row])), [rows]);
 
   const selectedIds = values.items.map((item) => item.employee_id);
+  // Penolakan server per karyawan (items.<id>.employee_id), mis. karyawan belum Aktif.
+  const employeeErrors = values.items
+    .map((item) => ({ name: rowById.get(item.employee_id)?.name ?? "Karyawan", message: errors[itemErrorKey(item.id, "employee_id")] }))
+    .filter((item) => item.message);
 
   /** Jenis mutasi diganti: karyawan yang tidak lagi cocok dikeluarkan, jabatan lama disesuaikan. */
   function changeType(type: string) {
@@ -253,7 +268,8 @@ export function StepPilihKaryawan({ values, setValues, errors, disabled, data, t
                   ? "Hanya karyawan yang belum ditempatkan yang bisa dipilih."
                   : requiresFromAssignment(values.type)
                     ? "Hanya karyawan yang sudah memegang jabatan yang bisa dipilih."
-                    : "Karyawan yang sedang ada di usulan lain tidak bisa dipilih."}
+                    : "Karyawan yang sedang ada di usulan lain tidak bisa dipilih."}{" "}
+                Karyawan yang belum Aktif tidak bisa dipilih.
               </p>
             </AlertDescription>
           </Alert>
@@ -269,6 +285,15 @@ export function StepPilihKaryawan({ values, setValues, errors, disabled, data, t
           }}
         />
         <FieldError>{errors.items}</FieldError>
+        {employeeErrors.length > 0 && (
+          <ul className="flex flex-col gap-1 typo-body-s text-fg-danger">
+            {employeeErrors.map((item) => (
+              <li key={item.name + item.message}>
+                <strong>{item.name}</strong>: {item.message}
+              </li>
+            ))}
+          </ul>
+        )}
       </FieldSet>
     </div>
   );

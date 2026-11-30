@@ -152,7 +152,9 @@ export function MutasiWizard({ transfer, data, preset }: MutasiWizardProps) {
         );
         setErrors(serverErrors);
         openStep(Math.min(...Object.keys(serverErrors).map(stepOfError)));
-        setFormError(error.message);
+        // Pesan spesifik: pesan isian pertama (backend lama hanya mengirim "Data yang dikirim belum benar.").
+        const messages = Object.values(serverErrors);
+        setFormError(messages.length > 1 ? `${messages[0]} (dan ${messages.length - 1} kesalahan lain)` : (messages[0] ?? error.message));
       } else {
         setFormError(error instanceof ApiError ? error.message : "Usulan gagal disimpan. Silakan coba lagi.");
       }
