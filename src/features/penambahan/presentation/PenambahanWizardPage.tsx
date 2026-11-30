@@ -11,6 +11,7 @@ import { subUnitModule } from "@/features/sub-unit";
 import { penambahanModule } from "../penambahan.factory";
 
 import { PenambahanWizard } from "./PenambahanWizard";
+import type { PenambahanData } from "./penambahan-form-values";
 
 interface PenambahanWizardPageProps {
   /** Id usulan Draf yang dilanjutkan. Kosongkan untuk usulan baru. */
@@ -19,43 +20,48 @@ interface PenambahanWizardPageProps {
   initialStep: number;
 }
 
+/** Data pilihan yang jarang berubah (jabatan, sub unit, objek) disimpan sebentar di memori browser. */
+const LOOKUP_TTL_MS = 5 * 60_000;
+const lookupCache = new Map<string, { at: number; value: Promise<unknown> }>();
+
+/** Ambil dari cache kalau masih baru; kalau gagal, cache dibuang supaya dicoba lagi. */
+function cachedLookup<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = lookupCache.get(key);
+  if (hit && Date.now() - hit.at < LOOKUP_TTL_MS) return hit.value as Promise<T>;
+  const value = load();
+  lookupCache.set(key, { at: Date.now(), value });
+  value.catch(() => lookupCache.delete(key));
+  return value;
+}
+
+/**
+ * Semua data wizard, diambil BERURUTAN (bukan 6 request serentak) supaya tidak dianggap bot oleh
+ * firewall hosting (Imunify360). Data yang sering berubah (karyawan, penugasan, usulan) selalu diambil ulang;
+ * jabatan, sub unit, dan objek penempatan memakai cache, jadi kembali dari form karyawan tidak memuat ulang semuanya.
+ */
+async function loadPenambahanData(): Promise<PenambahanData> {
+  const employees = await karyawanModule.repository.list();
+  const assignments = await jabatanKaryawanModule.repository.list();
+  const activations = await penambahanModule.repository.list();
+  const positions = await cachedLookup("positions", () => jabatanModule.repository.list());
+  const subUnits = await cachedLookup("sub-units", () => subUnitModule.repository.list());
+  const placementObjects = await cachedLookup("placement-objects", () => objekPenempatanModule.repository.list());
+  return { employees, assignments, positions, subUnits, placementObjects, activations };
+}
+
 /**
  * Halaman tambah / lanjutkan usulan Penambahan Karyawan.
  * Ambil dulu semua data pilihan (karyawan, jabatan, sub unit, objek, penugasan, usulan), lalu tampilkan wizard.
  */
 export function PenambahanWizardPage({ activationId, initialStep }: PenambahanWizardPageProps) {
-  const employees = useLoad(() => karyawanModule.repository.list(), []);
-  const assignments = useLoad(() => jabatanKaryawanModule.repository.list(), []);
-  const positions = useLoad(() => jabatanModule.repository.list(), []);
-  const subUnits = useLoad(() => subUnitModule.repository.list(), []);
-  const placementObjects = useLoad(() => objekPenempatanModule.repository.list(), []);
-  const activations = useLoad(() => penambahanModule.repository.list(), []);
-  const requests = [employees, assignments, positions, subUnits, placementObjects, activations];
+  const { data, loading, error } = useLoad(loadPenambahanData, []);
 
-  if (requests.some((request) => request.loading)) return <PageLoading label="Memuat data penambahan karyawan..." />;
-  if (
-    !employees.data ||
-    !assignments.data ||
-    !positions.data ||
-    !subUnits.data ||
-    !placementObjects.data ||
-    !activations.data
-  ) {
-    return <PageError message={requests.find((request) => request.error)?.error ?? "Data gagal dimuat."} />;
-  }
-
-  const data = {
-    employees: employees.data,
-    assignments: assignments.data,
-    positions: positions.data,
-    subUnits: subUnits.data,
-    placementObjects: placementObjects.data,
-    activations: activations.data,
-  };
+  if (loading) return <PageLoading label="Memuat data penambahan karyawan..." />;
+  if (!data) return <PageError message={error ?? "Data gagal dimuat."} />;
 
   if (activationId === undefined) return <PenambahanWizard data={data} initialStep={1} />;
 
-  const activation = activations.data.find((item) => item.id === activationId);
+  const activation = data.activations.find((item) => item.id === activationId);
   if (!activation) return <PageError message="Usulan penambahan tidak ditemukan." />;
   if (!isActivationEditable(activation.status)) {
     return <PageError message={`Usulan berstatus ${activation.status} tidak bisa diubah.`} />;

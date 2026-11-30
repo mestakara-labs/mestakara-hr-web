@@ -31,6 +31,24 @@ async function fetchBackend(url: string, init: RequestInit): Promise<Response> {
   return fetch(url, init);
 }
 
+/** Pesan saat backend menjawab bukan JSON: hampir pasti halaman blokir firewall hosting (Imunify360), bukan Laravel. */
+export const FIREWALL_BLOCKED_MESSAGE = "Permintaan diblokir firewall hosting (Imunify360). Tunggu sebentar lalu coba lagi.";
+
+/**
+ * Isi respons backend sebagai teks JSON. Laravel selalu menjawab JSON; kalau isinya bukan JSON (HTML / teks
+ * "block bot by imunify360"), ganti dengan respons standar berpesan jelas, status aslinya tetap.
+ */
+async function jsonTextOf(response: Response, label: string): Promise<string> {
+  const text = await response.text();
+  try {
+    JSON.parse(text);
+    return text;
+  } catch {
+    console.error(`[backend] ${label} dijawab bukan JSON (status ${response.status}):`, text.slice(0, 200));
+    return JSON.stringify({ success: false, message: FIREWALL_BLOCKED_MESSAGE, data: null });
+  }
+}
+
 /** Header untuk setiap request ke backend, ditambah token kalau user sudah login. */
 async function backendHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
@@ -66,7 +84,7 @@ export async function callBackend<T>(
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
 
-  return { status: response.status, body: (await response.json()) as T };
+  return { status: response.status, body: JSON.parse(await jsonTextOf(response, `${options.method} ${endpoint}`)) as T };
 }
 
 /**
@@ -92,8 +110,8 @@ export async function forward(request: NextRequest, endpoint: string) {
       body: hasBody ? await request.arrayBuffer() : undefined,
     });
 
-    // Diteruskan sebagai teks supaya bentuk respons backend tidak berubah.
-    return new NextResponse(await response.text(), {
+    // Diteruskan sebagai teks supaya bentuk respons backend tidak berubah (kecuali halaman blokir firewall).
+    return new NextResponse(await jsonTextOf(response, `${request.method} ${endpoint}`), {
       status: response.status,
       headers: { "Content-Type": "application/json" },
     });

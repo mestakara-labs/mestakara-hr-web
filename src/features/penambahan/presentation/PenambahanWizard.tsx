@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, ChevronLeft, CircleHelp, Save, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, CircleHelp, RotateCw, Save, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@mestakara/ui/alert";
 import { Button } from "@mestakara/ui/button";
 import { Card, CardContent } from "@mestakara/ui/card";
@@ -12,6 +12,7 @@ import { Spinner } from "@mestakara/ui/spinner";
 
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { WizardSteps } from "@/components/shared/WizardSteps";
+import { formatDate } from "@/lib/date";
 import { ApiError } from "@/lib/http-client";
 import type { ActivationResource } from "../domain/employee-activation";
 import { penambahanModule } from "../penambahan.factory";
@@ -42,6 +43,14 @@ const LAST_STEP = PENAMBAHAN_STEPS.length;
 /** Pop-up yang sedang terbuka. */
 type OpenDialog = "none" | "pick" | "document-warning" | "confirm-save";
 
+/** Hasil kirim ke server: usulan tersimpan, atau gagal (`invalid` = ditolak 422, isian ditandai). */
+type SendResult = { ok: true; data: ActivationResource } | { ok: false; invalid: boolean };
+
+/** Tanggal hari ini di WIB ("YYYY-MM-DD"), sama dengan acuan TMT di server. */
+function todayWib(): string {
+  return new Date(Date.now() + 7 * 60 * 60_000).toISOString().slice(0, 10);
+}
+
 interface PenambahanWizardProps {
   /** Usulan Draf yang dilanjutkan. Kosongkan untuk usulan baru. */
   activation?: ActivationResource;
@@ -58,8 +67,9 @@ interface PenambahanWizardProps {
  *   3. Penempatan                   rencana jabatan per karyawan (boleh dilewati)
  *   4. Tinjau & Simpan              peringatan dokumen kosong -> konfirmasi -> BERLAKU
  *
- * "Simpan sebagai Draf" bisa kapan saja. Sebelum membuka halaman form karyawan, usulan
- * otomatis disimpan sebagai Draf supaya tidak ada isian yang hilang.
+ * "Simpan sebagai Draf" bisa kapan saja. Sebelum membuka halaman form karyawan, dan setiap kali "Lanjut"
+ * dari langkah 2 & 3, usulan otomatis disimpan sebagai Draf supaya memo & penempatan tidak hilang bila
+ * "Simpan & Berlakukan" gagal (mis. diblokir firewall hosting).
  */
 export function PenambahanWizard({ activation, data, initialStep }: PenambahanWizardProps) {
   const router = useRouter();
@@ -70,6 +80,8 @@ export function PenambahanWizard({ activation, data, initialStep }: PenambahanWi
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [openDialog, setOpenDialog] = useState<OpenDialog>("none");
+  /** "Simpan & Berlakukan" gagal bukan karena isian (jaringan / firewall): tampilkan tombol coba lagi. */
+  const [submitFailed, setSubmitFailed] = useState(false);
 
   /** Periksa isian satu langkah. */
   function checkStep(stepNumber: number): StepErrors {
@@ -91,8 +103,11 @@ export function PenambahanWizard({ activation, data, initialStep }: PenambahanWi
   // Pesan di bawah isian: error dari server + isian langkah ini yang belum benar.
   const shownErrors: StepErrors = { ...stepErrors, ...errors };
 
-  /** Kirim ke server. Hasilnya usulan tersimpan, atau null kalau gagal (pesan ditampilkan). */
-  async function send(action: "draft" | "submit"): Promise<ActivationResource | null> {
+  /**
+   * Kirim ke server. Isian TIDAK pernah dibuang saat gagal: pesan ditampilkan dan isian tetap di form.
+   * 422 -> isian bermasalah ditandai & langkahnya dibuka.
+   */
+  async function send(action: "draft" | "submit"): Promise<SendResult> {
     setSaving(true);
     setFormError(null);
     try {
@@ -101,32 +116,57 @@ export function PenambahanWizard({ activation, data, initialStep }: PenambahanWi
         ? await penambahanModule.repository.update(activationId, form)
         : await penambahanModule.repository.create(form);
       setActivationId(response.data.id);
-      return response.data;
+      return { ok: true, data: response.data };
     } catch (error) {
       if (error instanceof ApiError && error.status === 422 && error.errors) {
         const serverErrors = Object.fromEntries(Object.entries(error.errors).map(([field, messages]) => [field, messages[0]]));
         setErrors(serverErrors);
         openStep(Math.min(...Object.keys(serverErrors).map(stepOfError)));
+        setFormError(error.message);
+        return { ok: false, invalid: true };
       }
       setFormError(error instanceof ApiError ? error.message : "Usulan gagal disimpan. Silakan coba lagi.");
-      return null;
+      return { ok: false, invalid: false };
     } finally {
       setSaving(false);
     }
   }
 
+  /**
+   * Usulan tersimpan sebagai Draf: isian diganti versi server (id baris tetap, file sudah tersimpan),
+   * supaya penyimpanan berikutnya tidak membuat baris / file ganda.
+   */
+  function adoptSaved(saved: ActivationResource) {
+    setValues(initialValues(saved));
+  }
+
   /** "Simpan sebagai Draf" lalu buka detail usulan. */
   async function saveDraft() {
-    const saved = await send("draft");
-    if (!saved) return;
+    const result = await send("draft");
+    if (!result.ok) return;
     toast.success("Draf usulan penambahan berhasil disimpan.");
-    router.push(`${PENAMBAHAN_URL}/${saved.id}`);
+    router.push(`${PENAMBAHAN_URL}/${result.data.id}`);
   }
 
   /** Simpan Draf dulu, lalu buka halaman form karyawan (baru / ubah). */
   async function saveDraftAndOpen(path: (id: string) => string) {
-    const saved = await send("draft");
-    if (saved) router.push(path(saved.id));
+    const result = await send("draft");
+    if (result.ok) router.push(path(result.data.id));
+  }
+
+  /**
+   * "Lanjut". Dari langkah 2 & 3 (memo, penempatan) usulan disimpan dulu sebagai Draf.
+   * Ditolak karena isian (422) -> tetap di sini; gagal karena jaringan / firewall -> tetap lanjut
+   * (isian masih ada di form, pesan peringatannya tampil).
+   */
+  async function goNext() {
+    setErrors({});
+    if (step >= 2) {
+      const result = await send("draft");
+      if (result.ok) adoptSaved(result.data);
+      else if (result.invalid) return;
+    }
+    openStep(step + 1);
   }
 
   /** "Simpan & Berlakukan" di langkah terakhir: semua langkah diperiksa dulu. */
@@ -142,9 +182,21 @@ export function PenambahanWizard({ activation, data, initialStep }: PenambahanWi
 
   async function submit() {
     setOpenDialog("none");
-    const saved = await send("submit");
-    if (!saved) return;
-    toast.success(`Usulan penambahan berlaku untuk ${saved.items.length} karyawan.`);
+    setSubmitFailed(false);
+    const result = await send("submit");
+    if (!result.ok) {
+      setSubmitFailed(!result.invalid);
+      return;
+    }
+    const saved = result.data;
+    // TMT setelah hari ini: karyawan masih Belum Aktif sampai TMT-nya (bukan gagal).
+    const today = todayWib();
+    const futureDates = [...new Set(saved.items.map((item) => item.effective_date).filter((date) => date > today))].sort();
+    toast.success(`Usulan penambahan berlaku untuk ${saved.items.length} karyawan.`, {
+      description: futureDates.length
+        ? `Karyawan akan Aktif mulai ${futureDates.map(formatDate).join(", ")} (TMT Aktif). Sampai tanggal itu statusnya masih Belum Aktif.`
+        : undefined,
+    });
     router.push(`${PENAMBAHAN_URL}/${saved.id}`);
   }
 
@@ -177,7 +229,21 @@ export function PenambahanWizard({ activation, data, initialStep }: PenambahanWi
         <CardContent className="flex flex-col gap-5">
           {formError && (
             <Alert variant="danger">
-              <AlertDescription>{formError}</AlertDescription>
+              <AlertDescription>
+                <p>{formError}</p>
+                {submitFailed && (
+                  <>
+                    <p className="mt-1">
+                      Usulan belum diberlakukan. Isian Anda masih ada
+                      {activationId ? " dan sudah tersimpan sebagai Draf" : ""}; coba lagi beberapa saat lagi.
+                    </p>
+                    <Button type="button" variant="outline" size="sm" className="mt-2" onClick={submit} disabled={saving}>
+                      {saving ? <Spinner /> : <RotateCw />}
+                      Coba Lagi
+                    </Button>
+                  </>
+                )}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -218,14 +284,8 @@ export function PenambahanWizard({ activation, data, initialStep }: PenambahanWi
             </Button>
           )}
           {step < LAST_STEP ? (
-            <Button
-              type="button"
-              onClick={() => {
-                setErrors({});
-                openStep(step + 1);
-              }}
-              disabled={saving || !canGoNext}
-            >
+            <Button type="button" onClick={goNext} disabled={saving || !canGoNext}>
+              {saving && <Spinner />}
               {step === 3 && values.items.every((item) => !item.has_placement) ? "Lewati" : "Lanjut"}
               <ArrowRight />
             </Button>
