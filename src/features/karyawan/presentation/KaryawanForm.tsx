@@ -17,7 +17,7 @@ import { ABILITY } from "@/features/auth";
 import { useAuth } from "@/features/auth/ui";
 import { EMPLOYEE_ACTIVE_STATUS } from "@/features/penambahan";
 import { formatDate } from "@/lib/date";
-import { findHighestEducation, IMPORTANT_EMPLOYEE_FIELDS } from "../domain/employee-rules";
+import { findHighestEducation } from "../domain/employee-rules";
 import type { EmployeeProfileResource } from "../domain/employee";
 import { karyawanModule } from "../karyawan.factory";
 
@@ -70,7 +70,7 @@ export function KaryawanForm({ employee, activation }: KaryawanFormProps) {
   // Draf hanya untuk karyawan yang belum aktif (baru, atau masih Belum Aktif).
   const canSaveDraft = !isEdit || employee.active_status === EMPLOYEE_ACTIVE_STATUS.pending;
   const returnHref = activation?.returnHref ?? LIST_URL;
-  // Data penting (NIK, No. Reg, status, tanggal masuk) hanya untuk Admin SDM; lainnya dikunci & tidak dikirim.
+  // Data penting (NIK, No. Reg, status, tanggal masuk) hanya untuk Admin SDM; lainnya melihatnya terkunci.
   const canEditImportant = useAuth().can(ABILITY.employeeEditImportant);
 
   const [values, setValues] = useState<KaryawanFormValues>(() => initialValues(employee));
@@ -82,12 +82,8 @@ export function KaryawanForm({ employee, activation }: KaryawanFormProps) {
   const { submit, check, clearError, saving, errors, formError } = useFormSubmit<KaryawanFormValues>({
     validate: (form) => validateKaryawanForm(form, saveMode.current),
     onSubmit: async (form) => {
-      const formData = toFormData(
-        form,
-        saveMode.current,
-        isEdit ? undefined : activation?.id,
-        canEditImportant ? [] : IMPORTANT_EMPLOYEE_FIELDS,
-      );
+      // Data penting yang terkunci tetap dikirim apa adanya (nilai tersimpan); backend hanya menolak nilai yang berbeda.
+      const formData = toFormData(form, saveMode.current, isEdit ? undefined : activation?.id);
       const response = isEdit
         ? await karyawanModule.repository.update(employee.id, formData)
         : await karyawanModule.repository.create(formData);

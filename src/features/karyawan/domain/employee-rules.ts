@@ -39,7 +39,8 @@ export const DRAFT_EMPLOYEE_FIELDS = ["name", "employment_status"];
 
 /**
  * DATA PENTING biodata karyawan: hanya boleh diubah user dengan ability `karyawan.ubah-data-penting`
- * (Admin SDM). Admin Sub Unit melihatnya terkunci di form, dan isian ini tidak ikut dikirim.
+ * (Admin SDM). Admin Sub Unit melihatnya terkunci di form; nilainya tetap dikirim apa adanya (nilai tersimpan),
+ * dan backend hanya menolak bila nilainya berbeda.
  * Rekening bank & cost center juga data penting, tapi diatur di tab tersendiri.
  */
 export const IMPORTANT_EMPLOYEE_FIELDS = ["nik", "registration_number", "employment_status", "hire_date"] as const;

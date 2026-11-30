@@ -173,19 +173,17 @@ export function validateKaryawanForm(form: KaryawanFormValues, mode: SaveMode): 
  *   - file baru: photo, certificate_file_<id pendidikan>
  *   - penanda keep_* = file lama dipertahankan
  *   - save_mode ("draft" / "full") dan activation_id (usulan Penambahan, kalau dari wizard)
- *   - `omitFields` = isian yang TIDAK dikirim (mis. data penting bagi user yang tidak berhak mengubahnya)
  */
 export function toFormData(
   values: KaryawanFormValues,
   mode: SaveMode,
   activationId?: string,
-  omitFields: readonly string[] = [],
 ): FormData {
   const { photo, photo_url, educations, family_members, ...textFields } = values;
   const form = new FormData();
 
   for (const [key, value] of Object.entries(textFields)) {
-    if (!omitFields.includes(key)) form.append(key, value);
+    form.append(key, value);
   }
   form.append("save_mode", mode);
   if (activationId) form.append("activation_id", activationId);
