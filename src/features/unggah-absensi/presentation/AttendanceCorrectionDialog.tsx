@@ -7,7 +7,7 @@ import { toast } from "@mestakara/ui/sonner";
 import { FormDialog } from "@/components/shared/FormDialog";
 import { SelectField } from "@/components/shared/FormFields";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
-import { SOURCE_LABELS, type AttendanceCodeInfo } from "../domain/attendance-rules";
+import { describeReferences, SOURCE_LABELS, type AttendanceCodeInfo } from "../domain/attendance-rules";
 import { formatDate, formatDayName } from "@/lib/date";
 
 import { unggahAbsensiModule } from "../unggah-absensi.factory";
@@ -43,7 +43,8 @@ interface CorrectionFormValues {
  *   │                                           [Batal] [Simpan]    │
  *   └───────────────────────────────────────────────────────────────┘
  *
- * Koreksi manual punya prioritas TERTINGGI: tidak tertimpa unggah Excel maupun aplikasi mobile.
+ * Yang berlaku data TERAKHIR dari metode apa pun: koreksi ini mengganti isi sekarang, dan bisa diganti lagi oleh
+ * unggahan, finger print, atau aplikasi mobile berikutnya (data yang diganti disimpan sebagai referensi).
  * Tanpa riwayat: yang tersimpan hanya penyimpan terakhir dan waktunya.
  */
 export function AttendanceCorrectionDialog(props: AttendanceCorrectionDialogProps) {
@@ -87,6 +88,7 @@ function CorrectionDialogContent({
   const currentText = day.status_code
     ? `${day.status_code}${day.source ? ` (dari ${SOURCE_LABELS[day.source]})` : ""}`
     : "kosong (tidak masuk)";
+  const references = describeReferences(day.references);
 
   return (
     <FormDialog
@@ -104,6 +106,12 @@ function CorrectionDialogContent({
         </Alert>
       )}
 
+      {references && (
+        <p className="typo-body-s text-fg-secondary">
+          Referensi (data lama yang diganti): {references}
+        </p>
+      )}
+
       <SelectField
         id="status_code"
         label="Kode Baru"
@@ -113,7 +121,7 @@ function CorrectionDialogContent({
         onChange={(value) => changeValue("status_code", value)}
         error={errors.status_code}
         disabled={saving}
-        note="hanya K yang dibayar. Koreksi manual tidak tertimpa unggahan Excel maupun aplikasi mobile."
+        note="hanya K yang dibayar. Yang berlaku data terakhir: koreksi ini bisa diganti lagi oleh unggahan, finger print, atau aplikasi mobile berikutnya."
       />
     </FormDialog>
   );

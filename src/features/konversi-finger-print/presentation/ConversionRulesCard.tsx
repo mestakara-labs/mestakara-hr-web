@@ -22,7 +22,7 @@ import { formatShortDateTime } from "./TwoLine";
  *   ② Tidak ada scan → L bila jadwal libur, selain itu kosong
  *   ③ Pulang shift malam ikut hari sebelumnya                 [● ]   ← pengaturan tersimpan
  *   ④ I, S, C, DW tidak dibaca dari mesin
- *   ⑤ Data mobile & koreksi manual tidak ditimpa
+ *   ⑤ Yang berlaku data terakhir
  *   ⑥ Menggantikan Unggah Absensi Excel
  *
  * Aturan ③ disimpan di server dan berlaku terus (semua konversi berikutnya) sampai diganti. Hanya Superadmin
@@ -91,13 +91,13 @@ export function ConversionRulesCard({ disabled = false }: { disabled?: boolean }
         />
         <Rule
           number={5}
-          title="Data mobile & koreksi manual tidak ditimpa"
-          description="Tanggal yang sudah terisi dari aplikasi mobile atau koreksi manual tetap."
+          title="Yang berlaku data terakhir"
+          description="Tanggal yang ada scan menjadi K walaupun sebelumnya dari pengajuan, aplikasi mobile, atau koreksi manual; data lama disimpan sebagai referensi. Tanggal tanpa scan tidak mengubah data itu."
         />
         <Rule
           number={6}
           title="Menggantikan data Unggah Absensi Excel bila ada scan"
-          description="Tanggal yang ada scan menjadi K menggantikan kode dari Unggah Excel. Tanggal tanpa scan tetap memakai kode Unggah Excel (I, S, C, DW, L); K dari Excel di tanggal tanpa scan dihapus."
+          description="Tanggal yang ada scan menjadi K menggantikan kode dari Unggah Excel. Tanggal tanpa scan tetap memakai kode Unggah Excel (I, S, C, DW, L); K dari Excel di tanggal tanpa scan dihapus. Sebaliknya, Unggah Daftar Hadir Excel berikutnya mengganti hasil konversi (hasil konversi tetap disimpan sebagai referensi)."
         />
       </CardContent>
     </Card>

@@ -33,7 +33,7 @@ interface ImportSectionCardProps {
  *
  *   ▦ Daftar Hadir
  *   Satu kode per tanggal: K, DW, I, S, M, C, L. Hanya K yang dibayar; sel kosong = tidak masuk.
- *   Terakhir diunggah: absensi-okt.xlsx · 25 Okt 2026, 10.15 · Admin SDM · 361 karyawan · 2 konflik
+ *   Terakhir diunggah: absensi-okt.xlsx · 25 Okt 2026, 10.15 · Admin SDM · 361 karyawan · 2 data sumber lain diganti
  *                                       [⟲ Riwayat]  [⬇ Unduh Template]  [⬆ Unggah File]
  */
 export function ImportSectionCard({
@@ -75,7 +75,7 @@ export function ImportSectionCard({
         <p className="typo-body-s text-fg-secondary">{config.description}</p>
         <p className="typo-body-s text-fg-tertiary">
           {batch
-            ? `Terakhir diunggah: ${batch.file_name} · ${formatDateTime(batch.created_at)}${batch.uploaded_by ? ` · ${batch.uploaded_by}` : ""} · ${batch.total_rows} ${config.rowUnit}${batch.conflict_count > 0 ? ` · ${batch.conflict_count} konflik` : ""}`
+            ? `Terakhir diunggah: ${batch.file_name} · ${formatDateTime(batch.created_at)}${batch.uploaded_by ? ` · ${batch.uploaded_by}` : ""} · ${batch.total_rows} ${config.rowUnit}${batch.replaced_count ? ` · ${batch.replaced_count} data sumber lain diganti` : ""}`
             : section?.batches.length
               ? `Unggahan terakhir (${section.batches[0].file_name}) sudah tergantikan seluruhnya, mis. oleh Hitung Rekomendasi. Lihat Riwayat.`
               : `Belum diunggah untuk ${periodLabel}.`}

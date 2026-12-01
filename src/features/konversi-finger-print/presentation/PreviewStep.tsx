@@ -33,7 +33,7 @@ const SEARCH_DELAY = 350;
 
 const FLAG_OPTIONS: { value: PreviewFlagFilter; label: string }[] = [
   { value: "", label: "Semua tanda" },
-  { value: "conflict", label: "Ada konflik" },
+  { value: "conflict", label: "Mengganti data lain" },
   { value: "from_mobile", label: "Sudah dari mobile" },
   { value: "carried_over", label: "Pulang shift malam" },
   { value: "night_scan_no_schedule", label: "Scan dini hari tanpa jadwal" },
@@ -49,7 +49,7 @@ interface PreviewStepProps {
 /**
  * LANGKAH 3: PRATINJAU DAFTAR HADIR (dihitung server dari scan + pemetaan + pengaturan saat ini).
  *
- *   [Karyawan Terisi] [Hari Kerja (K)] [Scan Dini Hari] [Konflik]
+ *   [Karyawan Terisi] [Hari Kerja (K)] [Scan Dini Hari] [Mengganti Data Lain]
  *   ┌ Pratinjau Daftar Hadir Karyawan Casual — Oktober 2026          Tampilkan jam scan [  ] ┐
  *   │ [🔍 Cari nama / No. Reg...] [Semua subunit ▾] [Semua tanda ▾]                          │
  *   │ grid karyawan × tanggal (AttendanceGrid) · legenda · halaman                          │
@@ -145,11 +145,11 @@ export function PreviewStep({ conversion, readOnly, onBack, onApplied }: Preview
             note={`dihitung sebagai pulang shift malam hari sebelumnya${summary.dropped_scans > 0 ? ` · ${formatCount(summary.dropped_scans)} dibuang (di luar rentang file)` : ""}`}
           />
           <SummaryCard
-            title="Konflik"
+            title="Mengganti Data Lain"
             icon={TriangleAlert}
             tone="warning"
             value={formatCount(summary.conflict_count)}
-            note={`tanggal sudah terisi dari pengajuan, mobile, atau koreksi manual. Tidak ditimpa.${summary.k_over_limit > 0 ? ` ${formatCount(summary.k_over_limit)} hari K melebihi batas hari (peringatan).` : ""}`}
+            note={`tanggal dari pengajuan, mobile, atau koreksi manual menjadi K (data lama jadi referensi).${summary.k_over_limit > 0 ? ` ${formatCount(summary.k_over_limit)} hari K melebihi batas hari (peringatan).` : ""}`}
           />
         </SummaryCardGrid>
       )}

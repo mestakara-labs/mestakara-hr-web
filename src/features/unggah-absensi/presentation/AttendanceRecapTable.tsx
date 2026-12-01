@@ -26,7 +26,7 @@ const optionsFromValues = (values: string[]) => toFilterOptions([...new Set(valu
  * Kolom-kolom tabel REKAP DAFTAR HADIR:
  *
  *   No | Nama + No. Reg (cari, klik = detail) | Jabatan | Status | Sub Unit / AFD | Objek | Kelompok Upah
- *      | Cost Center | Uraian Cost Center | K | DW | I | S | M | C | L | Kosong | Lembur Reguler (jam) | Lembur DW (jam) | Catatan (peringatan & konflik)
+ *      | Cost Center | Uraian Cost Center | K | DW | I | S | M | C | L | Kosong | Lembur Reguler (jam) | Lembur DW (jam) | Catatan (peringatan & data lama)
  *
  * Karyawan Daily Worker: tanpa kolom DW dan Lembur DW.
  */
@@ -141,20 +141,22 @@ function createRecapTableConfig(onOpen: (row: AttendanceSummaryRow) => void, cat
           ]
         : []),
 
-      // Peringatan & konflik. Accessor = jumlahnya, supaya bisa diurutkan (yang bermasalah di atas).
-      col.accessor((row) => row.warnings.length + row.conflict_count, {
+      // Peringatan & tanggal yang punya referensi data lama. Accessor = jumlahnya, supaya bisa diurutkan.
+      col.accessor((row) => row.warnings.length + (row.replaced_count ?? 0), {
         id: "notes",
         header: "Catatan",
         meta: { width: "min-w-56" },
         cell: ({ row }) => (
           <div className="flex flex-col gap-1">
-            {row.original.conflict_count > 0 && <Badge variant="info">{row.original.conflict_count} konflik</Badge>}
+            {!!row.original.replaced_count && (
+              <Badge variant="info">{row.original.replaced_count} tanggal ada data lama</Badge>
+            )}
             {row.original.warnings.map((warning) => (
               <p key={warning} className="typo-body-s text-fg-warning">
                 {warning}
               </p>
             ))}
-            {row.original.warnings.length + row.original.conflict_count === 0 && <span className="text-fg-tertiary">{EMPTY}</span>}
+            {row.original.warnings.length + (row.original.replaced_count ?? 0) === 0 && <span className="text-fg-tertiary">{EMPTY}</span>}
           </div>
         ),
       }),

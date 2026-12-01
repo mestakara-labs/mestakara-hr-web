@@ -33,13 +33,15 @@ interface AttendanceImportDialogProps {
  * Dialog UNGGAH FILE ABSENSI (Daftar Hadir / Lembur Reguler / Lembur DW).
  * Alur pilih → periksa → simpan diurus ExcelImportDialog; di sini hanya tampilan pratinjaunya:
  *
- *   [12 baru] [340 diubah] [3 dihapus] [6 tetap]   [2 salah] [5 peringatan] [1 konflik]
+ *   [12 baru] [340 diubah] [3 dihapus] [6 tetap]   [2 salah] [5 peringatan] [4 mengganti sumber lain]
  *   Baris | No. Reg | Nama | Hasil      | Keterangan
  *   5     | 7761    | ...  | Salah      | Tanggal 31: kode "X" tidak dikenal
  *   9     | 517     | ...  | Peringatan | K 22 hari melebihi batas 20 hari
- *   12    | 4157    | ...  | Konflik    | 5 Okt 2026: Mobile "K" → file "kosong" (tidak ditimpa)
+ *   12    | 4157    | ...  | Mengganti  | 5 Okt 2026: Mobile "K" diganti file "kosong"
  *
- * Simpan tidak bisa diklik selama masih ada baris salah. Peringatan & konflik tidak menghalangi.
+ * Isi file MENGGANTI data sumber apa pun (finger print, mobile, koreksi manual, ...) karyawan yang ada di file; sel
+ * kosong ikut mengosongkan. Data lama tidak dihapus, disimpan sebagai referensi di detail absensi.
+ * Simpan tidak bisa diklik selama masih ada baris salah. Peringatan & penggantian tidak menghalangi.
  * Baris karyawan sub unit lain (Admin Sub Unit) juga tidak menghalangi: barisnya dilewati saat simpan.
  */
 export function AttendanceImportDialog({ config, category, period, periodLabel, onClose, onSaved }: AttendanceImportDialogProps) {
@@ -48,7 +50,7 @@ export function AttendanceImportDialog({ config, category, period, periodLabel, 
       open={config !== null}
       title={`Unggah ${config?.title ?? ""} ${category.label} — ${periodLabel}`}
       // Lembur DW: unggahan juga menggantikan hasil Hitung Rekomendasi.
-      description={`Pakai file dari tombol "Unduh Template". Unggahan ini MENGGANTIKAN data ${config?.title ?? ""} ${category.label} periode ini yang berasal dari Excel${config?.type === "lembur_dw" ? " dan hasil rekomendasi" : ""}; data dari aplikasi mobile & koreksi manual tidak ditimpa.`}
+      description={`Pakai file dari tombol "Unduh Template". Unggahan ini MENGGANTIKAN data ${config?.title ?? ""} ${category.label} periode ini yang berasal dari Excel${config?.type === "lembur_dw" ? " dan hasil rekomendasi" : ""}. Untuk karyawan yang ada di file, data dari ${config?.type === "daftar_hadir" ? "Konversi Finger Print, " : ""}aplikasi mobile & koreksi manual juga diganti isi file${config?.type === "daftar_hadir" ? " (sel kosong = dikosongkan)" : ""}; data lama tetap disimpan sebagai referensi.`}
       preview={unggahAbsensiModule.attendanceImports.previewImport}
       save={unggahAbsensiModule.attendanceImports.importExcel}
       extraFields={{ period, type: config?.type ?? "", employee_category: category.value }}
@@ -56,7 +58,11 @@ export function AttendanceImportDialog({ config, category, period, periodLabel, 
       saveLabel={() => `Simpan ${config?.title ?? ""}`}
       renderPreview={(preview) => (
         // Template Tetap & PKWT memakai NIK sebagai identitas, bukan No. Registrasi.
-        <AttendancePreview preview={preview} byNik={category.value === "permanent_pkwt"} />
+        <AttendancePreview
+          preview={preview}
+          byNik={category.value === "permanent_pkwt"}
+          isAttendanceList={config?.type === "daftar_hadir"}
+        />
       )}
       onClose={onClose}
       onSaved={onSaved}
@@ -64,18 +70,28 @@ export function AttendanceImportDialog({ config, category, period, periodLabel, 
   );
 }
 
-/** Ringkasan + tabel baris yang perlu dilihat admin (salah dulu, lalu konflik, lalu peringatan). */
-function AttendancePreview({ preview, byNik }: { preview: AttendanceImportPreview; byNik: boolean }) {
+/** Ringkasan + tabel baris yang perlu dilihat admin (salah dulu, lalu yang mengganti sumber lain, lalu peringatan). */
+function AttendancePreview({
+  preview,
+  byNik,
+  isAttendanceList,
+}: {
+  preview: AttendanceImportPreview;
+  byNik: boolean;
+  /** true = Daftar Hadir (penggantian per kode); false = lembur (penggantian per baris lembur) */
+  isAttendanceList: boolean;
+}) {
   // Kolom Baris, No. Registrasi / NIK, dan Nama dibekukan saat tabel digeser.
   const frozen = useFrozenTable(["row", "registration", "employee"], "employee");
   const { summary } = preview;
   const blocking = blockingRowCount(preview.rows);
   const skipped = preview.rows.filter(isSkippedOutsideRow).length;
-  const hasConflict = (row: AttendanceImportRow) => row.conflicts.length > 0;
+  const replaced = summary.replacements ?? 0;
+  const replaces = (row: AttendanceImportRow) => (row.replacements?.length ?? 0) > 0;
   const rows = [
     ...preview.rows.filter((row) => row.status === "salah"),
-    ...preview.rows.filter((row) => row.status !== "salah" && hasConflict(row)),
-    ...preview.rows.filter((row) => row.status === "peringatan" && !hasConflict(row)),
+    ...preview.rows.filter((row) => row.status !== "salah" && replaces(row)),
+    ...preview.rows.filter((row) => row.status === "peringatan" && !replaces(row)),
   ];
 
   return (
@@ -88,7 +104,7 @@ function AttendancePreview({ preview, byNik }: { preview: AttendanceImportPrevie
         <span className="text-fg-tertiary">·</span>
         <Badge variant={summary.invalid > 0 ? "warning" : "neutral"}>{summary.invalid} salah</Badge>
         <Badge variant={summary.warnings > 0 ? "warning" : "neutral"}>{summary.warnings} peringatan</Badge>
-        <Badge variant={summary.conflicts > 0 ? "warning" : "neutral"}>{summary.conflicts} konflik</Badge>
+        <Badge variant={replaced > 0 ? "info" : "neutral"}>{replaced} mengganti sumber lain</Badge>
         <span className="text-fg-tertiary">dari {summary.total_rows} baris</span>
       </div>
 
@@ -108,17 +124,17 @@ function AttendancePreview({ preview, byNik }: { preview: AttendanceImportPrevie
           </AlertDescription>
         </Alert>
       )}
-      {summary.conflicts > 0 && (
+      {replaced > 0 && (
         <Alert variant="info">
           <AlertDescription>
-            Tanggal yang berkonflik sudah terisi dari aplikasi mobile atau koreksi manual. Isinya TIDAK diganti oleh file
-            ini; ubah lewat koreksi manual kalau memang perlu.
+            {replaced} data dari {isAttendanceList ? "finger print, " : ""}aplikasi mobile, atau koreksi manual akan
+            DIGANTI isi file ini. Data lama tidak hilang: tetap tersimpan sebagai referensi di detail absensi karyawan.
           </AlertDescription>
         </Alert>
       )}
 
       {rows.length === 0 ? (
-        <p className="typo-body-s text-fg-tertiary">Semua baris benar, tanpa peringatan atau konflik.</p>
+        <p className="typo-body-s text-fg-tertiary">Semua baris benar, tanpa peringatan atau data sumber lain yang diganti.</p>
       ) : (
         <div className="max-h-96 overflow-auto rounded-lg border border-border">
           <Table className="min-w-200">
@@ -152,11 +168,11 @@ function AttendancePreview({ preview, byNik }: { preview: AttendanceImportPrevie
                           {formatColumnMessage(warning)}
                         </li>
                       ))}
-                      {row.conflicts.map((conflict) => (
-                        <li key={`c-${conflict.date}`} className="text-fg-secondary">
-                          {formatDate(conflict.date)}: {SOURCE_LABELS[conflict.current_source]} &quot;
-                          {conflict.current_code ?? "kosong"}&quot; → file &quot;{conflict.file_code ?? "kosong"}&quot; (tidak
-                          ditimpa)
+                      {row.replacements?.map((item) => (
+                        <li key={`r-${item.date}-${item.current_source}-${item.current_value}`} className="text-fg-secondary">
+                          {formatDate(item.date)}: {SOURCE_LABELS[item.current_source] ?? item.current_source} &quot;
+                          {item.current_value ?? "kosong"}&quot;{" "}
+                          {isAttendanceList ? <>diganti file &quot;{item.file_value ?? "kosong"}&quot;</> : "diganti isi file"}
                         </li>
                       ))}
                     </ul>
@@ -171,11 +187,11 @@ function AttendancePreview({ preview, byNik }: { preview: AttendanceImportPrevie
   );
 }
 
-/** Badge hasil satu baris: Salah / Konflik / Peringatan / Benar. */
+/** Badge hasil satu baris: Dilewati / Salah / Mengganti / Peringatan / Benar. */
 function RowStatusBadge({ row }: { row: AttendanceImportRow }) {
   if (isSkippedOutsideRow(row)) return <Badge variant="neutral">Dilewati</Badge>;
   if (row.status === "salah") return <Badge variant="warning">Salah</Badge>;
-  if (row.conflicts.length > 0) return <Badge variant="info">Konflik</Badge>;
+  if ((row.replacements?.length ?? 0) > 0) return <Badge variant="info">Mengganti</Badge>;
   if (row.status === "peringatan") return <Badge variant="warning">Peringatan</Badge>;
   return <Badge variant="success">Benar</Badge>;
 }

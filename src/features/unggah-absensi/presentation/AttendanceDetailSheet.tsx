@@ -12,6 +12,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { unggahAbsensiModule } from "../unggah-absensi.factory";
 import {
   describeEditor,
+  describeReferences,
   findAttendanceCode,
   formatMinutes,
   SOURCE_LABELS,
@@ -19,7 +20,12 @@ import {
   type EmployeeCategoryConfig,
 } from "../domain/attendance-rules";
 import { formatDate, formatDateTime, isoWeekday } from "@/lib/date";
-import type { AttendanceDayDetail, AttendanceSummaryRow, LastEditor } from "../domain/attendance";
+import type {
+  AttendanceDayDetail,
+  AttendanceSummaryRow,
+  EmployeeAttendanceDetail,
+  LastEditor,
+} from "../domain/attendance";
 
 import { AttendanceCorrectionDialog, type CorrectionTarget } from "./AttendanceCorrectionDialog";
 
@@ -43,10 +49,11 @@ interface AttendanceDetailSheetProps {
  *
  *   Sen  Sel  Rab  Kam  Jum  Sab  Min
  *                  [1 K][2 K][3 L][4 -]       kotak abu-abu = belum/tidak aktif
- *   [5 K][6 S✎][7 K•][8 K◆] ...               ✎ = koreksi manual, • = dari aplikasi mobile, ◆ = Konversi Finger Print
- *   (klik tanggal = Koreksi Absensi)
+ *   [5 K][6 S✎][7 K•][8 K◆][9 -ʀ] ...         ✎ = koreksi manual, • = dari aplikasi mobile, ◆ = Konversi Finger Print,
+ *   (klik tanggal = Koreksi Absensi)          ʀ = ada referensi (data sumber lain yang diganti data lebih baru)
  *
  *   Lembur: Tanggal | Jenis | Jam | Durasi | Uraian | Sumber
+ *   Referensi Data Lama: 9 Okt · berlaku "kosong" (Excel) · referensi: Mobile "K" · lembur mobile yang diganti
  *   Perubahan Terakhir: 6 Okt · S · Manual · Admin Gunung Mas · 17 Nov 2026 14.05
  *
  * Admin Sub Unit hanya melihat tanggal ketika karyawan bertugas di sub unitnya; tanggal lain
@@ -125,7 +132,9 @@ function DetailContent({
         <p className="typo-body-s text-fg-tertiary">
           {locked
             ? "Periode sudah dikunci; absensi tidak bisa dikoreksi."
-            : "Klik tanggal untuk mengoreksi kodenya. Koreksi manual tidak tertimpa unggahan Excel maupun aplikasi mobile."}
+            : "Klik tanggal untuk mengoreksi kodenya. Yang berlaku data terakhir dari metode apa pun (unggahan, finger print, mobile, koreksi manual)."}
+          {data.days.some((day) => day.references?.length) &&
+            " Tanda ʀ = ada data sumber lain yang diganti data lebih baru (lihat Referensi Data Lama di bawah)."}
           {data.days.some((day) => !day.is_accessible) &&
             " Tanggal bergaris putus-putus adalah tanggal ketika karyawan bertugas di sub unit lain."}
         </p>
@@ -171,6 +180,8 @@ function DetailContent({
         )}
       </section>
 
+      <ReplacedReferences days={data.days} overtime={data.replaced_overtime ?? []} />
+
       <LastChangedDays days={data.days} />
 
       <AttendanceCorrectionDialog
@@ -190,6 +201,78 @@ function DetailContent({
 function LastChange({ by, at }: { by: LastEditor | null | undefined; at: string | null | undefined }) {
   if (!by && !at) return <span className="text-fg-tertiary">-</span>;
   return <>{[by && describeEditor(by), at ? formatDateTime(at) : null].filter(Boolean).join(" · ")}</>;
+}
+
+/**
+ * REFERENSI: data sumber lain yang DIGANTI data lebih baru (yang berlaku data terakhir dari metode apa pun). Bukan data
+ * yang berlaku (tidak dihitung di rekap & upah), hanya untuk dibandingkan.
+ *
+ *   9 Okt 2026 · berlaku "kosong" (Excel) · referensi: Mobile "K" · Finger Print "K"
+ *   Lembur: 12 Okt 2026 · Reguler · 17:00–19:00 · Mobile · diganti 30 Okt 2026 10.12
+ */
+function ReplacedReferences({
+  days,
+  overtime,
+}: {
+  days: AttendanceDayDetail[];
+  overtime: NonNullable<EmployeeAttendanceDetail["replaced_overtime"]>;
+}) {
+  const referencedDays = days.filter((day) => day.references?.length);
+  if (referencedDays.length === 0 && overtime.length === 0) return null;
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="typo-label-m text-fg-heading">
+        Referensi Data Lama ({referencedDays.length + overtime.length})
+      </h3>
+      <p className="typo-body-s text-fg-tertiary">
+        Data dari sumber lain yang diganti data lebih baru. Tidak dihitung di rekap & upah; hanya untuk dibandingkan.
+      </p>
+      {referencedDays.length > 0 && (
+        <ol className="flex flex-col gap-1 typo-body-s">
+          {referencedDays.map((day) => (
+            <li key={day.date} className="rounded-lg border border-border p-3">
+              <span className="font-medium text-fg-primary">{formatDate(day.date)}</span>
+              <span className="text-fg-secondary">
+                {" · "}berlaku &quot;{day.status_code ?? "kosong"}&quot;
+                {day.source && ` (${SOURCE_LABELS[day.source] ?? day.source})`} · referensi: {describeReferences(day.references)}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {overtime.length > 0 && (
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <Table className="min-w-160">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tanggal</TableHead>
+                <TableHead>Jenis</TableHead>
+                <TableHead>Jam</TableHead>
+                <TableHead>Uraian</TableHead>
+                <TableHead>Sumber</TableHead>
+                <TableHead>Diganti</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {overtime.map((item) => (
+                <TableRow key={item.id} className="text-fg-secondary">
+                  <TableCell className="whitespace-nowrap">{formatDate(item.date)}</TableCell>
+                  <TableCell>{item.overtime_type === "dw" ? "DW" : "Reguler"}</TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    {item.start_time}–{item.end_time}
+                  </TableCell>
+                  <TableCell className="whitespace-normal">{item.description}</TableCell>
+                  <TableCell>{SOURCE_LABELS[item.source] ?? item.source}</TableCell>
+                  <TableCell className="whitespace-nowrap">{formatDateTime(item.replaced_at)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </section>
+  );
 }
 
 /**
@@ -296,6 +379,7 @@ function AttendanceCalendar({
               {day.source === "manual" && " ✎"}
               {day.source === "mobile" && " •"}
               {day.source === "finger_print" && " ◆"}
+              {visible && !!day.references?.length && " ʀ"}
             </span>
           </button>
         );
@@ -317,6 +401,7 @@ function Legend({ codes }: { codes: AttendanceCodeInfo[] }) {
       <span>✎ koreksi manual</span>
       <span>• aplikasi mobile</span>
       <span>◆ finger print</span>
+      <span>ʀ ada referensi data lama</span>
     </div>
   );
 }

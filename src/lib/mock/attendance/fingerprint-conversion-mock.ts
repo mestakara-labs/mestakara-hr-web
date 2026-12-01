@@ -7,7 +7,8 @@
  *   - ada scan -> K (scan tunggal juga K); tanpa scan -> kosong; tanggal di luar rentang file tidak disentuh;
  *   - scan setelah tengah malam dihitung untuk hari sebelumnya bila jadwal hari sebelumnya shift malam (tanpa jam batas),
  *     bila pengaturan menyala;
- *   - kode dari aplikasi mobile / pengajuan / koreksi manual tidak ditimpa (from_mobile / conflict);
+ *   - yang berlaku data terakhir: ada scan -> K walaupun sebelumnya dari mobile / pengajuan / koreksi manual (conflict =
+ *     mengganti); tanpa scan -> data mobile / pengajuan / koreksi manual tetap;
  *   - pratinjau dihitung saat diminta dari scan + pemetaan + pengaturan SAAT INI.
  * File yang diunggah TIDAK benar-benar dibaca (kecuali .csv: judul "Daftar Catatan" & baris "Periode:");
  * isinya selalu data contoh di fingerprint-data.ts. Pemicu galat untuk mencoba tampilan:
@@ -167,7 +168,8 @@ function isNightShiftReturn(time: string, nightShift: boolean, previousDayHasSca
  * Sel satu karyawan untuk semua tanggal periode. Hasilnya juga jumlah scan dini hari yang dipindah / dibuang.
  *   1. Scan dini hari dipindah ke tanggal sebelumnya (kalau tanggal itu masih di dalam rentang file; kalau tidak, dibuang).
  *   2. Tanggal di luar rentang file: outside_file, kode yang sudah ada apa adanya, tanpa scan (tidak ditulis, tidak dihitung).
- *   3. Kode mobile K -> from_mobile; kode lain yang sudah ada + ada scan -> conflict (tidak ditimpa).
+ *   3. Kode mobile K -> from_mobile; kode lain yang sudah ada + ada scan -> K, conflict (mengganti, data lama jadi
+ *      referensi); kode yang sudah ada tanpa scan -> tetap.
  *   4. Ada scan -> K (sumber finger_print); tanpa scan -> L kalau libur jadwal, selain itu kosong.
  */
 function buildCells(conversion: StoredConversion, match: InternalMatch, settings: ConversionSettings) {
@@ -209,9 +211,13 @@ function buildCells(conversion: StoredConversion, match: InternalMatch, settings
     if (day < first || day > last) {
       return { date, scans: [], carried_scans: [], code: existing?.code ?? null, flag: "outside_file", source: sourceOf(existing?.source) };
     }
-    if (existing?.source === "mobile") return { ...base, code: existing.code, flag: "from_mobile", source: "mobile" };
+    if (existing?.source === "mobile" && existing.code === "K") {
+      return { ...base, code: "K", flag: "from_mobile", source: "mobile" };
+    }
     if (existing && existing.source !== "schedule") {
-      return { ...base, code: existing.code, flag: hasScan ? "conflict" : null, source: sourceOf(existing.source) };
+      // Data terakhir yang berlaku: ada scan -> K menggantikan kode lama (kode lama jadi referensi di backend).
+      if (hasScan && existing.code !== "K") return { ...base, code: "K", flag: "conflict", source: "finger_print" };
+      return { ...base, code: existing.code, flag: null, source: sourceOf(existing.source) };
     }
     if (hasScan) {
       // Scan ≤ 06.00 yang tidak digeser (hari sebelumnya bukan shift malam) -> peringatan saja, tetap K.
@@ -315,7 +321,7 @@ function buildApplyResult(conversion: StoredConversion, scope: Scope, appliedAt:
     employees_filled: preview.summary.employees_filled,
     active_employees: activeEmployees,
     k_days: preview.summary.k_days,
-    kept_days: preview.rows.reduce((sum, row) => sum + row.cells.filter((cell) => cell.flag === "from_mobile" || cell.flag === "conflict").length, 0),
+    kept_days: preview.rows.reduce((sum, row) => sum + row.cells.filter((cell) => cell.flag === "from_mobile").length, 0),
     conflict_count: preview.summary.conflict_count,
     unknown_id_count: preview.matches.filter((match) => match.result === "unknown").length,
     without_data_count: without.without_data,

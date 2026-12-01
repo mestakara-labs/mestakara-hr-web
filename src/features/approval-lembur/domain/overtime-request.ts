@@ -40,6 +40,24 @@ export interface OvertimeRequest {
   is_adjusted: boolean;
   /** ISO; null = backend belum mengirim (Tambahan C) */
   submitted_at: string | null;
+  /**
+   * Lembur yang sudah disetujui ini DIGANTI data yang lebih baru (yang berlaku data terakhir dari metode apa pun):
+   * unggah Excel, tambah / ubah manual, atau pengajuan mobile lain yang disetujui. Jam disetujuinya tidak dihitung lagi
+   * di rekap, upah, dan biaya disetujui. null / tidak dikirim = masih berlaku.
+   */
+  replaced?: OvertimeReplacedInfo | null;
+}
+
+/** Keterangan penggantian lembur yang sudah disetujui. */
+export interface OvertimeReplacedInfo {
+  /** Waktu diganti (ISO) */
+  replaced_at: string;
+  /** Sumber pengganti: "import_excel" | "manual" | "mobile" | "rekomendasi_sistem" */
+  by_source: string;
+  /** Akun yang mengganti; null = tanpa akun */
+  by: { id: string; name: string } | null;
+  /** No. pengajuan pengganti (bila diganti pengajuan mobile lain), mis. "LB-2026-11-0040" */
+  by_number: string | null;
 }
 
 /** Filter halaman: periode, subunit, regu (berlaku untuk ringkasan & tabel). */

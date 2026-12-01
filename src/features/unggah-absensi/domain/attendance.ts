@@ -3,8 +3,11 @@
  *   - DAFTAR HADIR : satu kode per karyawan per tanggal (K, DW, I, S, M, C, L; kosong = tidak masuk)
  *   - LEMBUR       : satu baris per karyawan, per tanggal, per rentang jam — jenis "reguler" atau "dw"
  *
- * Data bisa datang dari unggah Excel, aplikasi mobile (nanti), atau koreksi manual admin.
- * Prioritas: manual > mobile > Excel (Excel tidak menimpa data mobile/manual, dicatat sebagai konflik).
+ * Data bisa datang dari unggah Excel, Konversi Finger Print, aplikasi mobile, atau koreksi manual admin.
+ * TANPA PRIORITAS SUMBER (keputusan owner 1 Des 2026): yang berlaku DATA TERAKHIR dari metode apa pun (unggah Excel,
+ * Konversi Finger Print, aplikasi mobile, atasan, koreksi manual, pengajuan). Unggah file mengganti data karyawan yang
+ * ada di file (sel / tanggal kosong = dikosongkan). Data sumber lain yang diganti TIDAK dihapus: disimpan sebagai
+ * REFERENSI (lihat AttendanceReplacement, AttendanceDayReference, EmployeeAttendanceDetail.replaced_overtime).
  * Arti kode & jenis unggahan ada di src/lib/attendance-rules.ts.
  */
 
@@ -20,9 +23,9 @@ export type EmployeeCategory = "permanent_pkwt" | "casual" | "daily_worker";
 
 /**
  * Asal data satu tanggal / satu lembur. "finger_print" = hasil Konversi Finger Print (hanya daftar hadir),
- * prioritasnya sama dengan "import_excel": keduanya saling menggantikan.
+ * "supervisor" = diabsenkan atasan lewat aplikasi mobile. Semua sumber setara: data terakhir yang berlaku.
  */
-export type AttendanceSource = "import_excel" | "finger_print" | "mobile" | "manual" | "rekomendasi_sistem";
+export type AttendanceSource = "import_excel" | "finger_print" | "mobile" | "supervisor" | "manual" | "rekomendasi_sistem";
 
 // ---------------------------------------------------------------------------
 // Status unggahan per periode (GET /api/attendance-imports?period=)
@@ -41,7 +44,11 @@ export interface AttendanceImportBatch {
   updated_count: number;
   deleted_count: number;
   skipped_count: number;
-  conflict_count: number;
+  /**
+   * Jumlah tanggal (daftar hadir) / baris lembur dari finger print, mobile, atau koreksi manual yang DIGANTI unggahan
+   * ini (disimpan sebagai referensi). Backend lama: tidak dikirim.
+   */
+  replaced_count?: number;
   /** "aktif" = data yang berlaku sekarang; "diganti" = sudah digantikan unggahan berikutnya */
   status?: string;
 }
@@ -75,12 +82,19 @@ export interface ColumnMessage {
   message: string;
 }
 
-/** Tanggal yang sudah terisi dari mobile / manual dan berbeda dengan isi file (tidak akan ditimpa). */
-export interface AttendanceConflict {
+/**
+ * Data tersimpan dari sumber selain Excel (finger print, mobile, atasan, koreksi manual, rekomendasi) yang AKAN
+ * DIGANTI isi file. Data lama tidak dihapus, disimpan sebagai referensi.
+ *   Daftar hadir: satu tanggal yang kodenya berbeda, mis. Mobile "K" -> file "kosong".
+ *   Lembur:       satu baris lembur tersimpan karyawan itu yang diganti, mis. Mobile "17.00–19.00" -> file null.
+ */
+export interface AttendanceReplacement {
   date: string;
-  current_code: string | null;
   current_source: AttendanceSource;
-  file_code: string | null;
+  /** Daftar hadir: kode ("K"; null = kosong). Lembur: rentang jam "17:00–19:00". */
+  current_value: string | null;
+  /** Daftar hadir: kode di file (null = kosong). Lembur: selalu null (baris file dihitung sendiri). */
+  file_value: string | null;
 }
 
 /** Hasil pemeriksaan satu baris file. */
@@ -95,7 +109,8 @@ export interface AttendanceImportRow {
   status: "benar" | "peringatan" | "salah";
   errors: ColumnMessage[];
   warnings: ColumnMessage[];
-  conflicts: AttendanceConflict[];
+  /** Data sumber lain yang akan diganti baris ini. Backend lama: tidak dikirim. */
+  replacements?: AttendanceReplacement[];
   /**
    * true = karyawan tidak bertugas di sub unit akun (Admin Sub Unit) selama periode itu. Baris ini
    * dilewati saat menyimpan (ditolak per baris), TIDAK menggagalkan unggahan.
@@ -109,7 +124,8 @@ export interface AttendanceImportPreview {
     total_rows: number;
     invalid: number;
     warnings: number;
-    conflicts: number;
+    /** Jumlah data sumber lain yang akan diganti (lihat AttendanceReplacement). Backend lama: tidak dikirim. */
+    replacements?: number;
     will_create: number;
     will_update: number;
     will_delete: number;
@@ -154,7 +170,11 @@ export interface AttendanceSummaryRow extends AttendanceEmployeeWageInfo {
   blank_days: number;
   regular_overtime: { entries: number; minutes: number };
   dw_overtime: { entries: number; minutes: number };
-  conflict_count: number;
+  /**
+   * Jumlah tanggal periode ini yang punya referensi (data sumber lain yang diganti data lebih baru). Backend lama:
+   * tidak dikirim.
+   */
+  replaced_count?: number;
   /** Peringatan singkat, mis. ["K melebihi batas 20 hari"] */
   warnings: string[];
 }
@@ -218,6 +238,24 @@ export interface AttendanceDayDetail {
   updated_by: LastEditor | null;
   /** Waktu perubahan terakhir (ISO, termasuk jam) */
   updated_at: string | null;
+  /**
+   * REFERENSI: isi tanggal ini dari sumber lain yang diganti data yang lebih baru (unggahan, finger print, mobile,
+   * koreksi manual, ...). Bukan data yang berlaku; hanya untuk dibandingkan. Kosong / tidak dikirim = tidak ada.
+   */
+  references?: AttendanceDayReference[];
+}
+
+/** Satu isi tanggal dari sumber lain yang diganti data yang lebih baru (disimpan sebagai referensi). */
+export interface AttendanceDayReference {
+  source: AttendanceSource;
+  /** null = kosong */
+  status_code: string | null;
+  /** Akun yang menyimpan data itu. null = tanpa akun (aplikasi mobile / mesin). */
+  recorded_by: LastEditor | null;
+  /** Waktu data itu disimpan (ISO) */
+  recorded_at: string | null;
+  /** Waktu diganti (ISO) */
+  replaced_at: string;
 }
 
 /** Satu lembur di detail absensi karyawan. */
@@ -240,6 +278,11 @@ export interface EmployeeOvertimeDetail {
 export interface EmployeeAttendanceDetail {
   days: AttendanceDayDetail[];
   overtime: EmployeeOvertimeDetail[];
+  /**
+   * REFERENSI: lembur yang diganti lembur lebih baru dari sumber lain (unggahan, mobile, koreksi manual). Tidak dihitung
+   * di rekap & upah. Tidak dikirim = tidak ada.
+   */
+  replaced_overtime?: (EmployeeOvertimeDetail & { replaced_at: string })[];
 }
 
 /**

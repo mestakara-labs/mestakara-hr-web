@@ -21,6 +21,7 @@ import { roleLabel } from "@/features/auth";
 import type {
   AttendanceImportRow,
   AttendanceImportType,
+  AttendanceDayReference,
   AttendanceSource,
   EmployeeCategory,
   LastEditor,
@@ -96,7 +97,7 @@ const LEMBUR_REGULER_PERMANENT: AttendanceImportConfig = {
   ...LEMBUR_REGULER,
   cardTitle: "Lembur Reguler Karyawan Tetap & PKWT",
   description:
-    "Satu baris = satu karyawan, satu tanggal, satu rentang jam, beserta uraian pekerjaan. Karyawan Tetap & PKWT hanya memakai lembur reguler (tidak ada Lembur DW). Lembur yang disetujui dari aplikasi mobile masuk otomatis bersumber Mobile.",
+    "Satu baris = satu karyawan, satu tanggal, satu rentang jam, beserta uraian pekerjaan. Karyawan Tetap & PKWT hanya memakai lembur reguler (tidak ada Lembur DW). Lembur yang disetujui dari aplikasi mobile masuk otomatis bersumber Mobile; unggahan menggantinya untuk karyawan yang ada di file.",
 };
 
 /** Lembur DW (hanya karyawan Casual). */
@@ -105,7 +106,7 @@ const LEMBUR_DW: AttendanceImportConfig = {
   title: "Lembur DW",
   tab: "lembur-dw",
   description:
-    "Lembur pengganti hari DW. Susunan barisnya sama dengan Lembur Reguler. Unggahan menggantikan semua baris Excel & hasil rekomendasi; baris manual & mobile tetap.",
+    "Lembur pengganti hari DW. Susunan barisnya sama dengan Lembur Reguler. Unggahan menggantikan semua baris Excel & hasil rekomendasi; baris manual & mobile karyawan yang ada di file juga diganti (disimpan sebagai referensi).",
   rowUnit: "baris lembur",
 };
 
@@ -203,9 +204,22 @@ export const SOURCE_LABELS: Record<AttendanceSource, string> = {
   import_excel: "Excel",
   finger_print: "Finger Print",
   mobile: "Mobile",
+  supervisor: "Atasan (Mobile)",
   manual: "Manual",
   rekomendasi_sistem: "Rekomendasi",
 };
+
+/**
+ * Referensi satu tanggal (data sumber lain yang diganti data lebih baru) dalam satu baris:
+ *   [{ source: "mobile", status_code: "K" }, { source: "finger_print", status_code: null }]
+ *     -> 'Mobile "K" · Finger Print "kosong"'
+ */
+export function describeReferences(references: AttendanceDayReference[] | undefined): string | null {
+  if (!references?.length) return null;
+  return references
+    .map((item) => `${SOURCE_LABELS[item.source] ?? item.source} "${item.status_code ?? "kosong"}"`)
+    .join(" · ");
+}
 
 /** Menit -> "1 jam 30 menit", "45 menit", "2 jam". */
 export function formatMinutes(minutes: number): string {

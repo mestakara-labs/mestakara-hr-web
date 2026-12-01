@@ -107,6 +107,8 @@ function getRecords(): OvertimeRecord[] {
   const { workGroups, groupMembers } = getScheduleStore();
   const today = toDateText(new Date());
   const records: OvertimeRecord[] = [];
+  // Contoh "Diganti": lembur disetujui pertama diganti Unggah Lembur (Excel).
+  let replacedSample = false;
 
   groupMembers.slice(0, 24).forEach((member, index) => {
     const group = workGroups.find((item) => item.id === member.group_id);
@@ -123,6 +125,8 @@ function getRecords(): OvertimeRecord[] {
     const approvedMinutes = toMinutes(approvedEnd) - toMinutes(template.start);
     const submittedAt = `${date}T${template.end}:00+07:00`;
     const decidedAt = status === "pending_supervisor" ? null : `${date}T${template.clockOut}:00+07:00`;
+    const replaced = status === "approved" && !adjusted && !replacedSample;
+    if (replaced) replacedSample = true;
 
     records.push({
       id: `ot-${index + 1}`,
@@ -146,6 +150,9 @@ function getRecords(): OvertimeRecord[] {
       status,
       is_adjusted: adjusted,
       submitted_at: submittedAt,
+      replaced: replaced
+        ? { replaced_at: `${addDays(date, 3)}T10:12:00+07:00`, by_source: "import_excel", by: { id: "1", name: "Superadmin" }, by_number: null }
+        : null,
       sub_unit_id: employee.sub_unit?.id ?? null,
       work_group_id: group?.id ?? null,
       calculation: { requested: calculation(requestedMinutes, category), approved: status === "approved" ? calculation(approvedMinutes, category) : null },
@@ -209,7 +216,8 @@ export function mockListOvertime(query: Partial<OvertimeQuery>, scopeSubUnitId: 
         !search ||
         [record.employee.name, record.employee.nik, record.employee.registration_number, record.number].some((text) => text?.toLowerCase().includes(search)),
     )
-    .filter((record) => matches(query.status, record.status))
+    // Saringan "replaced" = disetujui lalu diganti; "approved" = disetujui & masih berlaku.
+    .filter((record) => matches(query.status, record.status === "approved" && record.replaced ? "replaced" : record.status))
     .filter((record) => matches(query.employment_status, record.employee.employment_status))
     .filter((record) => matches(query.position_title, record.employee.position_title))
     .filter((record) => matches(query.division_name, record.employee.division_name))
@@ -248,11 +256,12 @@ export function mockOvertimeSummary(filter: Partial<OvertimeFilter>, scopeSubUni
     (["pending_supervisor", "pending_hr", "approved", "rejected"] as OvertimeStatus[]).map((status) => {
       const items = rows.filter((record) => record.status === status);
       const minutes = items.reduce((sum, record) => sum + (record.approved?.duration_minutes ?? record.requested.duration_minutes), 0);
-      const estimated = status === "rejected" ? 0 : items.reduce((sum, record) => sum + (record.approved_cost ?? record.requested_cost ?? 0), 0);
+      // Lembur disetujui yang sudah diganti data lebih baru tidak dihitung di biaya.
+      const estimated = status === "rejected" ? 0 : items.filter((record) => !record.replaced).reduce((sum, record) => sum + (record.approved_cost ?? record.requested_cost ?? 0), 0);
       return [status, { count: items.length, minutes, estimated_cost: estimated }];
     }),
   ) as OvertimeSummary["by_status"];
-  const approved = rows.filter((record) => record.status === "approved");
+  const approved = rows.filter((record) => record.status === "approved" && !record.replaced);
   const adjusted = approved.filter((record) => record.is_adjusted);
   const objects = groupBy(approved, (record) => ({ id: null, name: record.employee.placement_object_name }));
   return success("Ringkasan pengajuan lembur.", {

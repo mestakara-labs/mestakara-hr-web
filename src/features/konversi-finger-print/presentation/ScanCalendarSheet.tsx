@@ -117,7 +117,7 @@ function CalendarContent({ row, period }: { row: PreviewRow; period: string }) {
 
         <p className="typo-body-s text-fg-secondary">
           Jam bertanda ⁺¹ adalah scan dini hari pada tanggal berikutnya yang dihitung sebagai jam pulang shift malam hari itu.
-          Warna: hijau = K dari mesin, biru = sudah dari aplikasi mobile, garis oranye = konflik (tidak ditimpa), abu-abu =
+          Warna: hijau = K dari mesin, biru = sudah dari aplikasi mobile, garis oranye = mengganti data lain (data lama jadi referensi), abu-abu =
           libur jadwal, abu-abu pudar = di luar rentang file (tidak diubah).
         </p>
       </div>

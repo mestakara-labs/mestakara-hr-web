@@ -193,8 +193,8 @@ export function weekdayShort(date: string): string {
 /**
  * Tampilan satu sel pratinjau:
  *   K   hijau   = ada scan (dari mesin)
- *   K•  biru    = sudah dari aplikasi mobile (tidak ditimpa)
- *   I/S bergaris oranye = konflik: kode dari pengajuan / mobile / manual, tidak ditimpa
+ *   K•  biru    = sudah K dari aplikasi mobile (sama)
+ *   K bergaris oranye = mengganti kode dari pengajuan / mobile / manual (data lama jadi referensi)
  *   K?  kuning  = scan dini hari tanpa jadwal shift malam hari sebelumnya (peringatan, tetap K)
  *   L   abu-abu = libur dari jadwal
  *   kosong      = tidak ada scan
@@ -215,7 +215,7 @@ export function cellToneOf(cell: PreviewCell): CellTone {
 export const CELL_LEGEND: { tone: CellTone; code: string; label: string }[] = [
   { tone: "work", code: "K", label: "K = ada scan" },
   { tone: "mobile", code: "K", label: "K • = sudah dari aplikasi mobile" },
-  { tone: "conflict", code: "S", label: "Konflik: kode dari pengajuan/mobile/manual, tidak ditimpa" },
+  { tone: "conflict", code: "K", label: "Mengganti kode dari pengajuan/mobile/manual (data lama jadi referensi)" },
   { tone: "off", code: "L", label: "L = tanpa scan & jadwal libur (ikut diterapkan)" },
   { tone: "empty", code: "", label: "Kosong = tidak ada scan" },
   { tone: "check", code: "K", label: "K ? = scan dini hari tanpa jadwal shift malam kemarin, periksa" },

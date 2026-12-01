@@ -320,16 +320,14 @@ export function UnggahAbsensiPage({ mode = "attendance" }: { mode?: UnggahMode }
 }
 
 /**
- * Tanda kecil di tab kecil:  ✓ sudah ada data (lembur + jumlah barisnya) · ● belum ada data · ⚠ unggahan terakhir ada konflik.
+ * Tanda kecil di tab kecil:  ✓ sudah ada data (lembur + jumlah barisnya) · ● belum ada data.
  * Jumlahnya dari SEMUA sumber (Excel, mobile, manual, rekomendasi), bukan hanya Excel.
  * Tidak tampil selama status belum dimuat.
  */
 function TabStatus({ config, section }: { config: AttendanceImportConfig; section: AttendanceImportSection | undefined }) {
   if (!section) return null;
 
-  const conflicts = section.active_batch?.conflict_count ?? 0;
   if (section.entry_count === 0) return <span className="ml-1.5 typo-body-s text-fg-tertiary">● Belum</span>;
-  if (conflicts > 0) return <span className="ml-1.5 typo-body-s text-fg-warning">⚠ {conflicts} konflik</span>;
 
   return (
     <span className="ml-1.5 typo-body-s text-fg-success">
@@ -339,7 +337,7 @@ function TabStatus({ config, section }: { config: AttendanceImportConfig; sectio
 }
 
 /**
- * Tanda kecil di tab besar (kategori):  ⚠ ada konflik di salah satu unggahan halaman ini · ✓ sudah ada data · ● belum.
+ * Tanda kecil di tab besar (kategori):  ✓ sudah ada data · ● belum.
  * Tidak tampil selama status belum dimuat.
  */
 function CategoryStatus({ status, mode }: { status: AttendanceImportStatus | null; mode: UnggahMode }) {
@@ -347,9 +345,7 @@ function CategoryStatus({ status, mode }: { status: AttendanceImportStatus | nul
 
   // Hanya jenis unggahan halaman ini (daftar hadir ATAU lembur) yang dihitung.
   const sections = status.sections.filter((section) => (mode === "attendance") === (section.import_type === "daftar_hadir"));
-  const conflicts = sections.reduce((sum, section) => sum + (section.active_batch?.conflict_count ?? 0), 0);
   const filled = sections.some((section) => section.entry_count > 0);
-  if (conflicts > 0) return <span className="ml-1.5 typo-body-s text-fg-warning">⚠ {conflicts} konflik</span>;
   if (!filled) return <span className="ml-1.5 typo-body-s text-fg-tertiary">● Belum</span>;
 
   return <span className="ml-1.5 typo-body-s text-fg-success">✓</span>;

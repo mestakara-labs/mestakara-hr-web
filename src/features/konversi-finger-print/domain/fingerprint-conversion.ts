@@ -12,8 +12,9 @@
  *     libur, selain itu kosong;
  *   - scan setelah tengah malam ikut hari sebelumnya bila Jadwal Kerja hari sebelumnya shift malam (tanpa jam batas),
  *     bisa dimatikan di pengaturan (hanya Superadmin);
- *   - Unggah Absensi Excel dan Finger Print SALING MENGGANTIKAN (yang terakhir diterapkan berlaku);
- *     data aplikasi mobile & koreksi manual tidak ditimpa (dicatat sebagai konflik);
+ *   - yang berlaku DATA TERAKHIR dari metode apa pun (keputusan owner 1 Des 2026): tanggal yang ada scan menjadi K
+ *     menggantikan kode dari Excel, pengajuan, mobile, atau koreksi manual (flag "conflict" = mengganti; data lama
+ *     disimpan sebagai referensi). Tanggal tanpa scan tidak mengubah data mobile / pengajuan / koreksi manual;
  *   - hanya konversi terakhir per periode & kelompok yang "Diterapkan"; yang lama menjadi "Tergantikan".
  * Kontrak backend: docs/prompt-backend-konversi-finger-print.md. Field memakai snake_case seperti API.
  */
@@ -52,8 +53,9 @@ export interface ApplyResult {
   /** Karyawan aktif kelompok itu pada periode ini (pembanding "223 dari 338") */
   active_employees: number;
   k_days: number;
-  /** Tanggal yang tidak ditimpa karena sudah dari aplikasi mobile / koreksi manual */
+  /** Tanggal yang sudah K dari aplikasi mobile (isinya sama, tidak berubah) */
   kept_days: number;
+  /** Tanggal yang kodenya dari pengajuan / mobile / koreksi manual DIGANTI K (data lama jadi referensi) */
   conflict_count: number;
   /** ID mesin yang belum dicocokkan (scan-nya tidak ikut) */
   unknown_id_count: number;
@@ -250,8 +252,9 @@ export interface EmployeeSuggestion {
 
 /**
  * Tanda satu sel:
- *   from_mobile   tanggal itu sudah terisi dari aplikasi mobile (K•), tidak ditimpa
- *   conflict      sudah ada kode dari pengajuan / mobile / koreksi manual yang berbeda, tidak ditimpa
+ *   from_mobile   tanggal itu sudah K dari aplikasi mobile (K•), isinya sama
+ *   conflict      MENGGANTI: ada scan, sebelumnya kode lain dari pengajuan / mobile / koreksi manual; menjadi K
+ *                 (data lama disimpan sebagai referensi). `code` = K, `source` = finger_print.
  *   carried_over  ada scan dini hari dari tanggal berikutnya yang dihitung di sini (pulang shift malam)
  *   night_scan_no_schedule  ada scan ≤ 06.00 tetapi hari sebelumnya tidak berjadwal shift malam -> tetap K di sini,
  *                 PERINGATAN saja supaya admin mengecek (mungkin pulang shift malam yang jadwalnya belum diisi)

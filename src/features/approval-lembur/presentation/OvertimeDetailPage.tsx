@@ -25,6 +25,7 @@ import {
   exceedsClockOut,
   hoursLabel,
   overtimeStatusBadge,
+  replacedLabel,
   REJECT_REASON_OPTIONS,
   rupiahLabel,
   timeRangeLabel,
@@ -93,6 +94,14 @@ export function OvertimeDetailPage({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      {request.status === "approved" && request.replaced && (
+        <p className="flex gap-2 rounded-xl bg-warning-subtle p-3 typo-body-s text-fg-warning">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+          {replacedLabel(request.replaced, formatDateTime)}. Yang berlaku data terakhir, jadi jam yang disetujui di sini
+          tidak dihitung lagi di rekap, upah, dan biaya disetujui. Lihat lembur yang berlaku di Unggah Lembur.
+        </p>
+      )}
 
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_24rem]">
         <div className="flex flex-col gap-5">

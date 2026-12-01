@@ -19,7 +19,7 @@ import {
   canDecide,
   displayClock,
   hoursLabel,
-  OVERTIME_STATUS_OPTIONS,
+  OVERTIME_STATUS_FILTER_OPTIONS,
   overtimeStatusBadge,
   rupiahLabel,
   signedRupiahLabel,
@@ -204,7 +204,7 @@ export function createOvertimeTableConfig(options: OvertimeFilterOptions, handle
       col.accessor("status", {
         header: "Status",
         enableSorting: false,
-        meta: { filter: { options: OVERTIME_STATUS_OPTIONS.map(({ value, label }) => ({ value, label })) }, nowrap: true },
+        meta: { filter: { options: OVERTIME_STATUS_FILTER_OPTIONS }, nowrap: true },
         cell: ({ row }) => {
           const badge = overtimeStatusBadge(row.original);
           return <Badge variant={badge.tone}>{badge.label}</Badge>;

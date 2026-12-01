@@ -36,8 +36,8 @@ interface ApplyConfirmDialogProps {
  *   │ Hari kerja (K) dari mesin  4.906 hari   │
  *   │ ID belum dicocokkan        54 ID        │
  *   └──────────────────────────────────────────┘
- *   ⚠ Dampak: menggantikan data Unggah Excel / Finger Print pada rentang tanggal file;
- *     tidak menimpa data aplikasi mobile, koreksi manual, dan 14 konflik.
+ *   ⚠ Dampak: tanggal yang ada scan menjadi K, termasuk 14 tanggal yang sebelumnya dari pengajuan / mobile /
+ *     koreksi manual (data lama jadi referensi).
  *   [✓] Saya sudah memeriksa pratinjau dan hasil pencocokan karyawan.
  */
 export function ApplyConfirmDialog(props: ApplyConfirmDialogProps) {
@@ -76,10 +76,11 @@ function ApplyContent({ conversion, summary, unresolvedIds, applying, onApply, o
       <Alert variant="warning">
         <AlertTitle>Dampak ke data yang sudah ada</AlertTitle>
         <AlertDescription>
-          Pada rentang tanggal di file, tanggal yang ada scan menjadi K menggantikan data Unggah Excel / Finger Print
-          sebelumnya. Tanggal tanpa scan tetap memakai kode Unggah Excel selain K (I, S, C, DW, L); bila tidak ada, menjadi L
-          saat Jadwal Kerja libur atau dikosongkan. Data dari aplikasi mobile, koreksi manual, dan {formatCount(summary.conflict_count)}{" "}
-          konflik tidak ditimpa. Konversi yang diterapkan sebelumnya untuk periode & kelompok ini menjadi Tergantikan.
+          Pada rentang tanggal di file, tanggal yang ada scan menjadi K menggantikan data sebelumnya dari sumber apa pun,
+          termasuk {formatCount(summary.conflict_count)} tanggal dari pengajuan, aplikasi mobile, atau koreksi manual (data
+          lama tetap disimpan sebagai referensi). Tanggal tanpa scan tetap memakai kode Unggah Excel selain K (I, S, C, DW,
+          L) serta data mobile, pengajuan & koreksi manual; bila tidak ada, menjadi L saat Jadwal Kerja libur atau
+          dikosongkan. Konversi yang diterapkan sebelumnya untuk periode & kelompok ini menjadi Tergantikan.
           {summary.k_over_limit > 0 && ` ${formatCount(summary.k_over_limit)} hari K melebihi batas hari karyawan Casual (peringatan saja).`}
         </AlertDescription>
       </Alert>

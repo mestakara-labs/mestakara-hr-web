@@ -24,7 +24,7 @@ interface ImportHistorySheetProps {
  *
  *   absensi-okt-revisi.xlsx                                   [Berlaku]
  *   25 Okt 2026, 10.15 · Admin SDM
- *   361 baris · 12 dibuat · 340 diubah · 3 dihapus · 2 konflik
+ *   361 baris · 12 dibuat · 340 diubah · 3 dihapus · 2 data sumber lain diganti
  *
  *   absensi-okt.xlsx                                          [Diganti]
  *   ...
@@ -66,7 +66,7 @@ export function ImportHistorySheet({ config, category, periodLabel, batches, onC
                       {batch.total_rows} baris · {batch.created_count} dibuat · {batch.updated_count} diubah
                       {batch.deleted_count > 0 && ` · ${batch.deleted_count} dihapus`}
                       {batch.skipped_count > 0 && ` · ${batch.skipped_count} tetap`}
-                      {batch.conflict_count > 0 && ` · ${batch.conflict_count} konflik`}
+                      {!!batch.replaced_count && ` · ${batch.replaced_count} data sumber lain diganti`}
                     </p>
                   </li>
                 ))}

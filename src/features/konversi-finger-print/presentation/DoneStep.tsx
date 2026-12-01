@@ -30,7 +30,7 @@ const ATTENDANCE_URL: Record<FingerprintConversion["employee_category"], string>
  *   (✓) Daftar Hadir Karyawan Casual Oktober 2026 sudah diperbarui
  *       223 karyawan · 4.906 hari K bersumber Finger Print. Diterapkan ... oleh Rina Admin.
  *       [Konversi File Lain] [Unduh Hasil Excel] [Buka Unggah Absensi →]
- *   Karyawan terisi | Hari K dari mesin | Tidak ditimpa (mobile/manual) | Data lama yang digantikan
+ *   Karyawan terisi | Hari K dari mesin | Mengganti pengajuan/mobile/manual | Data lama yang digantikan
  *   Perlu Ditindaklanjuti
  *   - 54 ID mesin tidak dikenal  [Cocokkan]
  *   - 19 karyawan tanpa data sama sekali
@@ -78,8 +78,8 @@ export function DoneStep({ conversion, onShowPreview }: { conversion: Fingerprin
             <Stat label="Karyawan terisi" value={`${formatCount(result.employees_filled)} dari ${formatCount(result.active_employees)}`} />
             <Stat label="Hari K dari mesin" value={formatCount(result.k_days)} />
             <Stat
-              label="Tidak ditimpa (mobile/manual)"
-              value={`${formatCount(result.kept_days)} tanggal · ${formatCount(result.conflict_count)} konflik`}
+              label="Mengganti pengajuan/mobile/manual"
+              value={`${formatCount(result.conflict_count)} tanggal (data lama jadi referensi)`}
             />
             <Stat
               label="Data lama yang digantikan"

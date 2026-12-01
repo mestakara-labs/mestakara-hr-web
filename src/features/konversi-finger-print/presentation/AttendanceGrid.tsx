@@ -229,7 +229,9 @@ export function CellDetail({ cell, employeeName, registration }: { cell: Preview
       </dl>
       {tone === "outside" && <p className="text-fg-tertiary">{OUTSIDE_FILE_HINT}. Isi yang sudah tersimpan ditampilkan apa adanya.</p>}
       {tone === "conflict" && (
-        <p className="text-fg-warning">Sudah terisi dari pengajuan, mobile, atau koreksi manual. Tidak ditimpa.</p>
+        <p className="text-fg-warning">
+          Mengganti kode dari pengajuan, mobile, atau koreksi manual. Data lama disimpan sebagai referensi.
+        </p>
       )}
       {tone === "check" && (
         <p className="text-fg-warning">

@@ -18,8 +18,23 @@ export const OVERTIME_STATUS_OPTIONS: { value: OvertimeStatus; label: string; to
   { value: "rejected", label: "Ditolak", tone: "danger" },
 ];
 
-/** Label status baris; disetujui dengan jam disesuaikan = "Disesuaikan". */
-export function overtimeStatusBadge(request: Pick<OvertimeRequest, "status" | "is_adjusted">): { label: string; tone: "warning" | "info" | "success" | "danger" } {
+/**
+ * Pilihan saringan kolom Status (`status[]`). "approved" = disetujui & masih berlaku; "replaced" = disetujui lalu
+ * diganti data lebih baru (status tetap approved di data, lihat OvertimeRequest.replaced).
+ */
+export const OVERTIME_STATUS_FILTER_OPTIONS: { value: OvertimeStatus | "replaced"; label: string }[] = [
+  ...OVERTIME_STATUS_OPTIONS.map(({ value, label }) => ({ value, label: value === "approved" ? "Disetujui (berlaku)" : label })),
+  { value: "replaced", label: "Diganti" },
+];
+
+/**
+ * Label status baris: disetujui lalu diganti data lebih baru = "Diganti"; disetujui dengan jam disesuaikan =
+ * "Disesuaikan".
+ */
+export function overtimeStatusBadge(
+  request: Pick<OvertimeRequest, "status" | "is_adjusted" | "replaced">,
+): { label: string; tone: "warning" | "info" | "success" | "danger" } {
+  if (request.status === "approved" && request.replaced) return { label: "Diganti", tone: "warning" };
   if (request.status === "approved" && request.is_adjusted) return { label: "Disesuaikan", tone: "info" };
   return OVERTIME_STATUS_OPTIONS.find((option) => option.value === request.status) ?? OVERTIME_STATUS_OPTIONS[0];
 }
@@ -41,6 +56,26 @@ export const REJECT_REASON_OPTIONS = [
 /** Pilihan cepat alasan penyesuaian; "Lainnya" membuka teks bebas. Yang dikirim ke server = teksnya. */
 export const ADJUSTMENT_REASONS = ["Melebihi jam absen pulang", "Melebihi batas jam lembur", "Pekerjaan selesai lebih cepat"] as const;
 export const OTHER_REASON = "Lainnya";
+
+/** Nama sumber pengganti lembur. */
+export const REPLACED_SOURCE_LABELS: Record<string, string> = {
+  import_excel: "Unggah Lembur (Excel)",
+  manual: "Ubah / tambah manual",
+  mobile: "Pengajuan mobile lain",
+  rekomendasi_sistem: "Hitung Rekomendasi",
+};
+
+/**
+ * Kalimat penggantian, mis. "Diganti Unggah Lembur (Excel) oleh Rina · 30 Okt 2026 10.12".
+ * `formatDateTime` dikirim pemanggil supaya aturan ini tetap tanpa React / tanpa format tanggal sendiri.
+ */
+export function replacedLabel(info: NonNullable<OvertimeRequest["replaced"]>, formatDateTime: (iso: string) => string): string {
+  const source = REPLACED_SOURCE_LABELS[info.by_source] ?? info.by_source;
+  return [
+    `Diganti ${source}${info.by_number ? ` ${info.by_number}` : ""}${info.by ? ` oleh ${info.by.name}` : ""}`,
+    formatDateTime(info.replaced_at),
+  ].join(" · ");
+}
 
 /** Hanya lembur yang sudah disetujui atasan yang bisa disetujui / disesuaikan / ditolak Superadmin. */
 export function canDecide(status: OvertimeStatus): boolean {
