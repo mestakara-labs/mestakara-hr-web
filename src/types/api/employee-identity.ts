@@ -16,6 +16,8 @@ export interface EmployeeIdentity {
   /** mis. "Karyawan Casual" */
   employment_status: string | null;
   position_title: string | null;
+  /** Keterangan jabatan, mis. "F&B" (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   division_name: string | null;
   sub_unit: { id: string; name: string } | null;
   placement_object_name: string | null;

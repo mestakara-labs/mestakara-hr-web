@@ -17,6 +17,7 @@ import { toast } from "@mestakara/ui/sonner";
 import { SearchSelectField, TextField } from "@/components/shared/FormFields";
 import { SEARCH_SELECT_LIST } from "@/components/shared/SearchSelect";
 import { useFormSubmit } from "@/hooks/useFormSubmit";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { akunMobileModule } from "../akun-mobile.factory";
 import type { CreateMobileAccountPayload, MobileAccountRow } from "../domain/mobile-account";
@@ -125,7 +126,7 @@ export function CreateAccountDialog({
               options={candidates.map((row) => ({
                 value: row.employee.id,
                 label: row.employee.name,
-                hint: [shortEmploymentStatus(row.employee.employment_status), row.employee.position_title, row.employee.sub_unit?.name]
+                hint: [shortEmploymentStatus(row.employee.employment_status), formatOptionalPositionTitle(row.employee.position_title, row.employee.position_description), row.employee.sub_unit?.name]
                   .filter(Boolean)
                   .join(" · "),
               }))}

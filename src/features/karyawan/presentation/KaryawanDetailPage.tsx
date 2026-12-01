@@ -20,6 +20,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { formatDate, formatMonths, getAgeInMonths } from "@/lib/date";
 import { hasRetirement } from "../domain/employee-rules";
 import { getInitials } from "@/lib/initials";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import { jabatanKaryawanModule } from "@/features/jabatan-karyawan";
 import type { EmployeeProfileResource } from "../domain/employee";
 import { karyawanModule } from "../karyawan.factory";
@@ -170,7 +171,8 @@ function DetailHeader({ employee }: { employee: EmployeeProfileResource }) {
             <EmployeeActiveStatusBadge status={employee.active_status} />
           </div>
           <p className="mt-1 typo-body-m text-fg-secondary">
-            NIK {employee.nik ?? "-"} · {employee.position?.title ?? "Belum ditempatkan"}
+            NIK {employee.nik ?? "-"} ·{" "}
+            {formatOptionalPositionTitle(employee.position?.title, employee.position?.description) ?? "Belum ditempatkan"}
           </p>
           <div className="-ml-2 mt-1">
             <EmployeeContactButtons
@@ -224,7 +226,11 @@ function SummaryCards({ employee }: { employee: EmployeeProfileResource }) {
         title="Jabatan Sekarang"
         icon={BriefcaseBusiness}
         textValue
-        value={employee.position?.title ?? <span className="text-fg-tertiary">Belum ditempatkan</span>}
+        value={
+          formatOptionalPositionTitle(employee.position?.title, employee.position?.description) ?? (
+            <span className="text-fg-tertiary">Belum ditempatkan</span>
+          )
+        }
         note={
           employee.position ? (
             <BrmLevelBadge level={employee.position.brm_level} />

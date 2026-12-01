@@ -29,6 +29,7 @@ export function toEmployeeIdentity(raw: RawEmployeeIdentity): EmployeeIdentity {
     registration_number: raw.registration_number ?? null,
     employment_status: raw.employment_status ?? null,
     position_title: raw.position_title ?? null,
+    position_description: raw.position_description ?? null,
     division_name: raw.division_name ?? null,
     sub_unit: raw.sub_unit ?? (raw.sub_unit_name ? { id: "", name: raw.sub_unit_name } : null),
     placement_object_name: raw.placement_object_name ?? null,

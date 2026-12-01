@@ -11,6 +11,7 @@ import {
   toFilterOptions,
 } from "@/components/shared/data-table";
 import { FormDialog } from "@/components/shared/FormDialog";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import { EMPLOYMENT_STATUS_OPTIONS } from "@/features/karyawan";
 import type { EmployeeProfileResource } from "@/features/karyawan";
 
@@ -69,7 +70,7 @@ export function PickActiveEmployeeDialog({ open, candidates, onClose, onPick }: 
     name: employee.name,
     nik: employee.nik ?? "-",
     employment_status: employee.employment_status,
-    position: employee.position?.title ?? "Belum ditempatkan",
+    position: formatOptionalPositionTitle(employee.position?.title, employee.position?.description) ?? "Belum ditempatkan",
     jobGrade: employee.position?.job_grade ?? null,
   }));
 

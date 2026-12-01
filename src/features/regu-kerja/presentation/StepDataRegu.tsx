@@ -14,6 +14,7 @@ import { lockedSubUnitId } from "@/features/auth";
 import { useAuth } from "@/features/auth/ui";
 import { toObjectOptions, toSubUnitOptions } from "@/features/jabatan-karyawan/ui";
 import { formatDayName } from "@/lib/date";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import { ROTATION_MODE, ROTATION_MODES } from "../domain/schedule-rules";
 
 import type { ReguFormValues, StepErrors } from "./regu-form-values";
@@ -55,7 +56,7 @@ export function StepDataRegu({
   const employeeOptions = data.employees.map((employee) => ({
     value: employee.id,
     label: employee.name,
-    hint: employee.position?.title ?? "Belum ditempatkan",
+    hint: formatOptionalPositionTitle(employee.position?.title, employee.position?.description) ?? "Belum ditempatkan",
   }));
 
   return (

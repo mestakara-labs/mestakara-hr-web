@@ -17,6 +17,7 @@ import {
 import { PageError } from "@/components/shared/PageState";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDate } from "@/lib/date";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { MOODS, NOTE_STATUS_OPTIONS, NOTE_TAGS, noteStatusOption } from "../domain/mood-rules";
 import type { WellbeingNote, WellbeingNoteQuery } from "../domain/wellbeing";
@@ -144,7 +145,9 @@ function createNotesTableConfig(onOpen: (noteId: string) => void) {
       }),
       identityColumn("nik", "NIK", (note) => note.employee?.nik),
       identityColumn("registrationNumber", "No. Registrasi", (note) => note.employee?.registration_number),
-      identityColumn("position", "Jabatan", (note) => note.employee?.position_title),
+      identityColumn("position", "Jabatan", (note) =>
+        formatOptionalPositionTitle(note.employee?.position_title, note.employee?.position_description),
+      ),
       identityColumn("subUnit", "Subunit", (note) => note.employee?.sub_unit?.name ?? note.sub_unit_name),
       identityColumn("placementObject", "Objek Penempatan", (note) => note.employee?.placement_object_name),
       identityColumn("workGroup", "Regu", (note) => note.employee?.work_group_name),

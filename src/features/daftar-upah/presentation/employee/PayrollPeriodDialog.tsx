@@ -11,6 +11,7 @@ import { PageError, PageLoading } from "@/components/shared/PageState";
 import { layananMandiriModule } from "@/features/layanan-mandiri";
 import { useLoad } from "@/hooks/useLoad";
 import { ApiError } from "@/lib/http-client";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { PayrollHistoryEmployee, PayrollLine, PayrollPeriodDetail } from "../../domain/payroll-history";
 import { daftarUpahModule } from "../../daftar-upah.factory";
@@ -68,7 +69,7 @@ function DialogBody({ employee, period, onClose }: { employee: PayrollHistoryEmp
   const subtitle = [
     employee.name,
     employee.registration_number,
-    employee.position_title,
+    formatOptionalPositionTitle(employee.position_title, employee.position_description),
     data ? (data.status === "locked" ? `periode dikunci${data.locked_at ? ` ${shortDate(data.locked_at)}` : ""}` : "periode berjalan (draf)") : null,
   ]
     .filter(Boolean)

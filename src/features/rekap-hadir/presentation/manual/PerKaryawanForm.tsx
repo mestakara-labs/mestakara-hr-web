@@ -17,6 +17,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { formatDate, toDateText } from "@/lib/date";
 import { MANUAL_PROOF_RULE } from "@/lib/file-rules";
 import { ApiError } from "@/lib/http-client";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { ClockType, EmployeeManualPayload, LocationMode } from "../../domain/manual-attendance";
 import {
@@ -173,7 +174,7 @@ export function PerKaryawanForm({ backHref, initial }: { backHref: string; initi
             {info && (
               <dl className="grid gap-3 rounded-lg bg-subtle p-4 sm:grid-cols-4">
                 {[
-                  ["Jabatan", info.employee.position_title],
+                  ["Jabatan", formatOptionalPositionTitle(info.employee.position_title, info.employee.position_description)],
                   ["Subunit", info.employee.sub_unit?.name],
                   ["Regu", info.employee.work_group_name],
                   ["Atasan Langsung", info.employee.supervisor_name],

@@ -13,6 +13,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { bidangModule } from "@/features/bidang";
 import type { PositionResource } from "../domain/position";
 import { jabatanModule } from "../jabatan.factory";
+import { formatPositionTitle } from "@/lib/position-title";
 
 import { JabatanStats } from "./JabatanStats";
 import { JabatanTable } from "./JabatanTable";
@@ -44,7 +45,7 @@ export function JabatanListPage() {
       positionsRequest.reload();
       divisionsRequest.reload();
     },
-    successMessage: (position) => `Jabatan "${position.title}" berhasil dihapus`,
+    successMessage: (position) => `Jabatan "${formatPositionTitle(position.title, position.description)}" berhasil dihapus`,
   });
 
   return (
@@ -79,7 +80,7 @@ export function JabatanListPage() {
 
       <ConfirmDeleteDialog
         open={hapus.target !== null}
-        title={`Hapus jabatan "${hapus.target?.title}"?`}
+        title={`Hapus jabatan "${hapus.target ? formatPositionTitle(hapus.target.title, hapus.target.description) : ""}"?`}
         description="Jabatan yang masih dipakai di penugasan jabatan tidak bisa dihapus."
         deleting={hapus.deleting}
         onConfirm={hapus.confirm}

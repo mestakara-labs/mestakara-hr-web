@@ -13,7 +13,7 @@ import { AssignmentStatusBadge } from "@/features/jabatan-karyawan/ui";
 import { SupervisorHistorySheet } from "@/features/jabatan-karyawan/ui";
 import { BrmLevelBadge } from "@/features/jabatan/ui";
 import { formatDate } from "@/lib/date";
-import { formatJobGrade } from "@/features/jabatan";
+import { formatJobGrade, formatPositionTitle } from "@/features/jabatan";
 import type { AssignmentResource } from "@/features/jabatan-karyawan";
 
 import { EmptyText, FileLink } from "./DetailParts";
@@ -54,7 +54,9 @@ export function PositionHistoryTab({ assignments }: { assignments: AssignmentRes
             {assignments.map((assignment) => (
               <TableRow key={assignment.id}>
                 <TableCell>
-                  <p className="font-medium text-fg-heading">{assignment.position.title}</p>
+                  <p className="font-medium text-fg-heading">
+                    {formatPositionTitle(assignment.position.title, assignment.position.description)}
+                  </p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <BrmLevelBadge level={assignment.position.brm_level} />
                     {assignment.position.division_name && (
@@ -80,7 +82,9 @@ export function PositionHistoryTab({ assignments }: { assignments: AssignmentRes
                       {assignment.supervisors.map((supervisor) => (
                         <li key={supervisor.assignment_id}>
                           <p className="text-fg-primary">{supervisor.employee_name}</p>
-                          <p className="typo-body-s text-fg-tertiary">{supervisor.position_title}</p>
+                          <p className="typo-body-s text-fg-tertiary">
+                            {formatPositionTitle(supervisor.position_title, supervisor.position_description)}
+                          </p>
                         </li>
                       ))}
                     </ul>
@@ -98,7 +102,7 @@ export function PositionHistoryTab({ assignments }: { assignments: AssignmentRes
                     size="icon-sm"
                     onClick={() => setHistoryOf(assignment)}
                     title="Riwayat Atasan"
-                    aria-label={`Riwayat atasan ${assignment.position.title}`}
+                    aria-label={`Riwayat atasan ${formatPositionTitle(assignment.position.title, assignment.position.description)}`}
                   >
                     <History />
                   </Button>

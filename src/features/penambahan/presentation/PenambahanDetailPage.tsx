@@ -19,7 +19,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { ACTIVATION_STATUS, DOCUMENT_SCOPE, EMPLOYEE_ACTIVE_STATUS } from "../domain/activation-rules";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { ApiError } from "@/lib/http-client";
-import { formatJobGrade } from "@/features/jabatan";
+import { formatJobGrade, formatPositionTitle } from "@/features/jabatan";
 import { jabatanKaryawanModule } from "@/features/jabatan-karyawan";
 import { penambahanModule } from "../penambahan.factory";
 
@@ -222,7 +222,8 @@ export function PenambahanDetailPage({ id }: { id: string }) {
                       {item.placement ? (
                         <>
                           <p className="text-fg-primary">
-                            {item.placement.assignment_status} {item.placement.position_title}
+                            {item.placement.assignment_status}{" "}
+                            {formatPositionTitle(item.placement.position_title, item.placement.position_description)}
                           </p>
                           <p className="typo-body-s text-fg-tertiary">
                             {item.placement.sub_unit_name}

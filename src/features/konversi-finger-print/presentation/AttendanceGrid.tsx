@@ -16,6 +16,7 @@ import {
   weekdayShort,
   type CellTone,
 } from "../domain/fingerprint-rules";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 /** Warna sel per jenis tampilan (token tema @mestakara/ui). */
 const TONE_CLASS: Record<CellTone, string> = {
@@ -95,7 +96,7 @@ export function AttendanceGrid({ dates, rows, startNumber, showTimes, onShowEmpl
                   <span className="text-fg-tertiary">No. Reg {row.employee.registration_number}</span>
                 </button>
               </td>
-              <td className="px-2 py-1.5 text-fg-secondary">{row.employee.position_name ?? "-"}</td>
+              <td className="px-2 py-1.5 text-fg-secondary">{formatOptionalPositionTitle(row.employee.position_name, row.employee.position_description) ?? "-"}</td>
               {row.cells.map((cell) => (
                 <td key={cell.date} className={cn("px-0.5 py-1", cell.flag === "outside_file" && "bg-muted/40")}>
                   <GridCell cell={cell} employeeName={row.employee.name} registration={row.employee.registration_number} showTimes={showTimes} />

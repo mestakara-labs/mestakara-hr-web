@@ -15,7 +15,7 @@ import type { AssignmentResource } from "../domain/assignment";
 import type { SupervisorChangePayload } from "../domain/supervisor-change";
 import { jabatanKaryawanModule } from "../jabatan-karyawan.factory";
 
-import { toSupervisorOptions, toSupervisorTarget, withStatus } from "./assignment-options";
+import { assignmentPositionLabel, toSupervisorOptions, toSupervisorTarget } from "./assignment-options";
 
 interface SupervisorDialogProps {
   /** Penugasan yang atasannya diubah (satu atau beberapa). Kosong = dialog tertutup. */
@@ -120,7 +120,7 @@ function SupervisorDialogContent({ targets, assignments, onClose, onSaved }: Sup
             {targets.map((target) => (
               <li key={target.id} className="px-3 py-2 typo-body-s">
                 <p className="font-medium text-fg-primary">
-                  {target.employee.name} — {withStatus(target.assignment_status, target.position.title)}
+                  {target.employee.name} — {assignmentPositionLabel(target)}
                 </p>
                 <p className="text-fg-tertiary">
                   Atasan sekarang:{" "}

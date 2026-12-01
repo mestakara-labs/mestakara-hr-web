@@ -19,7 +19,7 @@ import { emailLink, phoneLink, whatsAppLink } from "@/lib/contact-links";
 import { getInitials } from "@/lib/initials";
 import type { EmployeeResource, PositionResource } from "@/features/jabatan";
 
-import { getBrmLevel } from "@/features/jabatan";
+import { formatPositionTitle, getBrmLevel } from "@/features/jabatan";
 import { buildPeople, type PersonWithPosition } from "./org-tree";
 
 /** Pegawai yang sedang dibuka detailnya, beserta jabatannya. */
@@ -56,9 +56,10 @@ function EmployeeDetail({ selected, positions }: { selected: SelectedEmployee; p
   const { employee, position } = selected;
   const brmLevel = getBrmLevel(position.brm_level);
 
-  // Atasan & bawahan dihitung per ORANG, mis. "Siti Saepudin (Manager)".
+  // Atasan & bawahan dihitung per ORANG, mis. "Siti Saepudin (Manager)" / "Asep (Supervisor (F&B))".
   const people = buildPeople(positions);
-  const describe = (person: PersonWithPosition) => `${person.employee.name} (${person.position.title})`;
+  const describe = (person: PersonWithPosition) =>
+    `${person.employee.name} (${formatPositionTitle(person.position.title, person.position.description)})`;
 
   const supervisors = people
     .filter((person) => employee.supervisor_assignment_ids.includes(person.employee.assignment_id))
@@ -67,8 +68,9 @@ function EmployeeDetail({ selected, positions }: { selected: SelectedEmployee; p
     .filter((person) => person.employee.supervisor_assignment_ids.includes(employee.assignment_id))
     .map(describe);
   const colleagues = position.employees.filter((item) => item.assignment_id !== employee.assignment_id);
-  // Status selain Definitif ditulis di depan nama jabatan, mis. "Plt Asisten Umum".
-  const positionTitle = withStatus(employee.assignment_status, position.title);
+  // Status selain Definitif ditulis di depan nama jabatan, keterangannya di belakang, mis. "Plt Supervisor (F&B)".
+  // Baris "Jabatan" di bawah tetap nama jabatan saja, karena keterangannya punya baris sendiri.
+  const positionTitle = withStatus(employee.assignment_status, formatPositionTitle(position.title, position.description));
 
   return (
     <>

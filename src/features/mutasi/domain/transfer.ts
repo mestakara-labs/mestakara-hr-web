@@ -23,6 +23,8 @@ import type { SignerResource } from "@/features/penambahan";
 export interface TransferPersonRef {
   name: string;
   position_title: string;
+  /** Keterangan jabatan (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   /** true = penugasan BARU dari usulan ini (belum ada sebelum usulan berlaku) */
   is_new: boolean;
 }
@@ -33,6 +35,8 @@ export interface TransferSupervisorChange {
   assignment_id: string;
   employee_name: string;
   position_title: string;
+  /** Keterangan jabatan (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   from: TransferPersonRef[];
   to: TransferPersonRef[];
   /** Penjelasan singkat, mis. "Atasan dimutasi; jabatan diisi pejabat baru" */
@@ -48,6 +52,8 @@ export interface TransferItemResource {
   from: {
     assignment_id: string;
     position_title: string;
+    /** Keterangan jabatan (tampil "Supervisor (F&B)"). null = tidak ada. */
+    position_description: string | null;
     brm_level: number;
     job_grade: number | null;
     assignment_status: string;
@@ -60,6 +66,8 @@ export interface TransferItemResource {
   to: {
     position_id: string;
     position_title: string;
+    /** Keterangan jabatan (tampil "Supervisor (F&B)"). null = tidak ada. */
+    position_description: string | null;
     brm_level: number;
     job_grade: number | null;
     division_name: string | null;

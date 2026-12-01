@@ -2,6 +2,7 @@
 
 import { Popover, PopoverContent, PopoverTrigger } from "@mestakara/ui/popover";
 
+import { formatPositionTitle } from "@/features/jabatan";
 import { BrmLevelBadge } from "@/features/jabatan/ui";
 import type { EmployeePlacement } from "../domain/employee";
 
@@ -41,7 +42,7 @@ export function ActivePositionsPopover({ positions }: { positions: EmployeePlace
           {positions.map((position, index) => (
             <li key={position.assignment_id} className="flex flex-col gap-1 border-b border-border px-4 py-3 last:border-0">
               <div className="flex items-start justify-between gap-2">
-                <span className="font-medium text-fg-heading">{position.title}</span>
+                <span className="font-medium text-fg-heading">{formatPositionTitle(position.title, position.description)}</span>
                 <BrmLevelBadge level={position.brm_level} />
               </div>
               <p className="typo-body-s text-fg-secondary">

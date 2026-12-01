@@ -126,11 +126,13 @@ export function toSignerResource(document: StoredSigner): StatusDocumentResource
   if (document.signer_source === SIGNER_SOURCE.unit) {
     const { assignments, employees, positions } = getStore();
     const assignment = assignments.find((item) => item.id === document.signer_assignment_id);
+    const position = positions.find((item) => item.id === assignment?.position_id);
     return {
       source: document.signer_source,
       assignment_id: document.signer_assignment_id,
       name: employees.find((item) => item.id === assignment?.employee_id)?.name ?? "-",
-      position_title: positions.find((item) => item.id === assignment?.position_id)?.title ?? "-",
+      position_title: position?.title ?? "-",
+      position_description: position?.description ?? null,
     };
   }
 
@@ -139,6 +141,7 @@ export function toSignerResource(document: StoredSigner): StatusDocumentResource
     assignment_id: null,
     name: document.signer_name ?? "-",
     position_title: document.signer_position ?? "-",
+    position_description: null,
   };
 }
 

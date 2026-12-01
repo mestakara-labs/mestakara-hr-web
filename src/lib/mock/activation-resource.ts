@@ -80,6 +80,7 @@ function toPlacementPlan(item: ActivationItemRecord): PlacementPlanResource | nu
   return {
     position_id: item.position_id,
     position_title: position?.title ?? "-",
+    position_description: position?.description ?? null,
     brm_level: position?.brm_level ?? 0,
     job_grade: position?.job_grade ?? null,
     assignment_status: item.assignment_status ?? "",

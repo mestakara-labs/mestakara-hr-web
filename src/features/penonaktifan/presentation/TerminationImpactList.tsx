@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import { ArrowRight, Briefcase, CalendarDays, UserRound, type LucideIcon } from "lucide-react";
 
 import { formatDate } from "@/lib/date";
+import { formatPositionTitle } from "@/features/jabatan";
 import type { AssignmentSupervisor } from "@/features/jabatan-karyawan";
 import type { TerminationImpact } from "../domain/employee-termination";
 
-/** "Rina (Manager), Budi (Asisten)", atau "Tanpa atasan". */
+/** "Rina (Manager), Budi (Supervisor (F&B))", atau "Tanpa atasan". */
 function supervisorNames(supervisors: AssignmentSupervisor[]): string {
   if (supervisors.length === 0) return "Tanpa atasan";
-  return supervisors.map((supervisor) => `${supervisor.employee_name} (${supervisor.position_title})`).join(", ");
+  return supervisors.map((supervisor) => `${supervisor.employee_name} (${formatPositionTitle(supervisor.position_title, supervisor.position_description)})`).join(", ");
 }
 
 /**
@@ -29,7 +30,7 @@ export function TerminationImpactList({ impact }: { impact: TerminationImpact })
         {impact.ended_assignments.map((item) => (
           <li key={item.assignment_id}>
             <span className="text-fg-primary">
-              {item.assignment_status} {item.position_title}
+              {item.assignment_status} {formatPositionTitle(item.position_title, item.position_description)}
             </span>{" "}
             <span className="text-fg-tertiary">
               — {item.sub_unit_name} · s.d. {formatDate(item.end_date)}
@@ -42,7 +43,7 @@ export function TerminationImpactList({ impact }: { impact: TerminationImpact })
         {impact.subordinates.map((item) => (
           <li key={item.assignment_id}>
             <span className="text-fg-primary">{item.employee_name}</span>{" "}
-            <span className="text-fg-tertiary">({item.position_title})</span>
+            <span className="text-fg-tertiary">({formatPositionTitle(item.position_title, item.position_description)})</span>
             <span className="mt-0.5 flex flex-wrap items-center gap-1 text-fg-secondary">
               {supervisorNames(item.from)}
               <ArrowRight className="size-3.5 shrink-0" />

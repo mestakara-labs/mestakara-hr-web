@@ -6,7 +6,7 @@ import { useFrozenTable } from "@/components/shared/data-table";
 import type { StatusDocumentFormValues } from "@/features/penambahan/ui";
 import { DOCUMENT_SCOPE } from "@/features/penambahan";
 import { formatDate } from "@/lib/date";
-import { formatJobGrade } from "@/features/jabatan";
+import { formatJobGrade, formatOptionalPositionTitle } from "@/features/jabatan";
 import type { TerminationImpact, TerminationPreviewResource } from "../domain/employee-termination";
 
 import type { PenonaktifanData, PenonaktifanFormValues } from "./penonaktifan-form-values";
@@ -81,7 +81,7 @@ export function StepTinjauPenonaktifan({ values, data, preview }: StepTinjauPeno
                   <TableCell {...frozen.cell("no", "text-fg-tertiary")}>{index + 1}</TableCell>
                   <TableCell {...frozen.cell("employee")}>
                     <p className="font-medium text-fg-heading">{employee?.name ?? "-"}</p>
-                    <p className="typo-body-s text-fg-tertiary">{employee?.position?.title ?? "Belum ditempatkan"}</p>
+                    <p className="typo-body-s text-fg-tertiary">{formatOptionalPositionTitle(employee?.position?.title, employee?.position?.description) ?? "Belum ditempatkan"}</p>
                   </TableCell>
                   <TableCell className="text-fg-primary">{formatJobGrade(employee?.position?.job_grade)}</TableCell>
                   <TableCell className="text-fg-primary">{item.type}</TableCell>

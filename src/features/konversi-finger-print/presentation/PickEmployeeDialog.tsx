@@ -20,6 +20,7 @@ import { FieldNote } from "@/components/shared/FieldNote";
 import { PageError } from "@/components/shared/PageState";
 import { useLoad } from "@/hooks/useLoad";
 import { getInitials } from "@/lib/initials";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { EmployeeSuggestion, MatchEmployee } from "../domain/fingerprint-conversion";
 
@@ -166,7 +167,7 @@ function PickEmployeeContent({
               description={[
                 `No. Reg ${employee.registration_number}`,
                 employee.employment_status,
-                employee.position_name,
+                formatOptionalPositionTitle(employee.position_name, employee.position_description),
                 employee.sub_unit_name,
               ]
                 .filter(Boolean)

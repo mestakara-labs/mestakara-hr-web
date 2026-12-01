@@ -8,6 +8,7 @@ import { Button } from "@mestakara/ui/button";
 import { Card, CardContent } from "@mestakara/ui/card";
 
 import { getInitials } from "@/lib/initials";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { PayrollHistoryEmployee } from "../../domain/payroll-history";
 import { DAFTAR_UPAH_URL } from "../DaftarUpahTabs";
@@ -39,7 +40,7 @@ export function PayrollEmployeePage({ employeeId }: { employeeId: string }) {
               <div>
                 <h1 className="typo-h3 text-fg-heading">Detail Upah · {employee.name}</h1>
                 <p className="mt-1 typo-body-m text-fg-secondary">
-                  {[employee.position_title, employee.work_group_name, employee.sub_unit?.name].filter(Boolean).join(" · ") || "-"}
+                  {[formatOptionalPositionTitle(employee.position_title, employee.position_description), employee.work_group_name, employee.sub_unit?.name].filter(Boolean).join(" · ") || "-"}
                 </p>
               </div>
             </div>
@@ -62,7 +63,7 @@ export function PayrollEmployeeCard({ employee }: { employee: PayrollHistoryEmpl
     ["Rekening", employee.bank?.name ? `${employee.bank.name} ${employee.bank.account_masked ?? ""}`.trim() : null],
     ["Subunit", employee.sub_unit?.name ?? null],
   ];
-  const ids = [employee.registration_number ? `No. Registrasi ${employee.registration_number}` : null, employee.position_title, employee.work_group_name]
+  const ids = [employee.registration_number ? `No. Registrasi ${employee.registration_number}` : null, formatOptionalPositionTitle(employee.position_title, employee.position_description), employee.work_group_name]
     .filter(Boolean)
     .join(" · ");
 

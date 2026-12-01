@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 import { useFrozenTable } from "@/components/shared/data-table";
 import { getInitials } from "@/lib/initials";
-import { formatJobGrade } from "@/features/jabatan";
+import { formatJobGrade, formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { itemErrorKey, type PenonaktifanData, type PenonaktifanFormValues, type StepErrors } from "./penonaktifan-form-values";
 
@@ -82,7 +82,7 @@ export function StepPilihKaryawan({ values, errors, disabled, data, onPick, onRe
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-fg-primary">{employee?.position?.title ?? "Belum ditempatkan"}</TableCell>
+                    <TableCell className="text-fg-primary">{formatOptionalPositionTitle(employee?.position?.title, employee?.position?.description) ?? "Belum ditempatkan"}</TableCell>
                     <TableCell className="text-fg-primary">{formatJobGrade(employee?.position?.job_grade)}</TableCell>
                     <TableCell className="text-fg-secondary">{employee?.employment_status ?? "-"}</TableCell>
                     <TableCell>

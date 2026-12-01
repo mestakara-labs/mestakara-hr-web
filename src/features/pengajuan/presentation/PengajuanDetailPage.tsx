@@ -18,6 +18,7 @@ import { formatRupiah } from "@/features/skema-upah";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { getInitials } from "@/lib/initials";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { SelfServiceRequestDetail } from "../domain/self-service-request";
 import { canVerify, requestStatusOption, requestTypeOption } from "../domain/self-service-request-rules";
@@ -104,7 +105,7 @@ export function PengajuanDetailPage({ id }: { id: string }) {
                 <p className="typo-body-s text-fg-secondary">
                   {[
                     (request.employee_detail.nik ?? request.employee.nik) && `NIK ${request.employee_detail.nik ?? request.employee.nik}`,
-                    request.employee.position_title,
+                    formatOptionalPositionTitle(request.employee.position_title, request.employee.position_description),
                     request.employee.work_group_name,
                     request.employee_detail.sub_unit_name,
                   ]

@@ -20,6 +20,7 @@ import { operasionalWilayah1Positions } from "./06-operasional-wilayah-1";
 import { operasionalWilayah2Positions } from "./07-operasional-wilayah-2";
 import { foodBeveragePositions } from "./08-food-beverage";
 import { marketingSalesPositions } from "./09-marketing-sales";
+import { supervisorPositions } from "./10-supervisor";
 import { createSeedActivations } from "./activations";
 import { createSeedAssignments } from "./assignments";
 import { seedEmployees, seedHolders } from "./helpers";
@@ -42,6 +43,7 @@ export const mockPositions = [
   ...operasionalWilayah2Positions,
   ...foodBeveragePositions,
   ...marketingSalesPositions,
+  ...supervisorPositions,
 ];
 
 /** Semua penugasan jabatan contoh (dibuat SETELAH semua jabatan di atas terbaca). */

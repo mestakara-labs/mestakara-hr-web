@@ -19,6 +19,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { currentMonthRange, dateRangeLabel } from "@/lib/date-range-rules";
 import { ApiError } from "@/lib/http-client";
 import { getInitials } from "@/lib/initials";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { OvertimeRecapEmployee, OvertimeRecapSource, RecapEmployeeItem } from "../domain/overtime-recap";
 import { periodName } from "../domain/overtime-recap-rules";
@@ -138,7 +139,7 @@ function EmployeeCard({ data }: { data: OvertimeRecapEmployee }) {
             <Link href={`/dashboard/karyawan/${employee.id}`} className="typo-label-l text-fg-link hover:underline">
               {employee.name}
             </Link>
-            <p className="typo-body-s text-fg-secondary">{[employee.position_title, employee.work_group_name].filter(Boolean).join(" · ")}</p>
+            <p className="typo-body-s text-fg-secondary">{[formatOptionalPositionTitle(employee.position_title, employee.position_description), employee.work_group_name].filter(Boolean).join(" · ")}</p>
           </div>
           {employee.employment_status && (
             <Badge variant="info" dot={false}>

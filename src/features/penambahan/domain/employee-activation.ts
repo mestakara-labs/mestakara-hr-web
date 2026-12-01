@@ -17,6 +17,8 @@ export interface SignerResource {
   /** Nama & jabatan: dari penugasan (Unit) atau diketik (Regional / Head Office) */
   name: string;
   position_title: string;
+  /** Keterangan jabatan (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
 }
 
 /** Satu dokumen dasar (kolektif di usulan, atau per orang di item). */
@@ -36,6 +38,8 @@ export interface StatusDocumentResource {
 export interface PlacementPlanResource {
   position_id: string;
   position_title: string;
+  /** Keterangan jabatan (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   brm_level: number;
   job_grade: number | null;
   assignment_status: string;

@@ -15,6 +15,7 @@ import {
 import { minutesToHours, SOURCE_LABELS } from "../domain/attendance-rules";
 import { DW_TARGET_STATUSES, formatDifference } from "../domain/dw-overtime-rules";
 import { formatRupiah } from "@/features/skema-upah";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import type { AttendanceSource } from "../domain/attendance";
 import type { DwOvertimeTargetRow } from "../domain/dw-overtime";
 
@@ -62,7 +63,7 @@ const dwTargetTableConfig = defineTableConfig<DwOvertimeTargetRow>({
       ),
     }),
 
-    col.accessor((row) => row.position ?? EMPTY, {
+    col.accessor((row) => formatOptionalPositionTitle(row.position, row.position_description) ?? EMPTY, {
       id: "position",
       header: "Jabatan",
       meta: { filter: { options: optionsFromValues }, width: "min-w-48" },

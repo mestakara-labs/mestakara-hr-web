@@ -14,6 +14,7 @@ import {
   type RowSelection,
 } from "@/components/shared/data-table";
 import { formatDate } from "@/lib/date";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import { formatRupiah, normalizeWageType, WAGE_EMPLOYMENT_STATUSES, WAGE_TYPES } from "../domain/wage-rules";
 import type { WageEmployeeResource } from "../domain/wage";
 
@@ -68,7 +69,7 @@ function createSkemaUpahTableConfig({ onEdit, onShowHistory }: TableActions) {
         ),
       }),
 
-      col.accessor((row) => row.position ?? EMPTY, {
+      col.accessor((row) => formatOptionalPositionTitle(row.position, row.position_description) ?? EMPTY, {
         id: "position",
         header: "Jabatan",
         meta: { search: { placeholder: "Cari jabatan..." }, width: "min-w-48" },

@@ -80,6 +80,7 @@ function toTransferItemResource(transferId: string, item: TransferItemRecord): T
       ? {
           assignment_id: from.id,
           position_title: fromPosition?.title ?? "-",
+          position_description: fromPosition?.description ?? null,
           brm_level: fromPosition?.brm_level ?? 6,
           job_grade: fromPosition?.job_grade ?? null,
           assignment_status: from.assignment_status,
@@ -90,6 +91,7 @@ function toTransferItemResource(transferId: string, item: TransferItemRecord): T
     to: {
       position_id: item.position_id,
       position_title: position?.title ?? "-",
+      position_description: position?.description ?? null,
       brm_level: position?.brm_level ?? 6,
       job_grade: position?.job_grade ?? null,
       division_name: divisions.find((entry) => entry.id === position?.division_id)?.name ?? null,
@@ -174,13 +176,18 @@ export function previewSupervisorChanges(items: (PlanItem & Pick<TransferItemRec
   return { supervisor_changes, restorable_counts: plan.restorableCounts };
 }
 
-/** Nama karyawan & judul jabatan, mis. { name: "Rina Saepudin", position_title: "Asisten Umum" }. */
+/**
+ * Nama karyawan & judul jabatan + keterangannya,
+ * mis. { name: "Rina Saepudin", position_title: "Supervisor", position_description: "F&B" }.
+ */
 function nameAndTitle(employeeId: string | undefined, positionId: string | undefined) {
   const { employees, positions } = getStore();
+  const position = positions.find((item) => item.id === positionId);
 
   return {
     name: employees.find((item) => item.id === employeeId)?.name ?? "-",
-    position_title: positions.find((item) => item.id === positionId)?.title ?? "-",
+    position_title: position?.title ?? "-",
+    position_description: position?.description ?? null,
   };
 }
 
@@ -192,6 +199,6 @@ function personOf(assignmentId: string) {
 
 /** Bawahan yang atasannya berubah: { employee_name, position_title }. */
 function subordinateOf(assignmentId: string) {
-  const { name, position_title } = personOf(assignmentId);
-  return { employee_name: name, position_title };
+  const { name, position_title, position_description } = personOf(assignmentId);
+  return { employee_name: name, position_title, position_description };
 }

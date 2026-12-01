@@ -7,6 +7,7 @@
  *   - Kantor Regional  -> pejabat di luar data unit: nama & jabatan DIKETIK
  *   - Head Office      -> sama seperti Kantor Regional
  */
+import { formatPositionTitle } from "./position-title";
 
 export const SIGNER_SOURCE = {
   unit: "Unit",
@@ -81,10 +82,15 @@ export function cleanSigner(values: SignerValues) {
 }
 
 /**
- * Penandatangan untuk ditampilkan: "Nama, Jabatan — Asal".
+ * Penandatangan untuk ditampilkan: "Nama, Jabatan (Keterangan) — Asal".
  *   formatSigner({ name: "Ir. Budi", position_title: "Direktur SDM", source: "Head Office" })
  *   -> "Ir. Budi, Direktur SDM — Head Office"
+ *   formatSigner({ name: "Asep", position_title: "Supervisor", position_description: "F&B", source: "Unit" })
+ *   -> "Asep, Supervisor (F&B) — Unit"
  */
-export function formatSigner(signer: { name: string; position_title: string; source: string } | null): string {
-  return signer ? `${signer.name}, ${signer.position_title} — ${signer.source}` : "-";
+export function formatSigner(
+  signer: { name: string; position_title: string; position_description?: string | null; source: string } | null,
+): string {
+  if (!signer) return "-";
+  return `${signer.name}, ${formatPositionTitle(signer.position_title, signer.position_description)} — ${signer.source}`;
 }

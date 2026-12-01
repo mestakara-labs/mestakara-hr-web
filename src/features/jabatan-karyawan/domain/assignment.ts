@@ -19,6 +19,8 @@ export interface AssignmentSupervisor {
   assignment_id: string;
   employee_name: string;
   position_title: string;
+  /** Keterangan jabatan, mis. "F&B" (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   /** Status penugasan atasan, mis. "Plt" */
   assignment_status: string;
 }
@@ -28,7 +30,7 @@ export interface AssignmentResource {
   id: string;
 
   employee: { id: string; name: string; nik: string | null; photo_url: string | null };
-  position: { id: string; code: string; title: string; brm_level: number; job_grade: number | null; division_name: string | null };
+  position: { id: string; code: string; title: string; description: string | null; brm_level: number; job_grade: number | null; division_name: string | null };
   sub_unit: { id: string; name: string };
   /** Objek penempatan (satu per penugasan). null = tanpa objek. */
   placement_object: { id: string; name: string; category_name: string } | null;

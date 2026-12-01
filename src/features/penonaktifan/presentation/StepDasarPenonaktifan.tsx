@@ -11,6 +11,7 @@ import { DateField, SelectField, TextAreaField, TextField } from "@/components/s
 import { toSignerOptions } from "@/features/jabatan-karyawan/ui";
 import { DocumentScopeSection } from "@/features/penambahan/ui";
 import { formatDate } from "@/lib/date";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import {
   requiresDestinationUnit,
   requiresTerminationReason,
@@ -119,7 +120,7 @@ export function StepDasarPenonaktifan({ values, setValues, errors, disabled, dat
                 <div className="md:col-span-2">
                   <p className="typo-label-m text-fg-heading">{employee?.name ?? "-"}</p>
                   <p className="typo-body-s text-fg-tertiary">
-                    {employee?.position?.title ?? "Belum ditempatkan"} · {employee?.employment_status}
+                    {formatOptionalPositionTitle(employee?.position?.title, employee?.position?.description) ?? "Belum ditempatkan"} · {employee?.employment_status}
                     {retirementDate && ` · Pensiun ${formatDate(retirementDate)}`}
                   </p>
                 </div>

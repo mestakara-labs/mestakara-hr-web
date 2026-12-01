@@ -4,9 +4,9 @@
  */
 import type { SelectOption } from "@/components/shared/FormFields";
 import type { SearchOption } from "@/components/shared/SearchSelect";
-import { getBrmLevel } from "@/features/jabatan";
+import { formatPositionTitle, getBrmLevel } from "@/features/jabatan";
 import { canBeSupervisor, DEFINITIVE_STATUS } from "../domain/assignment-rules";
-import type { AssignmentResource } from "../domain/assignment";
+import type { AssignmentResource, AssignmentSupervisor } from "../domain/assignment";
 import type { EmployeeProfileResource } from "@/features/karyawan";
 import type { PositionResource } from "@/features/jabatan";
 import type { PlacementObjectResource } from "@/features/objek-penempatan";
@@ -27,6 +27,25 @@ export function withStatus(status: string, positionTitle: string): string {
   return status === DEFINITIVE_STATUS ? positionTitle : `${status} ${positionTitle}`;
 }
 
+/**
+ * Jabatan sebuah penugasan + keterangan + statusnya, mis. "Plt Supervisor (F&B)".
+ * Status Definitif tidak ditulis: "Supervisor (F&B)".
+ */
+export function assignmentPositionLabel(assignment: Pick<AssignmentResource, "assignment_status" | "position">): string {
+  return withStatus(
+    assignment.assignment_status,
+    formatPositionTitle(assignment.position.title, assignment.position.description),
+  );
+}
+
+/** Jabatan seorang atasan + keterangan + statusnya, mis. "Plt Supervisor (F&B)". */
+export function supervisorPositionLabel(supervisor: AssignmentSupervisor): string {
+  return withStatus(
+    supervisor.assignment_status,
+    formatPositionTitle(supervisor.position_title, supervisor.position_description),
+  );
+}
+
 /** Karyawan: "Asep Saepudin" + keterangan NIK (atau status karyawan kalau tanpa NIK). */
 export function toEmployeeOptions(employees: EmployeeProfileResource[]): SearchOption[] {
   return employees.map((employee) => ({
@@ -37,13 +56,14 @@ export function toEmployeeOptions(employees: EmployeeProfileResource[]): SearchO
 }
 
 /**
- * Jabatan: "Asisten Umum" + keterangan "JAB-015 · BRM-3".
- * Kodenya ikut ditampilkan karena ada jabatan bernama sama di dua wilayah.
+ * Jabatan: "Supervisor (F&B)" + keterangan kecil "JAB-015 · BRM-4".
+ * Keterangan jabatan & kodenya ikut ditampilkan karena ada jabatan bernama sama
+ * di dua bidang / wilayah (mis. "Supervisor (F&B)" dan "Supervisor (Operasional)").
  */
 export function toPositionOptions(positions: PositionResource[]): SearchOption[] {
   return positions.map((position) => ({
     value: position.id,
-    label: position.title,
+    label: formatPositionTitle(position.title, position.description),
     hint: `${position.code} · ${getBrmLevel(position.brm_level).label}`,
   }));
 }
@@ -123,7 +143,7 @@ export function toSupervisorOptions(assignments: AssignmentResource[], targets: 
     .sort((a, b) => b.position.brm_level - a.position.brm_level)
     .map((assignment) => ({
       value: assignment.id,
-      label: `${assignment.employee.name} — ${withStatus(assignment.assignment_status, assignment.position.title)}`,
+      label: `${assignment.employee.name} — ${assignmentPositionLabel(assignment)}`,
       hint: getBrmLevel(assignment.position.brm_level).label,
     }));
 }
@@ -147,7 +167,7 @@ export function toSignerOptions(assignments: AssignmentResource[]): SearchOption
     .sort((a, b) => a.position.brm_level - b.position.brm_level)
     .map((assignment) => ({
       value: assignment.id,
-      label: `${assignment.employee.name} — ${withStatus(assignment.assignment_status, assignment.position.title)}`,
+      label: `${assignment.employee.name} — ${assignmentPositionLabel(assignment)}`,
       hint: getBrmLevel(assignment.position.brm_level).label,
     }));
 }

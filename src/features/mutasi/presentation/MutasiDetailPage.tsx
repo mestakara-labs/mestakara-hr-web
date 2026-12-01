@@ -19,7 +19,7 @@ import { withStatus } from "@/features/jabatan-karyawan/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { ApiError } from "@/lib/http-client";
-import { formatJobGrade } from "@/features/jabatan";
+import { formatJobGrade, formatPositionTitle } from "@/features/jabatan";
 import { formatSigner } from "@/lib/signer-rules";
 import { DOCUMENT_MODE, isTransferEditable, TRANSFER_STATUS } from "../domain/transfer-rules";
 import type { TransferDocumentParams, TransferItemResource, TransferResource } from "../domain/transfer";
@@ -246,10 +246,15 @@ export function MutasiDetailPage({ id }: { id: string }) {
                       <p className="typo-body-s text-fg-tertiary">NIK {item.employee.nik ?? "-"}</p>
                     </TableCell>
                     <TableCell className="text-fg-secondary">
-                      {item.from ? withStatus(item.from.assignment_status, item.from.position_title) : "Belum memiliki jabatan"}
+                      {item.from
+                        ? withStatus(
+                            item.from.assignment_status,
+                            formatPositionTitle(item.from.position_title, item.from.position_description),
+                          )
+                        : "Belum memiliki jabatan"}
                     </TableCell>
                     <TableCell className="text-fg-heading">
-                      {withStatus(item.to.assignment_status, item.to.position_title)}
+                      {withStatus(item.to.assignment_status, formatPositionTitle(item.to.position_title, item.to.position_description))}
                       {item.to.end_date && (
                         <p className="typo-body-s text-fg-tertiary">s.d. {formatDate(item.to.end_date)}</p>
                       )}

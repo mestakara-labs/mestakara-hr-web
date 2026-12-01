@@ -76,6 +76,8 @@ export interface EmployeePlacement {
   /** Id jabatan */
   id: string;
   title: string;
+  /** Keterangan jabatan, mis. "F&B" (tampil "Supervisor (F&B)"). null = tidak ada. */
+  description: string | null;
   brm_level: number;
   job_grade: number | null;
   /** "Definitif", "Penugasan", "Pj", "Plt", "Plh", atau "Ptr" */

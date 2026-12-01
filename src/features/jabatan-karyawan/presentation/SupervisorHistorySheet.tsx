@@ -11,7 +11,7 @@ import { formatDateTime } from "@/lib/date";
 import type { AssignmentResource, AssignmentSupervisor } from "../domain/assignment";
 import { jabatanKaryawanModule } from "../jabatan-karyawan.factory";
 
-import { withStatus } from "./assignment-options";
+import { assignmentPositionLabel, supervisorPositionLabel } from "./assignment-options";
 
 interface SupervisorHistorySheetProps {
   /** Penugasan yang dilihat riwayatnya. null = panel tertutup. */
@@ -38,7 +38,7 @@ export function SupervisorHistorySheet({ assignment, onClose }: SupervisorHistor
             <SheetHeader>
               <SheetTitle>Riwayat Atasan</SheetTitle>
               <SheetDescription>
-                {assignment.employee.name} — {withStatus(assignment.assignment_status, assignment.position.title)}
+                {assignment.employee.name} — {assignmentPositionLabel(assignment)}
               </SheetDescription>
             </SheetHeader>
 
@@ -105,7 +105,7 @@ function SupervisorNames({ supervisors }: { supervisors: AssignmentSupervisor[] 
       {supervisors.map((supervisor) => (
         <li key={supervisor.assignment_id}>
           <span className="font-medium">{supervisor.employee_name}</span>{" "}
-          <span className="text-fg-tertiary">({withStatus(supervisor.assignment_status, supervisor.position_title)})</span>
+          <span className="text-fg-tertiary">({supervisorPositionLabel(supervisor)})</span>
         </li>
       ))}
     </ul>

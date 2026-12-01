@@ -224,6 +224,8 @@ export function toMatchEmployee(employee: MockFpEmployee) {
     employment_status: employee.employment_status,
     sub_unit_name: employee.sub_unit_name,
     position_name: employee.position_name,
+    // Jabatan karyawan casual di data contoh ini tidak punya keterangan.
+    position_description: null,
   };
 }
 

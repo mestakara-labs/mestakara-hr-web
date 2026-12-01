@@ -16,7 +16,7 @@ import {
   type RowSelection,
 } from "@/components/shared/data-table";
 import { BrmLevelBadge } from "@/features/jabatan/ui";
-import { BRM_LEVEL_ORDER, getBrmLevel } from "@/features/jabatan";
+import { BRM_LEVEL_ORDER, formatPositionTitle, getBrmLevel } from "@/features/jabatan";
 import { ASSIGNMENT_PERIODS, ASSIGNMENT_STATUSES } from "../domain/assignment-rules";
 import { formatDate } from "@/lib/date";
 import { getInitials } from "@/lib/initials";
@@ -104,13 +104,18 @@ function createJabatanKaryawanTableConfig({
         },
       }),
 
-      col.accessor((assignment) => assignment.position.title, {
+      // "Supervisor (F&B)": keterangan ikut, supaya jabatan bernama sama bisa dibedakan.
+      col.accessor((assignment) => formatPositionTitle(assignment.position.title, assignment.position.description), {
         id: "position",
         header: "Jabatan",
         meta: {
           search: { placeholder: "Cari jabatan..." },
-          // Nama jabatan bisa sama di dua wilayah (mis. "Pelaksana Panen"), jadi yang kembar dibuang.
-          filter: { options: toFilterOptions(unique(positions.map((position) => position.title))) },
+          // Nama jabatan + keterangan masih bisa kembar, jadi yang kembar dibuang.
+          filter: {
+            options: toFilterOptions(
+              unique(positions.map((position) => formatPositionTitle(position.title, position.description))),
+            ),
+          },
           cellClassName: "text-fg-heading",
         },
       }),
@@ -196,7 +201,9 @@ function createJabatanKaryawanTableConfig({
                 {row.original.supervisors.map((supervisor) => (
                   <li key={supervisor.assignment_id}>
                     <p className="text-fg-primary">{supervisor.employee_name}</p>
-                    <p className="typo-body-s text-fg-tertiary">{supervisor.position_title}</p>
+                    <p className="typo-body-s text-fg-tertiary">
+                      {formatPositionTitle(supervisor.position_title, supervisor.position_description)}
+                    </p>
                   </li>
                 ))}
               </ul>

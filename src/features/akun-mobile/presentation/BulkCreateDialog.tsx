@@ -17,6 +17,7 @@ import { Input } from "@mestakara/ui/input";
 import { toast } from "@mestakara/ui/sonner";
 
 import { ApiError } from "@/lib/http-client";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { akunMobileModule } from "../akun-mobile.factory";
 import type { BulkCreateResult, MobileAccountRow } from "../domain/mobile-account";
@@ -147,7 +148,7 @@ export function BulkCreateDialog({
                       <span className="min-w-0 flex-1">
                         <span className="block typo-label-m text-fg-heading">{row.employee.name}</span>
                         <span className="block typo-body-s text-fg-tertiary">
-                          {[shortEmploymentStatus(row.employee.employment_status), row.employee.position_title, row.employee.sub_unit?.name]
+                          {[shortEmploymentStatus(row.employee.employment_status), formatOptionalPositionTitle(row.employee.position_title, row.employee.position_description), row.employee.sub_unit?.name]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>

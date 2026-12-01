@@ -16,6 +16,7 @@ import {
 } from "@/components/shared/data-table";
 import { currentAssignmentsOf } from "@/features/mutasi/ui";
 import { getInitials } from "@/lib/initials";
+import { formatPositionTitle } from "@/features/jabatan";
 import { EMPLOYMENT_STATUS_OPTIONS } from "@/features/karyawan";
 
 import type { ReguFormData } from "./useReguFormData";
@@ -57,7 +58,9 @@ function toCandidateRows(data: ReguFormData, groupId: string | null, date: strin
       nik: employee.nik,
       photo_url: employee.photo_url,
       employment_status: employee.employment_status,
-      positions: current.map((assignment) => assignment.position.title).join(", ") || "-",
+      positions:
+        current.map((assignment) => formatPositionTitle(assignment.position.title, assignment.position.description)).join(", ") ||
+        "-",
       jobGrade: current[0]?.position.job_grade ?? null,
       subUnitIds: current.map((assignment) => assignment.sub_unit.id),
       subUnits: [...new Set(current.map((assignment) => assignment.sub_unit.name))].join(", ") || "-",

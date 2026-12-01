@@ -13,6 +13,7 @@ import {
 } from "@mestakara/ui/dropdown-menu";
 
 import { createDataTableColumnHelper, DataTable, defineTableConfig, toFilterOptions } from "@/components/shared/data-table";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { MATCH_METHOD_INFO } from "../domain/fingerprint-rules";
 import type { MachineIdMapping } from "../domain/machine-id-mapping";
@@ -87,7 +88,7 @@ function createConfig({ freshConversionId, onShowHistory, onEdit, onRelease, onI
             <TwoLine
               strong
               main={employee.name}
-              sub={[employee.employment_status, employee.position_name].filter(Boolean).join(" · ")}
+              sub={[employee.employment_status, formatOptionalPositionTitle(employee.position_name, employee.position_description)].filter(Boolean).join(" · ")}
             />
           );
         },

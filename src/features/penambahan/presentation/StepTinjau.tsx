@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DOCUMENT_SCOPE } from "../domain/activation-rules";
 import { useFrozenTable } from "@/components/shared/data-table";
 import { formatDate } from "@/lib/date";
-import { formatJobGrade } from "@/features/jabatan";
+import { formatJobGrade, formatPositionTitle } from "@/features/jabatan";
 
 import type { PenambahanData, PenambahanFormValues } from "./penambahan-form-values";
 import type { StatusDocumentFormValues } from "./StatusDocumentFields";
@@ -76,7 +76,7 @@ export function StepTinjau({ values, data }: { values: PenambahanFormValues; dat
                     {item.has_placement ? (
                       <>
                         <p className="text-fg-primary">
-                          {item.assignment_status} {position?.title ?? "-"}
+                          {item.assignment_status} {position ? formatPositionTitle(position.title, position.description) : "-"}
                         </p>
                         <p className="typo-body-s text-fg-tertiary">{subUnit?.name ?? "-"}</p>
                       </>

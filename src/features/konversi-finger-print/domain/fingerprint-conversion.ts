@@ -203,6 +203,8 @@ export interface MatchEmployee {
   employment_status: string;
   sub_unit_name: string | null;
   position_name: string | null;
+  /** Keterangan jabatan, mis. "F&B" (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
 }
 
 /** Satu baris tabel Cocokkan Karyawan. */

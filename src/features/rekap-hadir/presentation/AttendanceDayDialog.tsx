@@ -13,6 +13,7 @@ import { REVIEW_STATUS_OPTIONS } from "@/features/absen-bertanda";
 import { moodOption } from "@/features/mood";
 import { useLoad } from "@/hooks/useLoad";
 import type { EmployeeIdentity } from "@/types/api/employee-identity";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { ClockNoteCode, RecordClock } from "../domain/attendance-record";
 import { CLOCK_NOTE_TONE, displayTime, MODE_LABEL, RECORD_FLAG_LABEL, RECORD_FLAG_TONE, RECORDER_LABEL } from "../domain/attendance-record-rules";
@@ -21,7 +22,7 @@ import { rekapHadirModule } from "../rekap-hadir.factory";
 
 /** Karyawan & tanggal yang dibuka. `record` = baris tabel (bila ada) untuk kode, keterangan jam, tanda, dan pencatat. */
 export interface AttendanceDayTarget {
-  employee: Pick<EmployeeIdentity, "id" | "name" | "position_title" | "work_group_name">;
+  employee: Pick<EmployeeIdentity, "id" | "name" | "position_title" | "position_description" | "work_group_name">;
   date: string;
   record?: EmployeeRecordRow | null;
   /** Kode daftar hadir dari kalender bila tidak ada baris tabel */
@@ -173,7 +174,7 @@ function DialogBody({ target, employeeHref, correctionHref, onClose }: Omit<Atte
     <>
       <DialogHeader>
         <DialogTitle>Detail Absen · {dateLabel}</DialogTitle>
-        <DialogDescription>{[employee.name, employee.position_title, employee.work_group_name].filter(Boolean).join(" · ")}</DialogDescription>
+        <DialogDescription>{[employee.name, formatOptionalPositionTitle(employee.position_title, employee.position_description), employee.work_group_name].filter(Boolean).join(" · ")}</DialogDescription>
       </DialogHeader>
 
       <div className="flex flex-wrap items-center gap-2">

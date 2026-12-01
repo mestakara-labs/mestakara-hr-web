@@ -7,4 +7,12 @@ export { AssignmentStatusBadge } from "./presentation/AssignmentStatusBadge";
 export { PlacementFields } from "./presentation/PlacementFields";
 export type { PlacementValues } from "./presentation/PlacementFields";
 export { SupervisorHistorySheet } from "./presentation/SupervisorHistorySheet";
-export { keepObjectIfAvailable, toObjectOptions, toSignerOptions, toSubUnitOptions, withStatus } from "./presentation/assignment-options";
+export {
+  assignmentPositionLabel,
+  keepObjectIfAvailable,
+  supervisorPositionLabel,
+  toObjectOptions,
+  toSignerOptions,
+  toSubUnitOptions,
+  withStatus,
+} from "./presentation/assignment-options";

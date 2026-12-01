@@ -17,6 +17,7 @@ import { useAuth } from "@/features/auth/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDate, formatDateTime } from "@/lib/date";
 import { ApiError } from "@/lib/http-client";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { akunMobileModule } from "../akun-mobile.factory";
 import {
@@ -92,7 +93,7 @@ export function AkunMobileDetailPage({ userId }: { userId: string }) {
               <Badge variant={MOBILE_ACCOUNT_STATUS_TONE[status]}>{MOBILE_ACCOUNT_STATUS_LABEL[status]}</Badge>
             </div>
             <p className="mt-1 typo-body-m text-fg-secondary">
-              {[detail.employee.nik && `NIK ${detail.employee.nik}`, detail.employee.position_title, detail.employee.sub_unit?.name]
+              {[detail.employee.nik && `NIK ${detail.employee.nik}`, formatOptionalPositionTitle(detail.employee.position_title, detail.employee.position_description), detail.employee.sub_unit?.name]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

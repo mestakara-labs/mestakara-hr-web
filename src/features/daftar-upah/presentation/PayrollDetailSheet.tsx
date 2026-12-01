@@ -7,6 +7,7 @@ import { cn } from "cn";
 import { InfoPanel, InfoRow } from "@/components/shared/InfoPanel";
 
 import { formatRupiah, isMonthlyWage } from "@/features/skema-upah";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import type { PayrollRow } from "../domain/payroll";
 
 interface PayrollDetailSheetProps {
@@ -35,7 +36,7 @@ export function PayrollDetailSheet({ target, periodLabel, onClose }: PayrollDeta
             <SheetHeader>
               <SheetTitle>Rincian Upah {target.name}</SheetTitle>
               <SheetDescription>
-                {target.registration_number ?? "tanpa No. Registrasi"} · {target.position ?? "-"} · {periodLabel}
+                {target.registration_number ?? "tanpa No. Registrasi"} · {formatOptionalPositionTitle(target.position, target.position_description) ?? "-"} · {periodLabel}
               </SheetDescription>
             </SheetHeader>
             <DetailContent row={target} />

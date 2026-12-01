@@ -9,6 +9,7 @@ import { DateField, SearchSelectField, TextAreaField, TextField } from "@/compon
 import { useFormSubmit } from "@/hooks/useFormSubmit";
 import { useLoad } from "@/hooks/useLoad";
 import { requireSelection, requireText } from "@/lib/validation";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { unggahAbsensiModule } from "../unggah-absensi.factory";
 import { SOURCE_LABELS, type EmployeeCategoryConfig } from "../domain/attendance-rules";
@@ -228,7 +229,7 @@ function EmployeeField({
     value: employee.id,
     label: employee.name,
     // Tetap & PKWT dikenali dengan NIK, Casual & Daily Worker dengan No. Registrasi.
-    hint: [category === "permanent_pkwt" ? employee.nik : employee.registration_number, employee.position]
+    hint: [category === "permanent_pkwt" ? employee.nik : employee.registration_number, formatOptionalPositionTitle(employee.position, employee.position_description)]
       .filter(Boolean)
       .join(" · "),
   }));

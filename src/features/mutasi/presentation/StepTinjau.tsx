@@ -7,9 +7,9 @@ import { FieldLegend, FieldSet } from "@mestakara/ui/field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@mestakara/ui/table";
 
 import { useFrozenTable } from "@/components/shared/data-table";
-import { withStatus } from "@/features/jabatan-karyawan/ui";
+import { assignmentPositionLabel, withStatus } from "@/features/jabatan-karyawan/ui";
 import { formatDate } from "@/lib/date";
-import { formatJobGrade } from "@/features/jabatan";
+import { formatJobGrade, formatPositionTitle } from "@/features/jabatan";
 import { formatSigner, SIGNER_SOURCE, type SignerValues } from "@/lib/signer-rules";
 import { DOCUMENT_MODE, toStatusDocument } from "../domain/transfer-rules";
 import type { TransferPreviewResource } from "../domain/transfer";
@@ -38,7 +38,7 @@ export function StepTinjau({ values, data, preview }: StepTinjauProps) {
   const fromGrade = (assignmentId: string) => data.assignments.find((item) => item.id === assignmentId)?.position.job_grade;
   const assignmentLabel = (assignmentId: string) => {
     const assignment = data.assignments.find((item) => item.id === assignmentId);
-    return assignment ? withStatus(assignment.assignment_status, assignment.position.title) : "-";
+    return assignment ? assignmentPositionLabel(assignment) : "-";
   };
   /** Isian penandatangan -> "Nama, Jabatan — Asal" (Unit: diambil dari penugasannya). */
   const signerText = (signer: SignerValues) => {
@@ -48,7 +48,12 @@ export function StepTinjau({ values, data, preview }: StepTinjauProps) {
     }
     const assignment = data.assignments.find((item) => item.id === signer.signer_assignment_id);
     return assignment
-      ? formatSigner({ name: assignment.employee.name, position_title: assignment.position.title, source: SIGNER_SOURCE.unit })
+      ? formatSigner({
+          name: assignment.employee.name,
+          position_title: assignment.position.title,
+          position_description: assignment.position.description,
+          source: SIGNER_SOURCE.unit,
+        })
       : "-";
   };
   const basisSigner = toStatusDocument(values);
@@ -128,7 +133,7 @@ export function StepTinjau({ values, data, preview }: StepTinjauProps) {
                       {item.from_assignment_id ? assignmentLabel(item.from_assignment_id) : "Belum memiliki jabatan"}
                     </TableCell>
                     <TableCell className="text-fg-heading">
-                      {withStatus(item.assignment_status, position?.title ?? "-")}
+                      {withStatus(item.assignment_status, position ? formatPositionTitle(position.title, position.description) : "-")}
                       {item.end_date && (
                         <p className="typo-body-s text-fg-tertiary">s.d. {formatDate(item.end_date)}</p>
                       )}

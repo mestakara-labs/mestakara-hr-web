@@ -187,6 +187,7 @@ function toEmployeePlacement(assignment: AssignmentRecord, position: PositionRec
     assignment_id: assignment.id,
     id: position.id,
     title: position.title,
+    description: position.description,
     brm_level: position.brm_level,
     job_grade: position.job_grade,
     assignment_status: assignment.assignment_status,
@@ -273,6 +274,7 @@ export function toAssignmentResource(assignment: AssignmentRecord): AssignmentRe
       id: assignment.position_id,
       code: position?.code ?? "-",
       title: position?.title ?? "-",
+      description: position?.description ?? null,
       brm_level: position?.brm_level ?? 6,
       job_grade: position?.job_grade ?? null,
       division_name: division?.name ?? null,
@@ -306,12 +308,14 @@ export function toSupervisorList(supervisorAssignmentIds: string[]): AssignmentS
   return supervisorAssignmentIds.flatMap((supervisorId) => {
     const supervisor = assignments.find((item) => item.id === supervisorId);
     if (!supervisor) return [];
+    const position = positions.find((item) => item.id === supervisor.position_id);
 
     return [
       {
         assignment_id: supervisor.id,
         employee_name: employees.find((item) => item.id === supervisor.employee_id)?.name ?? "-",
-        position_title: positions.find((item) => item.id === supervisor.position_id)?.title ?? "-",
+        position_title: position?.title ?? "-",
+        position_description: position?.description ?? null,
         assignment_status: supervisor.assignment_status,
       },
     ];

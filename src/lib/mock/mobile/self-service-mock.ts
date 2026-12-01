@@ -182,6 +182,7 @@ function payslipRows(period: string): PayslipRow[] {
         registration_number: employee!.registration_number,
         employment_status: null,
         position_title: null,
+        position_description: null,
         division_name: null,
         sub_unit: null,
         placement_object_name: null,

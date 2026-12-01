@@ -24,6 +24,7 @@ export function toEmployeeIdentity(employeeId: string, date: string = todayText(
     registration_number: employee.registration_number,
     employment_status: employee.employment_status ? String(employee.employment_status) : null,
     position_title: position?.title ?? null,
+    position_description: position?.description ?? null,
     division_name: position?.division?.name ?? null,
     sub_unit: position ? { id: position.sub_unit.id, name: position.sub_unit.name } : null,
     placement_object_name: position?.placement_object?.name ?? null,

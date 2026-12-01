@@ -20,6 +20,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { describeFailures, showBulkResult } from "@/lib/bulk-result";
 import { formatDate, toDateText } from "@/lib/date";
 import { ApiError } from "@/lib/http-client";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { GroupPreviewMember } from "../../domain/manual-attendance";
 import { BLOCK_REASON_LABEL, clockNote, MEMBER_STATUS_LABEL, reasonError } from "../../domain/manual-attendance-rules";
@@ -289,7 +290,7 @@ export function PerReguForm({ backHref }: { backHref: string }) {
                             <p className="font-medium text-fg-link">{member.employee.name}</p>
                             <p className="typo-body-s text-fg-tertiary">{member.employee.nik ? `NIK ${member.employee.nik}` : "-"}</p>
                           </TableCell>
-                          <TableCell>{member.employee.position_title ?? "-"}</TableCell>
+                          <TableCell>{formatOptionalPositionTitle(member.employee.position_title, member.employee.position_description) ?? "-"}</TableCell>
                           <TableCell>
                             <Badge variant={member.current_status === "not_clocked" ? "neutral" : member.selectable ? "info" : "success"} dot={false}>
                               {MEMBER_STATUS_LABEL[member.current_status]}

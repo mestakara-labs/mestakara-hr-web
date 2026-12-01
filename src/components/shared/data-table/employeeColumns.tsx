@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@mestakara/ui/avatar";
 
 import { getInitials } from "@/lib/initials";
 import type { EmployeeIdentity } from "@/types/api/employee-identity";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { toFilterOptions } from "./columnPresets";
 import { createDataTableColumnHelper, type DataTableColumnDef } from "./dataTableFeatures";
@@ -101,12 +102,19 @@ export function employeeColumns<TRow extends RowData>({
       meta: { filter: { options: optionsFromData }, nowrap: true },
       cell: ({ getValue }) => getValue() || EMPTY,
     }),
-    position: col.accessor((row) => text(getEmployee(row).position_title), {
-      id: "position",
-      header: "Jabatan",
-      meta: { filter: { options: optionsFromData }, minWidth: "min-w-40" },
-      cell: ({ getValue }) => getValue() || EMPTY,
-    }),
+    // "Supervisor (F&B)": keterangan jabatan ikut, supaya jabatan bernama sama bisa dibedakan.
+    position: col.accessor(
+      (row) => {
+        const employee = getEmployee(row);
+        return text(formatOptionalPositionTitle(employee.position_title, employee.position_description));
+      },
+      {
+        id: "position",
+        header: "Jabatan",
+        meta: { filter: { options: optionsFromData }, minWidth: "min-w-40" },
+        cell: ({ getValue }) => getValue() || EMPTY,
+      },
+    ),
     division: col.accessor((row) => text(getEmployee(row).division_name), {
       id: "division",
       header: "Bidang",

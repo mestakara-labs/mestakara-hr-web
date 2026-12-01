@@ -134,9 +134,11 @@ function toImpact(
 ): TerminationImpact {
   const { assignments, employees, positions, subUnits } = getStore();
   const { groupMembers, workGroups } = getScheduleStore();
-  const positionTitle = (assignmentId: string) => {
+  /** Nama & keterangan jabatan sebuah penugasan. */
+  const positionOf = (assignmentId: string) => {
     const assignment = assignments.find((entry) => entry.id === assignmentId);
-    return positions.find((entry) => entry.id === assignment?.position_id)?.title ?? "-";
+    const position = positions.find((entry) => entry.id === assignment?.position_id);
+    return { position_title: position?.title ?? "-", position_description: position?.description ?? null };
   };
 
   return {
@@ -144,7 +146,7 @@ function toImpact(
       const assignment = assignments.find((entry) => entry.id === id);
       return {
         assignment_id: id,
-        position_title: positionTitle(id),
+        ...positionOf(id),
         assignment_status: assignment?.assignment_status ?? "-",
         sub_unit_name: subUnits.find((entry) => entry.id === assignment?.sub_unit_id)?.name ?? "-",
         end_date: endDate,
@@ -155,7 +157,7 @@ function toImpact(
       return {
         assignment_id: assignmentId,
         employee_name: employees.find((entry) => entry.id === assignment?.employee_id)?.name ?? "-",
-        position_title: positionTitle(assignmentId),
+        ...positionOf(assignmentId),
         from: toSupervisorList(from),
         to: toSupervisorList(to),
       };

@@ -55,6 +55,8 @@ export interface PayrollRow {
   name: string;
   employment_status: string;
   position: string | null;
+  /** Keterangan jabatan, mis. "F&B" (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   sub_unit: { name: string; afdeling_code: string | null } | null;
   payroll_group: { id: string; name: string } | null;
   division: { id: string; name: string } | null;

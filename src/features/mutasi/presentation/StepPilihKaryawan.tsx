@@ -18,7 +18,7 @@ import {
   selectColumn,
   toFilterOptions,
 } from "@/components/shared/data-table";
-import { getBrmLevel } from "@/features/jabatan";
+import { formatPositionTitle, getBrmLevel } from "@/features/jabatan";
 import { getInitials } from "@/lib/initials";
 import { EMPLOYMENT_STATUS_OPTIONS } from "@/features/karyawan";
 import { EMPLOYEE_ACTIVE_STATUS } from "@/features/penambahan";
@@ -69,7 +69,9 @@ function toEmployeeRows(data: WizardData, transferId: string | null): EmployeeRo
       nik: employee.nik,
       photo_url: employee.photo_url,
       employment_status: employee.employment_status,
-      positions: current.map((assignment) => assignment.position.title).join(", ") || "-",
+      positions:
+        current.map((assignment) => formatPositionTitle(assignment.position.title, assignment.position.description)).join(", ") ||
+        "-",
       brmLevel: main ? getBrmLevel(main.position.brm_level).label : "-",
       jobGrade: main?.position.job_grade ?? null,
       subUnit: main?.sub_unit.name ?? "-",

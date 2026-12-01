@@ -12,7 +12,7 @@ import {
   toFilterOptions,
   type RowSelection,
 } from "@/components/shared/data-table";
-import { BRM_LEVEL_ORDER, getBrmLevel } from "@/features/jabatan";
+import { BRM_LEVEL_ORDER, formatOptionalPositionTitle, getBrmLevel } from "@/features/jabatan";
 import { BrmLevelBadge } from "@/features/jabatan/ui";
 
 import { brmLevelNumber, shortEmploymentStatus } from "../domain/managed-employee-rules";
@@ -99,7 +99,7 @@ function createManagedTableConfig(subUnitName: string | null, onFilteredRowsChan
         },
       }),
 
-      col.accessor((option) => option.employee.position_title ?? EMPTY, {
+      col.accessor((option) => formatOptionalPositionTitle(option.employee.position_title, option.employee.position_description) ?? EMPTY, {
         id: "position",
         header: "Jabatan",
         enableSorting: false,

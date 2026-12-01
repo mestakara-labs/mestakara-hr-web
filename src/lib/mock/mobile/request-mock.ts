@@ -81,6 +81,7 @@ function getRequests(): RequestRecord[] {
         registration_number: employee.registration_number,
         employment_status: null,
         position_title: profile.position?.title ?? null,
+        position_description: profile.position?.description ?? null,
         division_name: null,
         sub_unit: null,
         placement_object_name: null,

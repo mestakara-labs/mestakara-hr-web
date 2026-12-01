@@ -6,7 +6,8 @@ import { Button } from "@mestakara/ui/button";
 import { Checkbox } from "@mestakara/ui/checkbox";
 
 import { SelectField, TextField } from "@/components/shared/FormFields";
-import { withStatus } from "@/features/jabatan-karyawan/ui";
+import { formatPositionTitle } from "@/features/jabatan";
+import { assignmentPositionLabel } from "@/features/jabatan-karyawan/ui";
 import { PlacementFields, type PlacementValues } from "@/features/jabatan-karyawan/ui";
 import { getInitials } from "@/lib/initials";
 import { INITIAL_PLACEMENT, requiresFromAssignment, TEMPORARY_ASSIGNMENT } from "../domain/transfer-rules";
@@ -107,7 +108,7 @@ export function MutasiItemCard({
             required={requiresFromAssignment(type)}
             options={current.map((assignment) => ({
               value: assignment.id,
-              label: `${withStatus(assignment.assignment_status, assignment.position.title)} — ${assignment.sub_unit.name}`,
+              label: `${assignmentPositionLabel(assignment)} — ${assignment.sub_unit.name}`,
             }))}
             emptyLabel={requiresFromAssignment(type) ? undefined : "Tidak ada (merangkap jabatan)"}
             value={item.from_assignment_id}
@@ -174,7 +175,7 @@ export function MutasiItemCard({
               </span>
               <span className="flex items-center gap-1 text-fg-secondary">
                 <Info className="size-3.5" />
-                Bawahan ini dulu dialihkan ke atasan berikutnya karena jabatan {position?.title ?? "ini"} kosong.
+                Bawahan ini dulu dialihkan ke atasan berikutnya karena jabatan {position ? formatPositionTitle(position.title, position.description) : "ini"} kosong.
               </span>
             </span>
           </label>

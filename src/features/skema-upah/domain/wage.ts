@@ -154,6 +154,8 @@ export interface WageEmployeeResource {
   employment_status: string;
   /** Jabatan utama pada tanggal acuan. null = belum ditempatkan. */
   position: string | null;
+  /** Keterangan jabatan, mis. "F&B" (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   sub_unit: { id: string; name: string; afdeling_code: string | null } | null;
   /** Objek penempatan jabatan utama. null = tanpa objek. */
   placement_object: { id: string; name: string } | null;

@@ -43,7 +43,7 @@ export function EmployeeAttendanceHistory({ employeeId, initialRange, header, ba
 
   const calendar = useLoad(() => rekapHadirModule.employeeRepository.calendar(employeeId, toPeriodParam(period)), [employeeId, period.year, period.month]);
   const employee = calendar.data?.employee ?? null;
-  const identity = employee ?? { id: employeeId, name: "", position_title: null, work_group_name: null };
+  const identity = employee ?? { id: employeeId, name: "", position_title: null, position_description: null, work_group_name: null };
 
   return (
     <div className="flex flex-col gap-5">

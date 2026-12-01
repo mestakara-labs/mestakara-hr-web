@@ -13,6 +13,7 @@ import {
 import { RowActions } from "@/components/shared/RowActions";
 import { describeEditor, employeeIdentifier, formatMinutes, SOURCE_LABELS } from "../domain/attendance-rules";
 import { formatDate, formatDateTime } from "@/lib/date";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import type { OvertimeEntryRow } from "../domain/attendance";
 
 const col = createDataTableColumnHelper<OvertimeEntryRow>();
@@ -61,7 +62,7 @@ function createOvertimeTableConfig(actions: OvertimeRowActions | null) {
         ),
       }),
 
-      col.accessor((row) => row.position ?? EMPTY, {
+      col.accessor((row) => formatOptionalPositionTitle(row.position, row.position_description) ?? EMPTY, {
         id: "position",
         header: "Jabatan",
         meta: { filter: { options: optionsFromValues }, width: "min-w-48" },

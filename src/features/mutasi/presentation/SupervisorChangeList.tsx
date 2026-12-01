@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@mestakara/ui/badge";
 
+import { formatPositionTitle } from "@/features/jabatan";
 import type { TransferPersonRef, TransferSupervisorChange } from "../domain/transfer";
 
 interface SupervisorChangeListProps {
@@ -24,7 +25,10 @@ export function SupervisorChangeList({ changes, emptyText }: SupervisorChangeLis
       {changes.map((change) => (
         <li key={change.assignment_id} className="flex flex-col gap-1 px-3 py-2 typo-body-s">
           <p className="font-medium text-fg-heading">
-            {change.employee_name} <span className="font-normal text-fg-tertiary">({change.position_title})</span>
+            {change.employee_name}{" "}
+            <span className="font-normal text-fg-tertiary">
+              ({formatPositionTitle(change.position_title, change.position_description)})
+            </span>
           </p>
           <div className="flex flex-wrap items-center gap-2 text-fg-primary">
             <PersonNames people={change.from} />
@@ -46,7 +50,8 @@ function PersonNames({ people }: { people: TransferPersonRef[] }) {
     <span className="flex flex-wrap items-center gap-1">
       {people.map((person, index) => (
         <span key={`${person.name}-${index}`} className="inline-flex items-center gap-1">
-          {person.name} <span className="text-fg-tertiary">({person.position_title})</span>
+          {person.name}{" "}
+          <span className="text-fg-tertiary">({formatPositionTitle(person.position_title, person.position_description)})</span>
           {person.is_new && (
             <Badge variant="info" dot={false}>
               baru

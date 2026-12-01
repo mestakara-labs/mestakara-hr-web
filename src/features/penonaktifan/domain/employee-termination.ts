@@ -12,6 +12,8 @@ import type { StatusDocumentPayload, StatusDocumentResource } from "@/features/p
 export interface EndedAssignmentImpact {
   assignment_id: string;
   position_title: string;
+  /** Keterangan jabatan (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   assignment_status: string;
   sub_unit_name: string;
   /** TMT selesai jabatan = sehari sebelum TMT nonaktif */
@@ -24,6 +26,8 @@ export interface SubordinateImpact {
   assignment_id: string;
   employee_name: string;
   position_title: string;
+  /** Keterangan jabatan (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   from: AssignmentSupervisor[];
   to: AssignmentSupervisor[];
 }

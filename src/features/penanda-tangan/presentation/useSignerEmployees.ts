@@ -3,6 +3,7 @@
 import { useLoad } from "@/hooks/useLoad";
 import { currentPeriod, toPeriodParam } from "@/lib/period-rules";
 import { karyawanModule } from "@/features/karyawan";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 /**
  * Calon penanda tangan dari DAFTAR KARYAWAN: semua karyawan yang aktif sekarang.
@@ -19,12 +20,15 @@ export function useSignerEmployees() {
   const options = active.map((employee) => ({
     value: employee.id,
     label: employee.name,
-    hint: [employee.registration_number, employee.position?.title].filter(Boolean).join(" · "),
+    hint: [employee.registration_number, formatOptionalPositionTitle(employee.position?.title, employee.position?.description)]
+      .filter(Boolean)
+      .join(" · "),
   }));
 
   /** Jabatan karyawan, "-" kalau belum ditempatkan atau tidak ditemukan. */
   function positionOf(employeeId: string): string {
-    return active.find((employee) => employee.id === employeeId)?.position?.title ?? "-";
+    const position = active.find((employee) => employee.id === employeeId)?.position;
+    return formatOptionalPositionTitle(position?.title, position?.description) ?? "-";
   }
 
   return { options, positionOf, loading };

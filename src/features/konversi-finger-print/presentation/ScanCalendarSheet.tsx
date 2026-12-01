@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { cn } from "cn";
 
 import { isoWeekday } from "@/lib/date";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { PreviewRow } from "../domain/fingerprint-conversion";
 import { OUTSIDE_FILE_HINT, cellToneOf, formatPeriod, formatTime } from "../domain/fingerprint-rules";
@@ -52,6 +53,7 @@ export function ScanCalendarSheet({ row, period, onClose }: ScanCalendarSheetPro
 
 function CalendarContent({ row, period }: { row: PreviewRow; period: string }) {
   const { employee, cells } = row;
+  const positionLabel = formatOptionalPositionTitle(employee.position_name, employee.position_description);
   // Kotak kosong sebelum tanggal 1 supaya tanggal 1 jatuh di kolom harinya (minggu mulai Senin).
   const leading = cells.length ? isoWeekday(cells[0].date) - 1 : 0;
   const carriedCount = cells.reduce((sum, cell) => sum + cell.carried_scans.length, 0);
@@ -62,7 +64,7 @@ function CalendarContent({ row, period }: { row: PreviewRow; period: string }) {
         <SheetTitle>Jam Scan {employee.name}</SheetTitle>
         <SheetDescription>
           ID Mesin {row.machine_id} · No. Reg {employee.registration_number}
-          {employee.position_name && ` · ${employee.position_name}`} · {formatPeriod(period)}
+          {positionLabel && ` · ${positionLabel}`} · {formatPeriod(period)}
         </SheetDescription>
       </SheetHeader>
 

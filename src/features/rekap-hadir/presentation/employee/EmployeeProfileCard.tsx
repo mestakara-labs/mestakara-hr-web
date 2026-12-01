@@ -6,6 +6,7 @@ import { Button } from "@mestakara/ui/button";
 import { Card, CardContent } from "@mestakara/ui/card";
 
 import { getInitials } from "@/lib/initials";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { AttendanceCalendar } from "../../domain/employee-attendance";
 
@@ -21,7 +22,7 @@ const shortStatus = (status: string | null) => status?.replace(/^Karyawan\s+/i, 
  */
 export function EmployeeProfileCard({ employee }: { employee: AttendanceCalendar["employee"] }) {
   const facts: [string, string | null][] = [
-    ["Jabatan", employee.position_title],
+    ["Jabatan", formatOptionalPositionTitle(employee.position_title, employee.position_description)],
     ["Bidang", employee.division_name],
     ["Subunit", employee.sub_unit?.name ?? null],
     ["Objek Penempatan", employee.placement_object_name],

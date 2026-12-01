@@ -10,6 +10,7 @@ import {
   rowNumberColumn,
   toFilterOptions,
 } from "@/components/shared/data-table";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import { minutesToHours, type EmployeeCategoryConfig } from "../domain/attendance-rules";
 import type { AttendanceSummaryRow } from "../domain/attendance";
 
@@ -57,7 +58,7 @@ function createRecapTableConfig(onOpen: (row: AttendanceSummaryRow) => void, cat
         ),
       }),
 
-      col.accessor((row) => row.position ?? EMPTY, {
+      col.accessor((row) => formatOptionalPositionTitle(row.position, row.position_description) ?? EMPTY, {
         id: "position",
         header: "Jabatan",
         meta: { filter: { options: optionsFromValues }, width: "min-w-48" },

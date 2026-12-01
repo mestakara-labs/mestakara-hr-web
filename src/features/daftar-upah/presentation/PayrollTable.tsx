@@ -21,6 +21,7 @@ import {
   type RowSelection,
 } from "@/components/shared/data-table";
 import { formatRupiah } from "@/features/skema-upah";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 import type { PayrollRow } from "../domain/payroll";
 
 const col = createDataTableColumnHelper<PayrollRow>();
@@ -84,7 +85,7 @@ function createPayrollTableConfig({ groupNameOf, onShowDetail, onEditDeductions 
         ),
       }),
 
-      col.accessor((row) => row.position ?? EMPTY, {
+      col.accessor((row) => formatOptionalPositionTitle(row.position, row.position_description) ?? EMPTY, {
         id: "position",
         header: "Jabatan",
         meta: { filter: { options: optionsFromValues }, width: "min-w-48" },

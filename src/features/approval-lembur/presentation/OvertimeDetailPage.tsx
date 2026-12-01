@@ -16,6 +16,7 @@ import { useAuth } from "@/features/auth/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDateTime } from "@/lib/date";
 import { getInitials } from "@/lib/initials";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import type { OvertimeCalculation, OvertimeDetail } from "../domain/overtime-request";
 import {
@@ -109,7 +110,7 @@ export function OvertimeDetailPage({ id }: { id: string }) {
                 <p className="typo-body-s text-fg-secondary">
                   {[
                     request.employee.nik && `NIK ${request.employee.nik}`,
-                    request.employee.position_title,
+                    formatOptionalPositionTitle(request.employee.position_title, request.employee.position_description),
                     request.employee.work_group_name,
                     request.employee.sub_unit?.name,
                   ]

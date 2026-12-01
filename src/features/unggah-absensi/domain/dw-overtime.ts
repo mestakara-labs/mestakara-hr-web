@@ -59,6 +59,8 @@ export interface DwRecommendationEmployee {
   registration_number: string | null;
   name: string;
   position: string | null;
+  /** Keterangan jabatan, mis. "F&B" (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   sub_unit: { id: string; name: string; afdeling_code: string | null } | null;
   dw_days: number;
   daily_rate: number | null;

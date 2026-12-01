@@ -128,6 +128,8 @@ export interface AttendanceImportPreview {
  */
 export interface AttendanceEmployeeWageInfo {
   position: string | null;
+  /** Keterangan jabatan, mis. "F&B" (tampil "Supervisor (F&B)"). null = tidak ada. */
+  position_description: string | null;
   payroll_group: { id: string; name: string } | null;
   cost_center: { id: string; code: string; name: string } | null;
 }

@@ -17,7 +17,7 @@ import {
   type ColumnFilterValue,
 } from "@/components/shared/data-table";
 import { BrmLevelBadge } from "@/features/jabatan/ui";
-import { BRM_LEVEL_ORDER, getBrmLevel } from "@/features/jabatan";
+import { BRM_LEVEL_ORDER, formatOptionalPositionTitle, formatPositionTitle, getBrmLevel } from "@/features/jabatan";
 import { EMPLOYEE_ACTIVE_STATUS, EMPLOYEE_ACTIVE_STATUSES } from "@/features/penambahan";
 import { formatMonths, formatDate, getAgeInMonths, parseDate } from "@/lib/date";
 import {
@@ -149,7 +149,7 @@ function createKaryawanTableConfig(onDelete: ((employee: EmployeeProfileResource
 
       // Jabatan utama + status penugasannya (mis. "Definitif").
       // Kalau memegang lebih dari satu jabatan, muncul badge "+1" yang bisa diklik (ActivePositionsPopover).
-      col.accessor((employee) => employee.position?.title ?? EMPTY, {
+      col.accessor((employee) => formatOptionalPositionTitle(employee.position?.title, employee.position?.description) ?? EMPTY, {
         id: "position",
         header: "Jabatan",
         meta: { search: { placeholder: "Cari jabatan..." }, width: "min-w-64" },
@@ -160,7 +160,7 @@ function createKaryawanTableConfig(onDelete: ((employee: EmployeeProfileResource
           return (
             <div className="flex items-start gap-2">
               <div>
-                <p className="text-fg-heading">{position.title}</p>
+                <p className="text-fg-heading">{formatPositionTitle(position.title, position.description)}</p>
                 <p className="typo-body-s text-fg-tertiary">{position.assignment_status}</p>
               </div>
               <ActivePositionsPopover positions={active_positions} />

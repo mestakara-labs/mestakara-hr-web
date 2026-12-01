@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@mestakara/ui/button";
 
 import { normalizeDateRange, type DateRange } from "@/lib/date-range-rules";
+import { formatOptionalPositionTitle } from "@/features/jabatan";
 
 import { REKAP_HADIR_URL } from "../manual/TambahAbsenPage";
 import { EmployeeAttendanceHistory } from "./EmployeeAttendanceHistory";
@@ -52,7 +53,7 @@ export function EmployeeAttendancePage({ employeeId }: { employeeId: string }) {
               <div>
                 <h1 className="typo-h3 text-fg-heading">Detail Absensi · {employee.name}</h1>
                 <p className="mt-1 typo-body-m text-fg-secondary">
-                  {[employee.position_title, employee.work_group_name, employee.sub_unit?.name].filter(Boolean).join(" · ") || "-"}
+                  {[formatOptionalPositionTitle(employee.position_title, employee.position_description), employee.work_group_name, employee.sub_unit?.name].filter(Boolean).join(" · ") || "-"}
                 </p>
               </div>
             </div>
